@@ -949,11 +949,20 @@
     </div>
   </div>
 
-  <!-- BOTTOM TAB BAR -->
+  <!-- SIDE NAV (DESKTOP) / BOTTOM TAB BAR (HP) -->
   <nav id="tab-bar" class="tab-bar hidden">
-    <button class="tab-btn active" onclick="switchTab('home', this)">🏠 Home</button>
-    <button class="tab-btn" onclick="switchTab('produksi', this)">🏭 Produksi</button>
-    <button class="tab-btn" onclick="switchTab('gudang', this)">📦 Gudang</button>
+    <button class="tab-btn active" onclick="switchTabWithSkeleton('home', this)">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">Home</span>
+    </button>
+    <button class="tab-btn" onclick="switchTabWithSkeleton('produksi', this)">
+      <span class="tab-icon">🏭</span>
+      <span class="tab-label">Produksi</span>
+    </button>
+    <button class="tab-btn" onclick="switchTabWithSkeleton('gudang', this)">
+      <span class="tab-icon">📦</span>
+      <span class="tab-label">Gudang</span>
+    </button>
   </nav>
 
   <script>
@@ -1388,7 +1397,58 @@
       resize();
       render();
     })();
-    
+
+        // ===== EFEK LIQUID GLASS MENGIKUTI KURSOR PADA SIDE NAV =====
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        btn.style.setProperty('--mx', x + '%');
+        btn.style.setProperty('--my', y + '%');
+      });
+    });
+
+    // ===== PINDAH TAB DENGAN LOADING SKELETON STAGGER CASCADE =====
+    let _skelTimer = null;
+    function switchTabWithSkeleton(tabName, el) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const targetPanel = document.getElementById('tab-' + tabName);
+      const container = targetPanel ? targetPanel.parentElement : null;
+
+      const oldSkel = document.getElementById('temp-skeleton-cascade');
+      if (oldSkel) oldSkel.remove();
+      if (_skelTimer) clearTimeout(_skelTimer);
+
+      if (container) {
+        container.querySelectorAll('.tab-content').forEach(p => {
+          p.classList.add('hidden');
+          p.classList.remove('tab-reveal');
+        });
+
+        const skel = document.createElement('div');
+        skel.id = 'temp-skeleton-cascade';
+        skel.className = 'skeleton-cascade';
+        skel.innerHTML = `
+          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-90"></div></div>
+          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
+          <div class="skel-card"><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
+        `;
+        container.appendChild(skel);
+
+        _skelTimer = setTimeout(() => {
+          skel.remove();
+          if (targetPanel) {
+            targetPanel.classList.remove('hidden');
+            targetPanel.classList.add('tab-reveal');
+          }
+        }, 520);
+      } else {
+        switchTab(tabName, el);
+      }
+    }
   </script>
 </body>
 </html>
