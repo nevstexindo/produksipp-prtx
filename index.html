@@ -870,21 +870,21 @@
       bar.style.width = '0%';
       overlay.classList.add('show');
 
-      // Mulai animasi progress bar
+      // Mulai animasi progress bar (2 detik)
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          bar.style.transition = 'width 1.5s cubic-bezier(0.22, 1, 0.36, 1)';
+          bar.style.transition = 'width 2s cubic-bezier(0.22, 1, 0.36, 1)';
           bar.style.width = '100%';
         });
       });
 
-      // Tahan 1.7 detik lalu tutup animasi & masuk ke aplikasi
+      // Tahan 2.15 detik lalu memudar 0.35 detik (total 2.5 detik)
       setTimeout(() => {
         overlay.classList.remove('show');
         setTimeout(() => {
           if (typeof callback === 'function') callback();
         }, 350);
-      }, 1700);
+      }, 2150);
     }
 
     async function handleLogin() {
