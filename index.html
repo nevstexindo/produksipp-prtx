@@ -532,18 +532,21 @@
       .tab-btn .tab-icon { margin-right: 4px; }
     }
 
-    /* ===== SIDE NAVIGATION DESKTOP (LIQUID GLASS PILL + EXPANDING LABEL) ===== */
+    /* ===== SIDE NAVIGATION DESKTOP: RAPATKAN DENGAN KONTEN ===== */
     @media (min-width: 821px) {
       body { padding-bottom: 24px; }
       .container {
-        max-width: 900px;
-        padding-left: 220px;
-        transition: padding-left 0.3s ease;
+        max-width: 820px;
+        margin-left: 196px;
+        margin-right: auto;
+        padding-left: 0;
+        padding-right: 20px;
+        transition: margin-left 0.3s ease;
       }
 
       .tab-bar {
         position: fixed;
-        left: 24px;
+        left: 20px;
         top: 50%;
         bottom: auto;
         transform: translateY(-50%);
@@ -657,7 +660,7 @@
       }
     }
 
-    /* ===== LOADING SKELETON STAGGER CASCADE (GALAXY GLASS) ===== */
+        /* ===== LOADING SKELETON STAGGER CASCADE (GALAXY GLASS) ===== */
     .skeleton-cascade {
       display: flex;
       flex-direction: column;
@@ -702,12 +705,42 @@
       to   { background-position: -200% 0; }
     }
 
-    .tab-reveal {
-      animation: tabReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    /* ===== STAGGER CASCADE HALUS: MUNCUL 1 PER 1 ===== */
+    .tab-reveal .glass {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      animation: cascadeFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes tabReveal {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .tab-reveal .glass:nth-child(1) { animation-delay: 0ms; }
+    .tab-reveal .glass:nth-child(2) { animation-delay: 90ms; }
+    .tab-reveal .glass:nth-child(3) { animation-delay: 180ms; }
+
+    /* Elemen di dalam kartu ikut muncul berurutan 1 per 1 */
+    .tab-reveal .glass > *,
+    .tab-reveal .grid-2 > * {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: cascadeFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-reveal .glass > *:nth-child(1) { animation-delay: 40ms; }
+    .tab-reveal .glass > *:nth-child(2) { animation-delay: 90ms; }
+    .tab-reveal .glass > *:nth-child(3) { animation-delay: 140ms; }
+    .tab-reveal .glass > *:nth-child(4) { animation-delay: 190ms; }
+    .tab-reveal .glass > *:nth-child(5) { animation-delay: 240ms; }
+    .tab-reveal .glass > *:nth-child(6) { animation-delay: 290ms; }
+    .tab-reveal .glass > *:nth-child(7) { animation-delay: 340ms; }
+    .tab-reveal .glass > *:nth-child(8) { animation-delay: 390ms; }
+    .tab-reveal .glass > *:nth-child(9) { animation-delay: 440ms; }
+
+    @keyframes cascadeFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .hidden { display: none !important; }
@@ -720,6 +753,7 @@
     }
     .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
     .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+
   </style>
 </head>
 <body>
