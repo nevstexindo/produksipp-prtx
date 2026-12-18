@@ -469,10 +469,111 @@
         drop-shadow(0 0 22px rgba(124, 58, 237, 0.5));
     }
 
+        /* ===== ANIMASI SAMBUTAN LOGIN (GALAXY GLASS) ===== */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 9, 26, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .welcome-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .welcome-box {
+      text-align: center;
+      padding: 36px 32px;
+      border-radius: 24px;
+      background: rgba(15, 22, 48, 0.55);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(124, 58, 237, 0.32);
+      transform: scale(0.88) translateY(14px);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 340px;
+      width: 90%;
+    }
+
+    .welcome-overlay.show .welcome-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .welcome-logo {
+      height: 52px;
+      width: auto;
+      margin-bottom: 18px;
+      filter:
+        brightness(0) invert(1)
+        drop-shadow(0 0 12px rgba(103, 232, 249, 0.7))
+        drop-shadow(0 0 24px rgba(124, 58, 237, 0.55));
+      animation: pulseLogo 1.8s ease-in-out infinite;
+    }
+
+    .welcome-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #f8fafc, #67e8f9, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .welcome-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .welcome-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+
+    .welcome-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4, #ec4899);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.8);
+      transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
   </style>
 </head>
 <body>
 
+  <!-- OVERLAY ANIMASI SELAMAT DATANG -->
+  <div id="welcome-overlay" class="welcome-overlay">
+    <div class="welcome-box">
+      <img src="prtxsby.png" alt="Logo Prontex" class="welcome-logo" />
+      <div class="welcome-title" id="welcome-name">Selamat Datang!</div>
+      <div class="welcome-sub" id="welcome-role">Menyiapkan ruang kerja Anda...</div>
+      <div class="welcome-bar">
+        <div class="welcome-bar-fill" id="welcome-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+  
   <!-- HALAMAN LOGIN (SPLIT DESKTOP GALAXY GLASSMORPHISM) -->
   <div id="view-login" class="login-wrapper">
     <canvas id="starfield"></canvas>
@@ -755,7 +856,37 @@
       const input = document.getElementById('login-pass');
       input.type = input.type === 'password' ? 'text' : 'password';
     }
-    
+
+    function showWelcomeAnimation(user, callback) {
+      const overlay = document.getElementById('welcome-overlay');
+      const nameEl = document.getElementById('welcome-name');
+      const roleEl = document.getElementById('welcome-role');
+      const bar = document.getElementById('welcome-bar-fill');
+
+      nameEl.textContent = 'Halo, ' + (user.nama || user.username) + '!';
+      roleEl.textContent = 'Role: ' + (user.role || 'OPERATOR') + ' • Menyiapkan dashboard...';
+
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      overlay.classList.add('show');
+
+      // Mulai animasi progress bar
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bar.style.transition = 'width 1.5s cubic-bezier(0.22, 1, 0.36, 1)';
+          bar.style.width = '100%';
+        });
+      });
+
+      // Tahan 1.7 detik lalu tutup animasi & masuk ke aplikasi
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        setTimeout(() => {
+          if (typeof callback === 'function') callback();
+        }, 350);
+      }, 1700);
+    }
+
     async function handleLogin() {
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
@@ -769,7 +900,10 @@
         if (res.ok) {
           currentUser = res.user;
           localStorage.setItem('prtx_user', JSON.stringify(currentUser));
-          enterApp();
+          // Jalankan animasi sambutan dulu, baru masuk ke dashboard
+          showWelcomeAnimation(currentUser, () => {
+            enterApp();
+          });
         } else {
           showAlert('login-alert', res.message || 'Login gagal.', false);
         }
@@ -777,7 +911,7 @@
         showAlert('login-alert', 'Gagal terhubung ke server API. Cek URL Web App.', false);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Masuk Aplikasi';
+        btn.textContent = 'Masuk Aplikasi →';
       }
     }
 
