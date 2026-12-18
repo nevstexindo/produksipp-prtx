@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CV. PRONTEX SURABAYA - Print & Press Sublim</title>
+  <!-- Library Scanner QR/Barcode Ringan -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #07091a;
+      --card-bg: rgba(20, 26, 54, 0.58);
+      --card-border: rgba(138, 180, 255, 0.22);
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+      --accent-gold: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.28), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.22), transparent 45%),
+        var(--bg-dark);
+      background-attachment: fixed;
+      padding-bottom: 85px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.4px; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      margin-top: 8px;
+    }
+
+    /* Badge & Info Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--text-muted); }
+    .stat-box .val { font-size: 1rem; font-weight: 700; margin-top: 4px; color: #e2e8f0; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-req { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-opt { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* Photo Preview */
+    .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .preview-item {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-item button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Scanner Box */
+    #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 10px; display: none; }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 688px;
+      display: flex;
+      justify-content: space-around;
+      background: rgba(15, 20, 44, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 8px;
+      z-index: 99;
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(124, 58, 237, 0.28);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="view-login" class="container" style="margin-top: 10vh;">
+    <div class="glass">
+      <div style="text-align:center; margin-bottom: 16px;">
+        <h2 style="font-size:1.3rem;">✨ PRONTEX SYSTEM PRODUCTION</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Print & Press Sublim</p>
+      </div>
+      <label for="login-user">Username / ID</label>
+      <input type="text" id="login-user" placeholder="Masukkan username" autocomplete="username" />
+      <label for="login-pass">Password / PIN</label>
+      <input type="password" id="login-pass" placeholder="Masukkan password" autocomplete="current-password" />
+      <button class="btn" id="btn-login" onclick="handleLogin()">Masuk Aplikasi</button>
+      <div id="login-alert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- HALAMAN UTAMA (SETELAH LOGIN) -->
+  <div id="view-app" class="container hidden">
+    <div class="header">
+      <div class="brand">
+        <h1 id="company-title">CV. PRONTEX SURABAYA</h1>
+        <p id="user-greeting">Halo, Operator</p>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-home" class="tab-content">
+      <div class="glass">
+        <h3 style="font-size:0.95rem; margin-bottom:10px;">📊 Ringkasan Sistem</h3>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="lbl">Next Nomor PO</div>
+            <div class="val" id="stat-next-po">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Maks Upload Foto</div>
+            <div class="val" id="stat-max-foto">3 Foto</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Kode Kain Customer</div>
+            <div class="val" id="stat-kain-cust">PRTX-2222</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Status Server</div>
+            <div class="val" id="stat-api" style="color:var(--success);">Online</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadInitData()">🔄 Segarkan Data</button>
+      </div>
+
+      <div class="glass">
+        <h3 style="font-size:0.95rem; margin-bottom:8px;">🔔 Notifikasi Telegram Cepat</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted);">Kirim notif manual Order Selesai / Lunas ke grup Telegram.</p>
+        <input type="text" id="notif-po" placeholder="Nomor PO (contoh: PP202612-0001)" style="margin-top:8px;" />
+        <input type="text" id="notif-cust" placeholder="Nama Customer" style="margin-top:8px;" />
+        <div class="grid-2">
+          <button class="btn" onclick="sendNotif('orderSelesaiNotif')">✅ Order Selesai</button>
+          <button class="btn" style="background:linear-gradient(135deg,#059669,#10b981);" onclick="sendNotif('orderLunasNotif')">💰 Lunas</button>
+        </div>
+        <div id="notif-alert" class="alert"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRODUKSI (SCAN + FOTO) -->
+    <div id="tab-produksi" class="tab-content hidden">
+      <div class="glass">
+        <h3 style="font-size:0.95rem;">🏭 Bukti Foto Tahap Produksi</h3>
+        <label for="prod-order">Nomor Order / PO (Scan Barcode atau Ketik)</label>
+        <input type="text" id="prod-order" placeholder="Contoh: PP202612-0001" />
+        <button class="btn btn-secondary" type="button" onclick="toggleScanner()">📷 Scan QR / Barcode Kamera</button>
+        <div id="qr-reader"></div>
+
+        <label for="prod-stage">Tahap Produksi</label>
+        <select id="prod-stage" onchange="updateStageBadge()">
+          <option value="PRINT">PRINT (Opsional Foto)</option>
+          <option value="PRESS">PRESS (WAJIB Foto Timbangan)</option>
+          <option value="QC">QC / PACKING (Opsional Foto)</option>
+        </select>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted);">Lampiran Foto (Maks <span class="max-foto-lbl">3</span>)</span>
+          <span id="stage-badge" class="badge badge-opt">OPSIONAL</span>
+        </div>
+        <input type="file" id="prod-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'prod')" style="margin-top:8px;" />
+        <div id="prod-preview" class="preview-grid"></div>
+
+        <button class="btn" id="btn-save-prod" onclick="submitProduksi()">💾 Simpan Bukti Produksi</button>
+        <div id="prod-alert" class="alert"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: GUDANG (LOG STOK) -->
+    <div id="tab-gudang" class="tab-content hidden">
+      <div class="glass">
+        <h3 style="font-size:0.95rem;">📦 Catat Mutasi Gudang (LOG STOK)</h3>
+        <label for="stok-jenis">Jenis Mutasi</label>
+        <select id="stok-jenis" onchange="updateStokBadge()">
+          <option value="KELUAR">KELUAR - Ambil Barang (WAJIB Foto)</option>
+          <option value="MASUK">MASUK - Barang Supplier</option>
+          <option value="OPNAME">OPNAME - Penyesuaian Fisik</option>
+          <option value="CACAT">CACAT - Barang Cacat Bawaan</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label for="stok-kode">Kode Item</label>
+            <input type="text" id="stok-kode" placeholder="PRTX-xxxx" />
+          </div>
+          <div>
+            <label for="stok-nama">Nama Item</label>
+            <input type="text" id="stok-nama" placeholder="Jenis Bahan Kain" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="stok-roll">Jumlah Roll / Pcs</label>
+            <input type="number" id="stok-roll" step="1" placeholder="0" />
+          </div>
+          <div>
+            <label for="stok-berat">Berat / Panjang (KG/M)</label>
+            <input type="number" id="stok-berat" step="0.01" placeholder="00.00" />
+          </div>
+        </div>
+
+        <label for="stok-ket">Keterangan / No. Order</label>
+        <input type="text" id="stok-ket" placeholder="Nama supplier atau nomor PO" />
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted);">Bukti Foto Gudang (Maks <span class="max-foto-lbl">3</span>)</span>
+          <span id="stok-badge" class="badge badge-req">WAJIB</span>
+        </div>
+        <input type="file" id="stok-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'stok')" style="margin-top:8px;" />
+        <div id="stok-preview" class="preview-grid"></div>
+
+        <button class="btn" id="btn-save-stok" onclick="submitStok()">💾 Simpan Mutasi Stok</button>
+        <div id="stok-alert" class="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav id="tab-bar" class="tab-bar hidden">
+    <button class="tab-btn active" onclick="switchTab('home', this)">🏠 Home</button>
+    <button class="tab-btn" onclick="switchTab('produksi', this)">🏭 Produksi</button>
+    <button class="tab-btn" onclick="switchTab('gudang', this)">📦 Gudang</button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT ANDA (hasil Deploy Web App)
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8uQ_zB0gvyyB8epIWgJQSZSekTzPrHF_VQ4aZmKs5bxqqH1ui-JESitw_4QbQo1Q7vw/exec';
+
+    let currentUser = null;
+    let maxFotoLimit = 3;
+    let prodPhotos = [];
+    let stokPhotos = [];
+    let html5QrCode = null;
+    let scannerActive = false;
+
+    // Helper panggil API POST ke Apps Script (tanpa CORS preflight)
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function showAlert(id, msg, isOk) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'alert ' + (isOk ? 'ok' : 'err');
+    }
+
+    // Inisialisasi saat halaman dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('prtx_user');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        enterApp();
+      }
+    });
+
+    async function handleLogin() {
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value.trim();
+      const btn = document.getElementById('btn-login');
+      if (!u || !p) return showAlert('login-alert', 'Username & password wajib diisi.', false);
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      try {
+        const res = await callApi({ action: 'login', username: u, password: p });
+        if (res.ok) {
+          currentUser = res.user;
+          localStorage.setItem('prtx_user', JSON.stringify(currentUser));
+          enterApp();
+        } else {
+          showAlert('login-alert', res.message || 'Login gagal.', false);
+        }
+      } catch (e) {
+        showAlert('login-alert', 'Gagal terhubung ke server API. Cek URL Web App.', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk Aplikasi';
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('prtx_user');
+      currentUser = null;
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('tab-bar').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function enterApp() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('tab-bar').classList.remove('hidden');
+      document.getElementById('user-greeting').textContent = `Halo, ${currentUser.nama} (${currentUser.role})`;
+      loadInitData();
+    }
+
+    async function loadInitData() {
+      try {
+        const res = await callApi({ action: 'init' });
+        if (res.ok) {
+          document.getElementById('company-title').textContent = res.company;
+          document.getElementById('stat-next-po').textContent = res.nextPo;
+          document.getElementById('stat-max-foto').textContent = res.maxFoto + ' Foto';
+          document.getElementById('stat-kain-cust').textContent = res.kodeKainCustomer;
+          maxFotoLimit = res.maxFoto || 3;
+          document.querySelectorAll('.max-foto-lbl').forEach(el => el.textContent = maxFotoLimit);
+        }
+      } catch (e) {
+        document.getElementById('stat-api').textContent = 'Offline';
+        document.getElementById('stat-api').style.color = '#ef4444';
+      }
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function updateStageBadge() {
+      const stage = document.getElementById('prod-stage').value;
+      const badge = document.getElementById('stage-badge');
+      if (stage === 'PRESS') {
+        badge.textContent = 'WAJIB';
+        badge.className = 'badge badge-req';
+      } else {
+        badge.textContent = 'OPSIONAL';
+        badge.className = 'badge badge-opt';
+      }
+    }
+
+    function updateStokBadge() {
+      const jenis = document.getElementById('stok-jenis').value;
+      const badge = document.getElementById('stok-badge');
+      if (jenis === 'KELUAR') {
+        badge.textContent = 'WAJIB';
+        badge.className = 'badge badge-req';
+      } else {
+        badge.textContent = 'OPSIONAL';
+        badge.className = 'badge badge-opt';
+      }
+    }
+
+    // Kompres gambar ringan di HP sebelum upload ke Google Drive
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({
+              name: file.name,
+              mimeType: 'image/jpeg',
+              base64Data: canvas.toDataURL('image/jpeg', 0.72)
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(event, type) {
+      const files = Array.from(event.target.files || []);
+      const targetArr = type === 'prod' ? prodPhotos : stokPhotos;
+      for (const file of files) {
+        if (targetArr.length >= maxFotoLimit) break;
+        const compressed = await compressImage(file);
+        targetArr.push(compressed);
+      }
+      event.target.value = '';
+      renderPreview(type);
+    }
+
+    function renderPreview(type) {
+      const arr = type === 'prod' ? prodPhotos : stokPhotos;
+      const box = document.getElementById(type + '-preview');
+      box.innerHTML = arr.map((p, idx) => `
+        <div class="preview-item">
+          <img src="${p.base64Data}" />
+          <button type="button" onclick="removePhoto('${type}', ${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(type, idx) {
+      if (type === 'prod') prodPhotos.splice(idx, 1);
+      else stokPhotos.splice(idx, 1);
+      renderPreview(type);
+    }
+
+    // Scanner Kamera HP
+    async function toggleScanner() {
+      const el = document.getElementById('qr-reader');
+      if (scannerActive && html5QrCode) {
+        await html5QrCode.stop();
+        el.style.display = 'none';
+        scannerActive = false;
+        return;
+      }
+      el.style.display = 'block';
+      html5QrCode = new Html5Qrcode('qr-reader');
+      scannerActive = true;
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          document.getElementById('prod-order').value = decodedText.trim();
+          html5QrCode.stop();
+          el.style.display = 'none';
+          scannerActive = false;
+        }
+      ).catch(() => {
+        el.style.display = 'none';
+        scannerActive = false;
+        showAlert('prod-alert', 'Kamera tidak dapat diakses. Izinkan akses kamera di browser.', false);
+      });
+    }
+
+    async function submitProduksi() {
+      const nomorOrder = document.getElementById('prod-order').value.trim();
+      const stage = document.getElementById('prod-stage').value;
+      if (!nomorOrder) return showAlert('prod-alert', 'Nomor Order / PO wajib diisi.', false);
+      if (stage === 'PRESS' && prodPhotos.length === 0) {
+        return showAlert('prod-alert', 'Tahap PRESS wajib melampirkan minimal 1 foto timbangan!', false);
+      }
+
+      const btn = document.getElementById('btn-save-prod');
+      btn.disabled = true; btn.textContent = 'Mengunggah...';
+      try {
+        const res = await callApi({
+          action: 'uploadLogProduksi',
+          nomorOrder,
+          stage,
+          photos: prodPhotos,
+          operatorName: currentUser ? currentUser.nama : ''
+        });
+        showAlert('prod-alert', res.message || 'Selesai', res.ok);
+        if (res.ok) { prodPhotos = []; renderPreview('prod'); }
+      } catch (e) {
+        showAlert('prod-alert', 'Error koneksi saat unggah foto.', false);
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Simpan Bukti Produksi';
+      }
+    }
+
+    async function submitStok() {
+      const jenisMutasi = document.getElementById('stok-jenis').value;
+      const kodeItem = document.getElementById('stok-kode').value.trim();
+      const namaItem = document.getElementById('stok-nama').value.trim();
+      const jumlahRoll = parseFloat(document.getElementById('stok-roll').value || 0);
+      const beratPanjang = parseFloat(document.getElementById('stok-berat').value || 0);
+      const keterangan = document.getElementById('stok-ket').value.trim();
+
+      if (!kodeItem) return showAlert('stok-alert', 'Kode Item wajib diisi.', false);
+      if (jenisMutasi === 'KELUAR' && stokPhotos.length === 0) {
+        return showAlert('stok-alert', 'Pengambilan barang (KELUAR) wajib foto bukti!', false);
+      }
+
+      const btn = document.getElementById('btn-save-stok');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const res = await callApi({
+          action: 'saveLogStok',
+          jenisMutasi,
+          kodeItem,
+          namaItem,
+          jumlahRoll,
+          beratPanjang,
+          keterangan,
+          userOperator: currentUser ? currentUser.nama : '',
+          photos: stokPhotos
+        });
+        showAlert('stok-alert', res.message || 'Tersimpan', res.ok);
+        if (res.ok) {
+          stokPhotos = []; renderPreview('stok');
+          document.getElementById('stok-roll').value = '';
+          document.getElementById('stok-berat').value = '';
+          document.getElementById('stok-ket').value = '';
+        }
+      } catch (e) {
+        showAlert('stok-alert', 'Error koneksi saat simpan mutasi stok.', false);
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Simpan Mutasi Stok';
+      }
+    }
+
+    async function sendNotif(actionName) {
+      const nomorPo = document.getElementById('notif-po').value.trim();
+      const customer = document.getElementById('notif-cust').value.trim();
+      if (!nomorPo) return showAlert('notif-alert', 'Isi Nomor PO dulu.', false);
+      try {
+        const res = await callApi({ action: actionName, nomorPo, customer });
+        showAlert('notif-alert', res.ok ? 'Notifikasi terkirim ke Telegram!' : 'Gagal kirim notif.', res.ok);
+      } catch (e) {
+        showAlert('notif-alert', 'Gagal terhubung ke server.', false);
+      }
+    }
+  </script>
+</body>
+</html>
