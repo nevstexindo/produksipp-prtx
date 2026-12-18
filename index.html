@@ -439,36 +439,37 @@
       width: 100%;
     }
 
-    .login-logo-outside {
-      margin-bottom: 18px;
+        .login-logo-outside {
+      margin-bottom: 16px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
     .login-logo-badge {
-      padding: 10px 22px;
-      border-radius: 18px;
-      background: rgba(15, 22, 48, 0.48);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(103, 232, 249, 0.3);
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.45),
-        0 0 22px rgba(124, 58, 237, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .login-logo-img {
-      height: 44px;
+      height: 54px;
       width: auto;
-      max-width: 180px;
+      max-width: 220px;
       object-fit: contain;
-      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.35));
+      /* Efek cahaya agar logo & tulisannya menyatu dengan tema galaxy */
+      filter:
+        brightness(0) invert(1)
+        drop-shadow(0 0 10px rgba(103, 232, 249, 0.65))
+        drop-shadow(0 0 22px rgba(124, 58, 237, 0.5));
     }
+
   </style>
 </head>
 <body>
