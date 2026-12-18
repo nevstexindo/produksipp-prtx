@@ -58,53 +58,14 @@
       overflow: hidden;
     }
 
-    /* ===== BINTANG PUTIH KECIL KELAP-KELIP LAMBAT & BERGANTIAN ===== */
-    .login-wrapper::before,
-    .login-wrapper::after {
-      content: "";
+    /* ===== CANVAS BINTANG REALISTIS ===== */
+    #starfield {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      background-repeat: repeat;
-    }
-
-    /* Lapisan Bintang 1 */
-    .login-wrapper::before {
-      background-image:
-        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.85), transparent),
-        radial-gradient(1px 1px at 28% 64%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1.2px 1.2px at 46% 32%, rgba(255,255,255,0.75), transparent),
-        radial-gradient(1px 1px at 64% 80%, rgba(255,255,255,0.55), transparent),
-        radial-gradient(1px 1px at 82% 24%, rgba(255,255,255,0.8), transparent),
-        radial-gradient(1px 1px at 91% 62%, rgba(255,255,255,0.5), transparent);
-      background-size: 380px 380px;
-      animation: starSlowA 9s ease-in-out infinite alternate;
-    }
-
-    /* Lapisan Bintang 2 (Bergantian) */
-    .login-wrapper::after {
-      background-image:
-        radial-gradient(1px 1px at 8% 72%, rgba(255,255,255,0.65), transparent),
-        radial-gradient(1.2px 1.2px at 22% 38%, rgba(255,255,255,0.75), transparent),
-        radial-gradient(1px 1px at 54% 14%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 72% 52%, rgba(255,255,255,0.8), transparent),
-        radial-gradient(1px 1px at 86% 86%, rgba(255,255,255,0.55), transparent),
-        radial-gradient(1px 1px at 38% 88%, rgba(255,255,255,0.5), transparent);
-      background-size: 420px 420px;
-      animation: starSlowB 12s ease-in-out infinite alternate;
-      animation-delay: -5s;
-    }
-
-    @keyframes starSlowA {
-      0%   { opacity: 0.12; }
-      50%  { opacity: 0.65; }
-      100% { opacity: 0.2; }
-    }
-
-    @keyframes starSlowB {
-      0%   { opacity: 0.55; }
-      50%  { opacity: 0.1; }
-      100% { opacity: 0.6; }
+      z-index: 0;
     }
 
     .login-split {
@@ -471,6 +432,7 @@
 
   <!-- HALAMAN LOGIN (SPLIT DESKTOP GALAXY GLASSMORPHISM) -->
   <div id="view-login" class="login-wrapper">
+    <canvas id="starfield"></canvas>
     <div class="login-split">
       <!-- Sisi Kiri: Visual Mesin Print Sublim Galaxy -->
       <div class="galaxy-visual">
