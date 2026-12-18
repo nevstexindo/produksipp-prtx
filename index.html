@@ -660,51 +660,6 @@
       }
     }
 
-        /* ===== LOADING SKELETON STAGGER CASCADE (GALAXY GLASS) ===== */
-    .skeleton-cascade {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .skel-card {
-      background: rgba(15, 22, 48, 0.48);
-      border: 1px solid rgba(138, 180, 255, 0.16);
-      border-radius: 18px;
-      padding: 18px;
-      opacity: 0;
-      transform: translateY(14px);
-      animation: skelIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .skel-card:nth-child(1) { animation-delay: 0ms; }
-    .skel-card:nth-child(2) { animation-delay: 90ms; }
-    .skel-card:nth-child(3) { animation-delay: 180ms; }
-
-    .skel-line {
-      height: 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      background: linear-gradient(
-        90deg,
-        rgba(148, 163, 184, 0.12) 25%,
-        rgba(103, 232, 249, 0.26) 50%,
-        rgba(148, 163, 184, 0.12) 75%
-      );
-      background-size: 200% 100%;
-      animation: skelShimmer 1.2s ease-in-out infinite;
-    }
-    .skel-line.w-40 { width: 40%; height: 15px; }
-    .skel-line.w-70 { width: 70%; }
-    .skel-line.w-90 { width: 90%; margin-bottom: 0; }
-
-    @keyframes skelIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes skelShimmer {
-      from { background-position: 200% 0; }
-      to   { background-position: -200% 0; }
-    }
-
     /* ===== STAGGER CASCADE HALUS: MUNCUL 1 PER 1 ===== */
     .tab-reveal .glass {
       opacity: 0;
@@ -1478,8 +1433,7 @@
       moveLiquidPill(activeBtn);
     });
 
-    // ===== PINDAH TAB DENGAN LOADING SKELETON STAGGER CASCADE =====
-    let _skelTimer = null;
+    // ===== PINDAH TAB DENGAN STAGGER CASCADE (TANPA SKELETON) =====
     function switchTabWithSkeleton(tabName, el) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (el) {
@@ -1490,33 +1444,17 @@
       const targetPanel = document.getElementById('tab-' + tabName);
       const container = targetPanel ? targetPanel.parentElement : null;
 
-      const oldSkel = document.getElementById('temp-skeleton-cascade');
-      if (oldSkel) oldSkel.remove();
-      if (_skelTimer) clearTimeout(_skelTimer);
-
       if (container) {
         container.querySelectorAll('.tab-content').forEach(p => {
           p.classList.add('hidden');
           p.classList.remove('tab-reveal');
         });
 
-        const skel = document.createElement('div');
-        skel.id = 'temp-skeleton-cascade';
-        skel.className = 'skeleton-cascade';
-        skel.innerHTML = `
-          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-90"></div></div>
-          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
-          <div class="skel-card"><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
-        `;
-        container.appendChild(skel);
-
-        _skelTimer = setTimeout(() => {
-          skel.remove();
-          if (targetPanel) {
-            targetPanel.classList.remove('hidden');
-            targetPanel.classList.add('tab-reveal');
-          }
-        }, 520);
+        if (targetPanel) {
+          targetPanel.classList.remove('hidden', 'tab-reveal');
+          void targetPanel.offsetWidth; // paksa restart animasi cascade
+          targetPanel.classList.add('tab-reveal');
+        }
       } else if (typeof switchTab === 'function') {
         switchTab(tabName, el);
       }
