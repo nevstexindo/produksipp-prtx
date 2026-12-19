@@ -1669,6 +1669,22 @@
       cursor: pointer;
       line-height: 1;
     }
+    .cs-harga-edit {
+      width: 86px;
+      background: rgba(232, 121, 249, 0.08);
+      border: 1px solid rgba(232, 121, 249, 0.35);
+      border-radius: 6px;
+      color: #e879f9;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+      text-align: right;
+      outline: none;
+    }
+    .cs-harga-edit:focus {
+      border-color: #e879f9;
+      background: rgba(232, 121, 249, 0.16);
+    }
 
   </style>
 </head>
@@ -2075,7 +2091,7 @@
               <div class="cs-sum-val" id="cs-sum-kain">Rp 0</div>
             </div>
             <div class="cs-sum-card highlight">
-              <div class="cs-sum-lbl">Total Tagihan</div>
+              <div class="cs-sum-lbl">Estimasi Total</div>
               <div class="cs-sum-val total" id="cs-sum-total">Rp 0</div>
             </div>
           </div>
@@ -3125,6 +3141,15 @@
       recalcCsSummary();
     }
 
+    function updateKertasHarga(val) {
+      if (!csSelectedKertas) return;
+      const harga = Math.max(0, parseFloat(val) || 0);
+      csSelectedKertas.harga = harga;
+      const subEl = document.getElementById('cs-kertas-sub');
+      if (subEl) subEl.textContent = fmtRp((csSelectedKertas.panjang || 0) * harga);
+      recalcCsSummary();
+    }
+
     function updateKertasPanjang(val) {
       if (!csSelectedKertas) return;
       csSelectedKertas.panjang = parseFloat(val) || 0;
@@ -3160,7 +3185,11 @@
       }
       box.innerHTML = `
         <div class="cs-kain-row">
-          <div class="cs-kain-name">${formatItemHtml(csSelectedKertas.kode, csSelectedKertas.nama, csSelectedKertas.harga)}</div>
+          <div class="cs-kain-name">
+            <span><strong>${csSelectedKertas.kode}</strong> / ${csSelectedKertas.nama}</span>
+            <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
+            <input type="number" class="cs-harga-edit" min="0" step="100" value="${csSelectedKertas.harga || 0}" oninput="updateKertasHarga(this.value)" title="Ubah harga per Meter" />
+          </div>
           <div class="kg-wrap">
             <input type="number" id="cs-kertas-inp" min="0" step="0.5" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
             <span class="kg-unit">M</span>
@@ -3169,13 +3198,13 @@
               <button type="button" onclick="stepKertasPanjang(-1)">−</button>
             </div>
           </div>
-          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kertas-sub">${fmtRp((csSelectedKertas.panjang || 0) * csSelectedKertas.harga)}</div>
+          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kertas-sub">${fmtRp((csSelectedKertas.panjang || 0) * (csSelectedKertas.harga || 0))}</div>
           <button type="button" class="cs-kain-del" onclick="removeSelectedKertas()" title="Hapus">×</button>
         </div>
       `;
     }
 
-        // ===== KAIN (Maksimal 3 pilihan & tidak boleh dobel sesuai tab ORDER) =====
+    // ===== KAIN (Maksimal 3 pilihan & tidak boleh dobel sesuai tab ORDER) =====
     function renderCsKainDropdown() {
       const kainMenu = document.getElementById('gs-kain-menu');
       if (!kainMenu) return;
@@ -3222,6 +3251,15 @@
       recalcCsSummary();
     }
 
+    function updateKainHarga(idx, val) {
+      if (!csSelectedKain[idx]) return;
+      const harga = Math.max(0, parseFloat(val) || 0);
+      csSelectedKain[idx].harga = harga;
+      const subEl = document.getElementById('cs-kain-sub-' + idx);
+      if (subEl) subEl.textContent = fmtRp((csSelectedKain[idx].berat || 0) * harga);
+      recalcCsSummary();
+    }
+
     function updateKainBerat(idx, val) {
       if (!csSelectedKain[idx]) return;
       const num = Math.max(0, parseFloat(val) || 0);
@@ -3259,7 +3297,11 @@
       }
       box.innerHTML = csSelectedKain.map((it, idx) => `
         <div class="cs-kain-row">
-          <div class="cs-kain-name">${formatItemHtml(it.kode, it.nama, it.harga)}</div>
+          <div class="cs-kain-name">
+            <span><strong>${it.kode}</strong> / ${it.nama}</span>
+            <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
+            <input type="number" class="cs-harga-edit" min="0" step="100" value="${it.harga || 0}" oninput="updateKainHarga(${idx}, this.value)" title="Ubah harga per KG" />
+          </div>
           <div class="kg-wrap">
             <input type="number" id="cs-kain-inp-${idx}" min="0" step="0.01" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
             <span class="kg-unit">KG</span>
@@ -3268,7 +3310,7 @@
               <button type="button" onclick="stepKainBerat(${idx}, -1)">−</button>
             </div>
           </div>
-          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * it.harga)}</div>
+          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * (it.harga || 0))}</div>
           <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
         </div>
       `).join('');
@@ -3350,15 +3392,15 @@
       if (sisaSlot <= 0) {
         if (inp) inp.value = '';
         return showWarnModal(
-          'Maksimal 3 Foto',
-          'Anda sudah mengupload 3 foto layout. Hapus salah satu jika ingin mengganti.'
+          'Foto Terlalu Banyak',
+          'Anda sudah mengupload maksimal 3 foto layout. Hapus salah satu jika ingin mengganti.'
         );
       }
 
       if (files.length > sisaSlot) {
         showWarnModal(
           'Maksimal 3 Foto',
-          `Hanya ${sisaSlot} foto lagi yang bisa ditambahkan (maksimal total 3 foto).`
+          `Hanya ${sisaSlot} foto lagi yang bisa ditambahkan.`
         );
       }
 
@@ -3368,14 +3410,6 @@
       for (const file of toProcess) {
         try {
           const compressed = await compressImageToTarget(file, 1600, maxPerFotoBytes);
-
-          if (compressed.sizeBytes > maxPerFotoBytes) {
-            showWarnModal(
-              'Ukuran Foto Melebihi 1 MB',
-              `Foto "${file.name}" tetap melebihi 1 MB setelah dikompres. Silakan pilih gambar lain.`
-            );
-            continue;
-          }
 
           csLayoutPhotos.push({
             name: compressed.name,
