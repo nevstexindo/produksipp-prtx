@@ -2060,7 +2060,7 @@
           <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
           
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
-          <div id="wrap-jenis-kain" style="margin-top:14px;">
+          <div id="wrap-jenis-kain" style="display:none; margin-top:14px;">
           <label>Jenis Kain <span style="color:#f87171;">*</span></label>
           <div class="g-select" id="gs-kain">
             <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kain', event)">+ Klik untuk memilih jenis kain...</button>
@@ -2071,9 +2071,9 @@
           </div>
             </div>
 
-          <!-- CUTTING LASER (Muncul khusus PRINT / PRESS / CUT) -->
-<div id="wrap-cutting-laser" style="display:none; margin-top:14px;">
-  <label>Cutting Laser</label>
+  <!-- CUTTING LASER (Muncul khusus PRINT / PRESS / CUT) -->
+  <div id="wrap-cutting-laser" style="display:none; margin-top:14px;">
+  <label>cutting Laser <span style="color:#f87171;">*</span></label>
   <div class="cs-kain-row">
     <div class="cs-kain-name">
       <span><strong>CUTTING LASER</strong></span>
@@ -3395,31 +3395,27 @@
     }
 
     function onChangeJenisProduksi() {
-      const wrapKain = document.getElementById('wrap-jenis-kain');
-      const wrapCut = document.getElementById('wrap-cutting-laser');
+      const p = getJenisProduksiVal();
+      const showKain = p.includes('PRESS') || p.includes('CUT');
+      const showCut  = p.includes('CUT');
+
+      const wrapKain  = document.getElementById('wrap-jenis-kain');
+      const wrapCut   = document.getElementById('wrap-cutting-laser');
       const sumCutRow = document.getElementById('cs-sum-cutting-card');
 
-      if (isOnlyPrint()) {
-        // Hanya PRINT: sembunyikan kain & cutting, reset kain supaya harga kain = 0
-        if (wrapKain) wrapKain.style.display = 'none';
-        if (wrapCut) wrapCut.style.display = 'none';
-        if (sumCutRow) sumCutRow.style.display = 'none';
-        if (csSelectedKain.length > 0) {
-          csSelectedKain = [];
-          renderCsKainDropdown();
-          renderSelectedKainList();
-        }
-      } else if (isWithCutting()) {
-        // PRINT / PRESS / CUT: tampilkan kertas, kain, dan cutting laser
-        if (wrapKain) wrapKain.style.display = '';
-        if (wrapCut) wrapCut.style.display = '';
-        if (sumCutRow) sumCutRow.style.display = '';
-      } else {
-        // PRINT / PRESS: tampilkan kertas & kain, sembunyikan cutting laser
-        if (wrapKain) wrapKain.style.display = '';
-        if (wrapCut) wrapCut.style.display = 'none';
-        if (sumCutRow) sumCutRow.style.display = 'none';
+      // Jenis Kain: sembunyi saat awal/PRINT, hanya muncul jika PRESS atau CUT
+      if (wrapKain) wrapKain.style.display = showKain ? '' : 'none';
+
+      // Kalau disembunyikan, reset kain yang sempat terpilih supaya harga kain = 0
+      if (!showKain && csSelectedKain.length > 0) {
+        csSelectedKain = [];
+        renderCsKainDropdown();
+        renderSelectedKainList();
       }
+
+      // Cutting Laser & kartu Harga Cutting: hanya muncul jika CUT
+      if (wrapCut) wrapCut.style.display = showCut ? '' : 'none';
+      if (sumCutRow) sumCutRow.style.display = showCut ? '' : 'none';
 
       recalcCsSummary();
     }
@@ -3628,6 +3624,12 @@
       csSelectedKertas = null;
       csSelectedKain = [];
       csLayoutPhotos = [];
+
+      // Reset harga cutting ke default 5.000
+      csHargaCuttingPerM = 5000;
+      const cutInp = document.getElementById('cs-cutting-harga');
+      if (cutInp) cutInp.value = '5.000';
+
       const inpFile = document.getElementById('cs-gambar-input');
       if (inpFile) inpFile.value = '';
       renderSelectedKertasList();
@@ -3641,6 +3643,7 @@
       }
 
       loadCsFormInit();
+      onChangeJenisProduksi(); // <-- Sembunyikan kembali Jenis Kain & Cutting Laser
     }
 
     async function submitOrderCs() {
