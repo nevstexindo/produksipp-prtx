@@ -3200,7 +3200,7 @@
         document.getElementById('gs-kain')?.classList.remove('open');
         return showWarnModal(
           'Maksimal 3 Jenis Kain',
-          'Pilihan jenis kain maksimal 3 item sesuai kolom di Spreadsheet tab ORDER. Hapus salah satu jika ingin mengganti.'
+          'Hapus salah satu jika ingin mengganti.'
         );
       }
 
@@ -3216,6 +3216,15 @@
       document.getElementById('gs-kain')?.classList.remove('open');
       renderCsKainDropdown();   // Hilangkan dari dropdown
       renderSelectedKainList();
+      recalcCsSummary();
+    }
+
+    function updateKainBerat(idx, val) {
+      if (!csSelectedKain[idx]) return;
+      const num = Math.max(0, parseFloat(val) || 0);
+      csSelectedKain[idx].berat = num;
+      const subEl = document.getElementById('cs-kain-sub-' + idx);
+      if (subEl) subEl.textContent = fmtRp(num * csSelectedKain[idx].harga);
       recalcCsSummary();
     }
 
