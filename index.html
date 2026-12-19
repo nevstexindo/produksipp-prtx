@@ -3172,21 +3172,22 @@
       `;
     }
 
-    // ===== KAIN (bisa pilih > 1) =====
+    // ===== KAIN (Maksimal 3 pilihan sesuai tab ORDER) =====
     function addCsKain(idx) {
       const it = csMasterKain[idx];
       if (!it) return;
-      csSelectedKain.push({ ...it, berat: 0 });
-      document.getElementById('gs-kain').classList.remove('open');
-      renderSelectedKainList();
-      recalcCsSummary();
-    }
 
-    function updateKainBerat(idx, val) {
-      if (!csSelectedKain[idx]) return;
-      csSelectedKain[idx].berat = parseFloat(val) || 0;
-      const subEl = document.getElementById('cs-kain-sub-' + idx);
-      if (subEl) subEl.textContent = fmtRp(csSelectedKain[idx].berat * csSelectedKain[idx].harga);
+      if (csSelectedKain.length >= 3) {
+        document.getElementById('gs-kain')?.classList.remove('open');
+        return showWarnModal(
+          'Maksimal 3 Jenis Kain',
+          'Pilihan jenis kain maksimal 3 item sesuai kolom di Spreadsheet tab ORDER. Hapus salah satu jika ingin mengganti.'
+        );
+      }
+
+      csSelectedKain.push({ ...it, berat: 0 });
+      document.getElementById('gs-kain')?.classList.remove('open');
+      renderSelectedKainList();
       recalcCsSummary();
     }
 
