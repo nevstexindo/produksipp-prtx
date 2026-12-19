@@ -1629,11 +1629,13 @@
       color: #94a3b8;
       margin-top: 3px;
     }
-    .cs-preview-wrap {
+        .cs-preview-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 0;
     }
     .cs-preview-item {
       position: relative;
@@ -2030,20 +2032,6 @@
             <div class="g-select-menu" id="gs-kertas-menu"></div>
           </div>
           <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
-
-          <!-- Upload Gambar Layout (Klik Komputer/Galeri HP atau Drag & Drop) -->
-          <label>Gambar Layout</label>
-          <div id="cs-dropzone" class="cs-dropzone"
-               onclick="document.getElementById('cs-gambar-input').click()"
-               ondragover="handleCsDragOver(event)"
-               ondragleave="handleCsDragLeave(event)"
-               ondrop="handleCsDrop(event)">
-            <div class="cs-dropzone-icon">🖼️</div>
-            <div>Klik untuk pilih gambar dari komputer / galeri HP, atau <strong>drag & drop</strong> ke sini</div>
-            <div class="cs-dropzone-sub">Format JPG / PNG / WEBP — akan tersimpan ke folder Drive Layout</div>
-            <input type="file" id="cs-gambar-input" accept="image/*" multiple style="display:none;" onchange="handleCsFiles(this.files)" />
-          </div>
-          <div id="cs-gambar-preview" class="cs-preview-wrap"></div>
           
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
           <label>Jenis Kain</label>
@@ -2052,6 +2040,22 @@
             <div class="g-select-menu" id="gs-kain-menu"></div>
           </div>
           <div id="cs-kain-selected-list" class="cs-kain-list"></div>
+
+          <!-- 3. Upload Gambar Layout (Preview di tengah dalam kotak) -->
+          <label>Gambar Layout</label>
+          <div id="cs-dropzone" class="cs-dropzone"
+               onclick="document.getElementById('cs-gambar-input').click()"
+               ondragover="handleCsDragOver(event)"
+               ondragleave="handleCsDragLeave(event)"
+               ondrop="handleCsDrop(event)">
+            <div id="cs-dropzone-empty">
+              <div class="cs-dropzone-icon">🖼️</div>
+              <div>Klik untuk pilih upload gambar</div>
+              <div class="cs-dropzone-sub">atau <strong>drag & drop</strong> ke sini</div>
+            </div>
+            <div id="cs-gambar-preview" class="cs-preview-wrap"></div>
+            <input type="file" id="cs-gambar-input" accept="image/*" multiple style="display:none;" onchange="handleCsFiles(this.files)" />
+          </div>
 
           <!-- Kotak Info Bawah (Tampil Berbeda) -->
           <div class="cs-summary-grid">
@@ -3268,22 +3272,28 @@
       });
     }
 
-    function removeCsGambar(idx) {
+        function removeCsGambar(idx, e) {
+      if (e) e.stopPropagation(); // Supaya klik × tidak ikut membuka galeri/file explorer
       csLayoutPhotos.splice(idx, 1);
       renderCsGambarPreview();
     }
 
     function renderCsGambarPreview() {
       const box = document.getElementById('cs-gambar-preview');
+      const emptyEl = document.getElementById('cs-dropzone-empty');
       if (!box) return;
+
       if (csLayoutPhotos.length === 0) {
         box.innerHTML = '';
+        if (emptyEl) emptyEl.style.display = 'block';
         return;
       }
+
+      if (emptyEl) emptyEl.style.display = 'none';
       box.innerHTML = csLayoutPhotos.map((f, idx) => `
-        <div class="cs-preview-item">
+        <div class="cs-preview-item" onclick="event.stopPropagation()">
           <img src="${f.base64Data}" alt="${f.name}" />
-          <button type="button" class="cs-preview-del" onclick="removeCsGambar(${idx})" title="Hapus">×</button>
+          <button type="button" class="cs-preview-del" onclick="removeCsGambar(${idx}, event)" title="Hapus">×</button>
         </div>
       `).join('');
     }
