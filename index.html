@@ -784,7 +784,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 460px;
+      max-height: 68vh;
+      min-height: 360px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -1063,7 +1064,7 @@
       }
       .tab-btn.active .tab-label,
       .tab-btn:hover .tab-label {
-        max-width: 110px;
+        max-width: 118px;
         margin-left: 10px;
         opacity: 1;
         transform: translateX(0);
@@ -1309,11 +1310,19 @@
         </button>
         <button class="tab-btn" onclick="switchTabWithSkeleton('produksi', this)">
           <span class="tab-icon">🏭</span>
-          <span class="tab-label">Produksi</span>
+          <span class="tab-label">Production</span>
         </button>
         <button class="tab-btn" onclick="switchTabWithSkeleton('gudang', this)">
           <span class="tab-icon">📦</span>
-          <span class="tab-label">Gudang</span>
+          <span class="tab-label">Inventory</span>
+        </button>
+        <button class="tab-btn" onclick="switchTabWithSkeleton('payment', this)">
+          <span class="tab-icon">💰</span>
+          <span class="tab-label">Payment Bill</span>
+        </button>
+        <button class="tab-btn" onclick="switchTabWithSkeleton('report', this)">
+          <span class="tab-icon">📊</span>
+          <span class="tab-label">Report Summary</span>
         </button>
       </nav>
 
@@ -1369,7 +1378,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Strip Ringkasan Horizontal + Progress Bar -->
         <div class="mp-strip">
           <div class="mp-bar-track">
@@ -1413,21 +1422,9 @@
           <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>
         </div>
       </div>
-
-      <div class="glass">
-        <h3 style="font-size:0.95rem; margin-bottom:8px;">🔔 Notifikasi Telegram Cepat</h3>
-        <p style="font-size:0.78rem; color:var(--text-muted);">Kirim notif manual Order Selesai / Lunas ke grup Telegram.</p>
-        <input type="text" id="notif-po" placeholder="Nomor PO (contoh: PP202612-0001)" style="margin-top:8px;" />
-        <input type="text" id="notif-cust" placeholder="Nama Customer" style="margin-top:8px;" />
-        <div class="grid-2">
-          <button class="btn" onclick="sendNotif('orderSelesaiNotif')">✅ Order Selesai</button>
-          <button class="btn" style="background:linear-gradient(135deg,#059669,#10b981);" onclick="sendNotif('orderLunasNotif')">💰 Lunas</button>
-        </div>
-        <div id="notif-alert" class="alert"></div>
-      </div>
     </div>
 
-    <!-- TAB 2: PRODUKSI (SCAN + FOTO) -->
+    <!-- TAB 2: PRODUCTION (SCAN + FOTO) -->
     <div id="tab-produksi" class="tab-content hidden">
       <div class="glass">
         <h3 style="font-size:0.95rem;">🏭 Bukti Foto Tahap Produksi</h3>
@@ -1455,7 +1452,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: GUDANG (LOG STOK) -->
+    <!-- TAB 3: INVENTORY (LOG STOK) -->
     <div id="tab-gudang" class="tab-content hidden">
       <div class="glass">
         <h3 style="font-size:0.95rem;">📦 Catat Mutasi Gudang (LOG STOK)</h3>
@@ -1501,6 +1498,31 @@
 
         <button class="btn" id="btn-save-stok" onclick="submitStok()">💾 Simpan Mutasi Stok</button>
         <div id="stok-alert" class="alert"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENT BILL (KHUSUS AKUNTAN & PJ) -->
+    <div id="tab-payment" class="tab-content hidden">
+      <div class="glass">
+        <div class="mp-header">
+          <h3>💰 Payment Bill</h3>
+          <button type="button" class="mp-refresh-btn" onclick="loadTagihanList()">↻ Segarkan</button>
+        </div>
+        <div id="tagihan-list-container" class="order-list">
+          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Klik Segarkan untuk memuat daftar tagihan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: REPORT SUMMARY (KHUSUS PJ / OWNER) -->
+    <div id="tab-report" class="tab-content hidden">
+      <div class="glass">
+        <div class="mp-header">
+          <h3>📊 Report Summary</h3>
+        </div>
+        <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:0.86rem;">
+          Dashboard pendapatan harian/bulanan/tahunan, grafik pembanding, bahan terlaris, dan customer loyal akan kita bangun setelah <strong>Payment Bill</strong> selesai.
+        </div>
       </div>
     </div>
   </div>
@@ -1665,7 +1687,7 @@
       return `${d}/${m}/${y}`;
     }
 
-        let calViewYear = new Date().getFullYear();
+    let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth(); // 0..11
     const CAL_MONTHS_ID = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -2096,15 +2118,39 @@
       }
     }
 
-    async function sendNotif(actionName) {
-      const nomorPo = document.getElementById('notif-po').value.trim();
-      const customer = document.getElementById('notif-cust').value.trim();
-      if (!nomorPo) return showAlert('notif-alert', 'Isi Nomor PO dulu.', false);
+    // Placeholder loader agar tombol Segarkan di Tab Payment Bill tidak error sebelum kita isi penuh
+    async function loadTagihanList() {
+      const box = document.getElementById('tagihan-list-container');
+      if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data tagihan...</div>';
       try {
-        const res = await callApi({ action: actionName, nomorPo, customer });
-        showAlert('notif-alert', res.ok ? 'Notifikasi terkirim ke Telegram!' : 'Gagal kirim notif.', res.ok);
+        const res = await callApi({ action: 'getTagihan' });
+        if (res.ok && box) {
+          const items = res.items || [];
+          if (items.length === 0) {
+            box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Belum ada data tagihan.</div>';
+            return;
+          }
+          box.innerHTML = items.map(it => `
+            <div class="ord-v2 ${String(it.statusBayar).toUpperCase().includes('LUNAS') ? 'done' : ''}">
+              <div class="ord-v2-top">
+                <div>
+                  <div class="ord-v2-name">${it.customer || '-'}</div>
+                  <div class="ord-v2-po">PO: ${it.noOrder || '-'} • ${it.namaOrder || '-'}</div>
+                </div>
+                <span class="ord-v2-badge ${String(it.statusBayar).toUpperCase().includes('LUNAS') ? 'done' : 'proc'}">${it.statusBayar || 'Belum'}</span>
+              </div>
+              <div class="ord-v2-specs">
+                <span>Invoice: <strong>${it.invoice || '-'}</strong></span>
+                <span>Tagihan: <strong>${typeof it.tagihan === 'number' ? 'Rp ' + it.tagihan.toLocaleString('id-ID') : (it.tagihan || '-')}</strong></span>
+                ${it.metodeBayar ? `<span>Metode: <strong>${it.metodeBayar}</strong></span>` : ''}
+              </div>
+            </div>
+          `).join('');
+        } else if (box) {
+          box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat tagihan.'}</div>`;
+        }
       } catch (e) {
-        showAlert('notif-alert', 'Gagal terhubung ke server.', false);
+        if (box) box.innerHTML = '<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">Gagal terhubung ke server API.</div>';
       }
     }
 
