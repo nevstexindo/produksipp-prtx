@@ -493,6 +493,155 @@
     /* Scanner Box */
     #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 10px; display: none; }
 
+    /* ===== MONITORING PRODUKSI (TAB HOME) ===== */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .kpi-card .kpi-icon { font-size: 1.35rem; margin-bottom: 4px; }
+    .kpi-card .kpi-val { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+    .kpi-card .kpi-sub { font-size: 0.68rem; margin-top: 3px; opacity: 0.9; }
+    .kpi-card .kpi-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+    .kpi-card.blue .kpi-val, .kpi-card.blue .kpi-sub { color: #60a5fa; }
+    .kpi-card.green .kpi-val, .kpi-card.green .kpi-sub { color: #34d399; }
+    .kpi-card.red .kpi-val, .kpi-card.red .kpi-sub { color: #f87171; }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      padding-left: 36px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .search-box .search-ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .sub-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .sub-tab-btn.active {
+      color: #c4b5fd;
+      border-bottom-color: #7c3aed;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .order-card {
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      transition: 0.2s;
+    }
+    .order-card.late {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.12);
+    }
+    .order-card .ord-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .order-card .ord-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .order-card .ord-spec {
+      font-size: 0.76rem;
+      color: #67e8f9;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .order-card .ord-deadline {
+      font-size: 0.75rem;
+      margin-top: 3px;
+      color: #cbd5e1;
+    }
+    .order-card.late .ord-deadline { color: #f87171; font-weight: 600; }
+
+    .flow-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .flow-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .flow-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .flow-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #94a3b8;
+    }
+    .flow-pill.done {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .flow-pill.active-step {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(96, 165, 250, 0.65);
+      color: #93c5fd;
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid-3 { gap: 6px; }
+      .kpi-card { padding: 10px 6px; }
+      .kpi-card .kpi-val { font-size: 0.98rem; }
+      .kpi-card .kpi-sub { font-size: 0.62rem; }
+    }
+
     /* ===== BOTTOM TAB BAR (HP / LAYAR KECIL) ===== */
     .tab-bar {
       position: fixed;
@@ -527,120 +676,95 @@
       color: #fff;
       font-weight: 600;
     }
-    /* Ikon tab menyatu dengan tema Galaxy Glass */
-    .tab-btn .tab-icon {
-      filter: grayscale(0.45) brightness(0.95) drop-shadow(0 0 4px rgba(103, 232, 249, 0.25));
-      transition: filter 0.28s ease, transform 0.28s ease;
-    }
-    .tab-btn.active .tab-icon,
-    .tab-btn:hover .tab-icon {
-      filter: brightness(1.15) saturate(1.1) drop-shadow(0 0 8px rgba(103, 232, 249, 0.75));
-      transform: scale(1.06);
-    }
     @media (max-width: 820px) {
       .liquid-pill { display: none; }
       .tab-btn .tab-icon { margin-right: 4px; }
-      .sidebar-logo,
-      .sidebar-footer,
-      .company-address { display: none; }
     }
 
-    /* ===== SIDE NAVIGATION DESKTOP: SIDEBAR KIRI MENYATU (LOGO + MENU + PROFIL + KELUAR) ===== */
+    /* ===== SIDE NAVIGATION DESKTOP: RAPATKAN DENGAN KONTEN ===== */
     @media (min-width: 821px) {
-      body {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-      }
-
+      body { padding-bottom: 24px; }
       .container {
-        position: relative;
-        width: 100%;
-        max-width: 900px;
-        min-height: 580px;
-        margin: 0 auto;
-        padding: 24px 28px 24px 210px; /* ruang sidebar kiri menyatu */
-        background: var(--card-bg);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1px solid var(--card-border);
-        border-radius: 26px;
-        box-shadow:
-          0 20px 50px rgba(0, 0, 0, 0.52),
-          inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      }
-
-      /* Sidebar Kiri di dalam kotak utama */
-      .sidebar-desktop {
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 186px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 22px 0 20px 14px;
-        border-right: 1px solid rgba(138, 180, 255, 0.16);
-      }
-
-      .sidebar-logo {
-        padding-right: 14px;
-        margin-bottom: 18px;
-      }
-      .sidebar-logo img {
-        width: 100%;
-        max-height: 46px;
-        object-fit: contain;
-        filter:
-          brightness(0) invert(1)
-          drop-shadow(0 0 8px rgba(103, 232, 249, 0.55));
+        max-width: 820px;
+        margin-left: 196px;
+        margin-right: auto;
+        padding-left: 0;
+        padding-right: 20px;
+        transition: margin-left 0.3s ease;
       }
 
       .tab-bar {
-        position: static;
-        transform: none;
-        width: 100%;
+        position: fixed;
+        left: 20px;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        width: auto;
         max-width: none;
         flex-direction: column;
-        align-items: flex-end;
-        justify-content: flex-start;
+        align-items: stretch;
+        justify-content: center;
         gap: 10px;
-        padding: 0;
-        background: transparent;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-        margin-bottom: auto;
+        padding: 14px 12px;
+        border-radius: 26px;
+        background: rgba(15, 22, 48, 0.48);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid rgba(138, 180, 255, 0.28);
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        overflow: visible;
       }
 
-      .liquid-pill { display: none; }
+      /* Gelembung Liquid Glass yang Meluncur Mengikuti Kursor / Tab Aktif */
+      .liquid-pill {
+        position: absolute;
+        left: 12px;
+        top: 14px;
+        width: calc(100% - 24px);
+        height: 46px;
+        border-radius: 999px;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.42),
+          rgba(6, 182, 212, 0.32)
+        );
+        border: 1px solid rgba(167, 224, 255, 0.48);
+        box-shadow:
+          0 8px 24px rgba(6, 182, 212, 0.28),
+          inset 0 1px 1px rgba(255, 255, 255, 0.45),
+          inset 0 -4px 10px rgba(124, 58, 237, 0.22);
+        transition:
+          transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          height 0.28s ease,
+          opacity 0.25s ease;
+      }
 
       .tab-btn {
         position: relative;
+        z-index: 1;
         flex: none;
         display: inline-flex;
         align-items: center;
         justify-content: flex-start;
         height: 46px;
-        width: 48px;
+        width: 46px;
         padding: 0 12px;
-        border-radius: 999px 0 0 999px;
-        background: transparent;
-        border: 1px solid transparent;
-        border-right: none;
+        border-radius: 999px;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
         color: var(--text-muted);
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         cursor: pointer;
         overflow: hidden;
         white-space: nowrap;
         transition:
-          width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.25s ease,
+          width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
           color 0.25s ease;
       }
 
@@ -654,6 +778,7 @@
         flex-shrink: 0;
       }
 
+      /* Sembunyikan penuh label saat tombol tidak aktif/tidak di-hover */
       .tab-btn .tab-label {
         display: inline-block;
         max-width: 0;
@@ -669,110 +794,101 @@
           transform 0.28s ease;
       }
 
+      /* Expanding Label saat Hover atau Aktif */
       .tab-btn.active,
       .tab-btn:hover {
-        width: 170px;
+        width: 146px;
         color: #f8fafc;
-        background: rgba(124, 58, 237, 0.16);
       }
       .tab-btn.active .tab-label,
       .tab-btn:hover .tab-label {
-        max-width: 110px;
+        max-width: 100px;
         margin-left: 10px;
         opacity: 1;
         transform: translateX(0);
       }
-
-      .tab-btn.active {
-        background: linear-gradient(90deg, rgba(124, 58, 237, 0.5), rgba(6, 182, 212, 0.28));
-        border-color: rgba(167, 224, 255, 0.42);
-        border-right: none;
-        color: #ffffff;
-        margin-right: -1px;
-        box-shadow:
-          -6px 6px 20px rgba(0, 0, 0, 0.25),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      }
-
-      /* Footer Sidebar: Sapaan + Tombol Keluar */
-      .sidebar-footer {
-        padding-right: 14px;
-        margin-top: 20px;
-      }
-      .sidebar-greeting {
-        margin-bottom: 12px;
-        line-height: 1.25;
-      }
-      .sidebar-greeting .hi { font-size: 0.78rem; color: var(--text-muted); }
-      .sidebar-greeting .name-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-      .sidebar-greeting .uname { font-size: 1.35rem; font-weight: 800; color: #ffffff; }
-      .sidebar-greeting .urole { font-size: 0.72rem; font-style: italic; color: #67e8f9; }
-      .sidebar-greeting .work { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
-
-      .btn-logout-sidebar {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 999px;
-        background: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.45);
-        color: #fca5a5;
-        font-size: 0.85rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-      }
-      .btn-logout-sidebar:hover {
-        background: rgba(239, 68, 68, 0.28);
-        color: #fff;
-      }
-
-      /* Sembunyikan sapaan & tombol keluar versi HP saat di desktop */
-      .mobile-only-header-right,
-      #user-greeting { display: none; }
-      .company-address {
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        margin-top: 3px;
-      }
     }
 
-    /* ===== STAGGER CASCADE ULTRA HALUS (60FPS GPU) ===== */
+    /* ===== LOADING SKELETON STAGGER CASCADE (GALAXY GLASS) ===== */
+    .skeleton-cascade {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .skel-card {
+      background: rgba(15, 22, 48, 0.48);
+      border: 1px solid rgba(138, 180, 255, 0.16);
+      border-radius: 18px;
+      padding: 18px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: skelIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .skel-card:nth-child(1) { animation-delay: 0ms; }
+    .skel-card:nth-child(2) { animation-delay: 90ms; }
+    .skel-card:nth-child(3) { animation-delay: 180ms; }
+
+    .skel-line {
+      height: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: linear-gradient(
+        90deg,
+        rgba(148, 163, 184, 0.12) 25%,
+        rgba(103, 232, 249, 0.26) 50%,
+        rgba(148, 163, 184, 0.12) 75%
+      );
+      background-size: 200% 100%;
+      animation: skelShimmer 1.2s ease-in-out infinite;
+    }
+    .skel-line.w-40 { width: 40%; height: 15px; }
+    .skel-line.w-70 { width: 70%; }
+    .skel-line.w-90 { width: 90%; margin-bottom: 0; }
+
+    @keyframes skelIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes skelShimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+
+    /* ===== STAGGER CASCADE HALUS: MUNCUL 1 PER 1 ===== */
     .tab-reveal .glass {
       opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.99);
-      will-change: transform, opacity;
-      animation: cascadeFadeUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform: translateY(18px) scale(0.985);
+      animation: cascadeFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .tab-reveal .glass:nth-child(1) { animation-delay: 0ms; }
-    .tab-reveal .glass:nth-child(2) { animation-delay: 75ms; }
-    .tab-reveal .glass:nth-child(3) { animation-delay: 150ms; }
+    .tab-reveal .glass:nth-child(2) { animation-delay: 90ms; }
+    .tab-reveal .glass:nth-child(3) { animation-delay: 180ms; }
 
-    /* Elemen di dalam kartu ikut mengalir halus 1 per 1 */
+    /* Elemen di dalam kartu ikut muncul berurutan 1 per 1 */
     .tab-reveal .glass > *,
     .tab-reveal .grid-2 > * {
       opacity: 0;
-      transform: translate3d(0, 10px, 0);
-      will-change: transform, opacity;
-      animation: cascadeFadeUp 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform: translateY(10px);
+      animation: cascadeFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .tab-reveal .glass > *:nth-child(1) { animation-delay: 40ms; }
-    .tab-reveal .glass > *:nth-child(2) { animation-delay: 95ms; }
-    .tab-reveal .glass > *:nth-child(3) { animation-delay: 150ms; }
-    .tab-reveal .glass > *:nth-child(4) { animation-delay: 205ms; }
-    .tab-reveal .glass > *:nth-child(5) { animation-delay: 260ms; }
-    .tab-reveal .glass > *:nth-child(6) { animation-delay: 315ms; }
-    .tab-reveal .glass > *:nth-child(7) { animation-delay: 370ms; }
-    .tab-reveal .glass > *:nth-child(8) { animation-delay: 425ms; }
-    .tab-reveal .glass > *:nth-child(9) { animation-delay: 480ms; }
+    .tab-reveal .glass > *:nth-child(2) { animation-delay: 90ms; }
+    .tab-reveal .glass > *:nth-child(3) { animation-delay: 140ms; }
+    .tab-reveal .glass > *:nth-child(4) { animation-delay: 190ms; }
+    .tab-reveal .glass > *:nth-child(5) { animation-delay: 240ms; }
+    .tab-reveal .glass > *:nth-child(6) { animation-delay: 290ms; }
+    .tab-reveal .glass > *:nth-child(7) { animation-delay: 340ms; }
+    .tab-reveal .glass > *:nth-child(8) { animation-delay: 390ms; }
+    .tab-reveal .glass > *:nth-child(9) { animation-delay: 440ms; }
 
     @keyframes cascadeFadeUp {
       from {
         opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.99);
+        transform: translateY(14px) scale(0.985);
       }
       to {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translateY(0) scale(1);
       }
     }
 
@@ -912,74 +1028,60 @@
   
   <!-- HALAMAN UTAMA (SETELAH LOGIN) -->
   <div id="view-app" class="container hidden">
-    <!-- SIDEBAR KIRI (DESKTOP) / BOTTOM BAR (HP) -->
-    <aside class="sidebar-desktop">
-      <div class="sidebar-logo">
-        <img src="prtxsby.png" alt="Logo Prontex" />
-      </div>
-
-      <nav id="tab-bar" class="tab-bar hidden">
-        <div class="liquid-pill" id="liquid-pill"></div>
-        <button class="tab-btn active" onclick="switchTabWithSkeleton('home', this)">
-          <span class="tab-icon">🏠</span>
-          <span class="tab-label">Home</span>
-        </button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('produksi', this)">
-          <span class="tab-icon">🏭</span>
-          <span class="tab-label">Produksi</span>
-        </button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('gudang', this)">
-          <span class="tab-icon">📦</span>
-          <span class="tab-label">Gudang</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-greeting">
-          <div class="hi">Hai,</div>
-          <div class="name-row">
-            <span class="uname" id="sb-user-name">IAN</span>
-            <span class="urole" id="sb-user-role">as PJ</span>
-          </div>
-          <div class="work">selamat bekerja...</div>
-        </div>
-        <button class="btn-logout-sidebar" onclick="handleLogout()">Keluar</button>
-      </div>
-    </aside>
-
-    <!-- HEADER KANAN -->
     <div class="header">
       <div class="brand">
         <h1 id="company-title">CV. PRONTEX SURABAYA</h1>
-        <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
         <p id="user-greeting">Halo, Operator</p>
       </div>
-      <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
+      <button class="btn-logout" onclick="handleLogout()">Keluar</button>
     </div>
 
-    <!-- TAB 1: DASHBOARD -->
+    <!-- TAB 1: MONITORING PRODUKSI -->
     <div id="tab-home" class="tab-content">
       <div class="glass">
-        <h3 style="font-size:0.95rem; margin-bottom:10px;">📊 Ringkasan Sistem</h3>
-        <div class="grid-2">
-          <div class="stat-box">
-            <div class="lbl">Next Nomor PO</div>
-            <div class="val" id="stat-next-po">-</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:0.98rem;">🏭 Monitoring Produksi</h3>
+          <button type="button" class="btn-secondary" style="padding:6px 12px; border-radius:10px; font-size:0.75rem; color:#fff; cursor:pointer;" onclick="loadMonitoringOrders()">🔄 Segarkan</button>
+        </div>
+
+        <!-- 3 Kartu KPI -->
+        <div class="kpi-grid-3">
+          <div class="kpi-card blue">
+            <div class="kpi-icon">🔄</div>
+            <div class="kpi-val" id="kpi-proses-jml">0 Order</div>
+            <div class="kpi-sub" id="kpi-proses-detail">0 M | 0 KG</div>
+            <div class="kpi-lbl">Dikerjakan</div>
           </div>
-          <div class="stat-box">
-            <div class="lbl">Maks Upload Foto</div>
-            <div class="val" id="stat-max-foto">3 Foto</div>
+          <div class="kpi-card green">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-val" id="kpi-selesai-jml">0 Order</div>
+            <div class="kpi-sub" id="kpi-selesai-detail">0 M | 0 KG</div>
+            <div class="kpi-lbl">Selesai Bln Ini</div>
           </div>
-          <div class="stat-box">
-            <div class="lbl">Kode Kain Customer</div>
-            <div class="val" id="stat-kain-cust">PRTX-2222</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl">Status Server</div>
-            <div class="val" id="stat-api" style="color:var(--success);">Online</div>
+          <div class="kpi-card red">
+            <div class="kpi-icon">⚠️</div>
+            <div class="kpi-val" id="kpi-telat-jml">0 Order</div>
+            <div class="kpi-sub" id="kpi-telat-detail">0 M | 0 KG</div>
+            <div class="kpi-lbl">Terlambat</div>
           </div>
         </div>
-        <button class="btn btn-secondary" onclick="loadInitData()">🔄 Segarkan Data</button>
+
+        <!-- Kolom Pencarian -->
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" />
+        </div>
+
+        <!-- Sub-Tab: Sedang Berjalan / Sudah Selesai -->
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">Sedang Berjalan</button>
+          <button type="button" class="sub-tab-btn" id="subtab-selesai" onclick="setOrderFilter('selesai')">Sudah Selesai</button>
+        </div>
+
+        <!-- Daftar Orderan -->
+        <div id="order-list-container" class="order-list">
+          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>
+        </div>
       </div>
 
       <div class="glass">
@@ -1072,6 +1174,23 @@
       </div>
     </div>
   </div>
+
+  <!-- SIDE NAV (DESKTOP) / BOTTOM TAB BAR (HP) -->
+  <nav id="tab-bar" class="tab-bar hidden">
+    <div class="liquid-pill" id="liquid-pill"></div>
+    <button class="tab-btn active" onclick="switchTabWithSkeleton('home', this)">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">Home</span>
+    </button>
+    <button class="tab-btn" onclick="switchTabWithSkeleton('produksi', this)">
+      <span class="tab-icon">🏭</span>
+      <span class="tab-label">Produksi</span>
+    </button>
+    <button class="tab-btn" onclick="switchTabWithSkeleton('gudang', this)">
+      <span class="tab-icon">📦</span>
+      <span class="tab-label">Gudang</span>
+    </button>
+  </nav>
   
   <script>
     // =========================================================================
@@ -1085,6 +1204,9 @@
     let stokPhotos = [];
     let html5QrCode = null;
     let scannerActive = false;
+
+    let allOrders = [];
+    let currentOrderTab = 'berjalan';
 
     // Helper panggil API POST ke Apps Script (tanpa CORS preflight)
     async function callApi(payload) {
@@ -1129,7 +1251,6 @@
       bar.style.width = '0%';
       overlay.classList.add('show');
 
-      // Mulai animasi progress bar (2 detik)
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           bar.style.transition = 'width 2s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -1137,7 +1258,6 @@
         });
       });
 
-      // Tahan 2.15 detik lalu memudar 0.35 detik (total 2.5 detik)
       setTimeout(() => {
         overlay.classList.remove('show');
         setTimeout(() => {
@@ -1159,7 +1279,6 @@
         if (res.ok) {
           currentUser = res.user;
           localStorage.setItem('prtx_user', JSON.stringify(currentUser));
-          // Jalankan animasi sambutan dulu, baru masuk ke dashboard
           showWelcomeAnimation(currentUser, () => {
             enterApp();
           });
@@ -1187,11 +1306,8 @@
       document.getElementById('view-app').classList.remove('hidden');
       document.getElementById('tab-bar').classList.remove('hidden');
       document.getElementById('user-greeting').textContent = `Halo, ${currentUser.nama} (${currentUser.role})`;
-      const sbName = document.getElementById('sb-user-name');
-      const sbRole = document.getElementById('sb-user-role');
-      if (sbName) sbName.textContent = currentUser.nama;
-      if (sbRole) sbRole.textContent = 'as ' + currentUser.role;
       loadInitData();
+      loadMonitoringOrders();
     }
 
     async function loadInitData() {
@@ -1199,16 +1315,84 @@
         const res = await callApi({ action: 'init' });
         if (res.ok) {
           document.getElementById('company-title').textContent = res.company;
-          document.getElementById('stat-next-po').textContent = res.nextPo;
-          document.getElementById('stat-max-foto').textContent = res.maxFoto + ' Foto';
-          document.getElementById('stat-kain-cust').textContent = res.kodeKainCustomer;
           maxFotoLimit = res.maxFoto || 3;
           document.querySelectorAll('.max-foto-lbl').forEach(el => el.textContent = maxFotoLimit);
         }
+      } catch (e) {}
+    }
+
+    function setOrderFilter(tab) {
+      currentOrderTab = tab;
+      document.getElementById('subtab-berjalan').classList.toggle('active', tab === 'berjalan');
+      document.getElementById('subtab-selesai').classList.toggle('active', tab === 'selesai');
+      renderOrderList();
+    }
+
+    async function loadMonitoringOrders() {
+      const box = document.getElementById('order-list-container');
+      if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>';
+      try {
+        const res = await callApi({ action: 'getOrders' });
+        if (res.ok) {
+          allOrders = res.orders || [];
+          const k = res.kpi || { proses: { jml: 0, m: 0, kg: 0 }, selesai: { jml: 0, m: 0, kg: 0 }, telat: { jml: 0, m: 0, kg: 0 } };
+          document.getElementById('kpi-proses-jml').textContent = `${k.proses.jml} Order`;
+          document.getElementById('kpi-proses-detail').textContent = `${k.proses.m} M | ${k.proses.kg} KG`;
+          document.getElementById('kpi-selesai-jml').textContent = `${k.selesai.jml} Order`;
+          document.getElementById('kpi-selesai-detail').textContent = `${k.selesai.m} M | ${k.selesai.kg} KG`;
+          document.getElementById('kpi-telat-jml').textContent = `${k.telat.jml} Order`;
+          document.getElementById('kpi-telat-detail').textContent = `${k.telat.m} M | ${k.telat.kg} KG`;
+          renderOrderList();
+        } else if (box) {
+          box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat order.'}</div>`;
+        }
       } catch (e) {
-        document.getElementById('stat-api').textContent = 'Offline';
-        document.getElementById('stat-api').style.color = '#ef4444';
+        if (box) box.innerHTML = '<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">Gagal terhubung ke server API.</div>';
       }
+    }
+
+    function renderOrderList() {
+      const box = document.getElementById('order-list-container');
+      if (!box) return;
+      const q = (document.getElementById('search-order')?.value || '').toLowerCase().trim();
+
+      const filtered = allOrders.filter(o => {
+        const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
+        const matchQ = !q ||
+          (o.nama || '').toLowerCase().includes(q) ||
+          (o.noOrder || '').toLowerCase().includes(q);
+        return matchTab && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Belum ada data order pada tab ini.</div>';
+        return;
+      }
+
+      const stages = ['PRINT', 'PRESS', 'QC'];
+      box.innerHTML = filtered.map(o => {
+        const st = (o.status || '').toUpperCase();
+        const stIdx = stages.indexOf(st);
+        const pills = stages.map((s, idx) => {
+          let cls = 'flow-pill';
+          if (o.isSelesai || idx < stIdx) cls += ' done';
+          else if (idx === stIdx) cls += ' active-step';
+          return `<span class="${cls}">${s}</span>`;
+        }).join('');
+
+        return `
+          <div class="order-card ${o.isTelat ? 'late' : ''}">
+            <div class="ord-title">${o.nama || '-'}</div>
+            <div class="ord-meta">No: ${o.noOrder || '-'} ${o.tglOrder ? ' • Tgl: ' + o.tglOrder : ''}</div>
+            <div class="ord-spec">Panjang: ${o.panjang || 0} M &nbsp;|&nbsp; Berat: ${o.berat || 0} KG</div>
+            <div class="ord-deadline">Deadline: ${o.deadline || '-'} ${o.isTelat ? ' (Terlambat)' : ''}</div>
+            <div class="flow-wrap">
+              <div class="flow-lbl">Alur Produksi</div>
+              <div class="flow-pills">${pills}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function switchTab(tabName, btnEl) {
@@ -1242,7 +1426,6 @@
       }
     }
 
-    // Kompres gambar ringan di HP sebelum upload ke Google Drive
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1297,7 +1480,6 @@
       renderPreview(type);
     }
 
-    // Scanner Kamera HP
     async function toggleScanner() {
       const el = document.getElementById('qr-reader');
       if (scannerActive && html5QrCode) {
@@ -1420,7 +1602,7 @@
         stars = [];
 
         for (let i = 0; i < count; i++) {
-          const isSparkle = Math.random() < 0.14; // ~14% bintang berbentuk kilau plus ✦
+          const isSparkle = Math.random() < 0.14;
           const radius = isSparkle
             ? (Math.random() * 1.4 + 1.2)
             : (Math.random() * 1.35 + 0.35);
@@ -1431,9 +1613,8 @@
             r: radius,
             baseAlpha: Math.random() * 0.45 + 0.15,
             phase: Math.random() * Math.PI * 2,
-            speed: Math.random() * 0.008 + 0.003, // sangat lambat & natural
+            speed: Math.random() * 0.008 + 0.003,
             isSparkle: isSparkle,
-            // Sedikit variasi rona cahaya bintang (putih, biru muda, ungu tipis)
             color: Math.random() < 0.72
               ? '255, 255, 255'
               : (Math.random() < 0.5 ? '186, 230, 253' : '221, 214, 254')
@@ -1442,7 +1623,6 @@
       }
 
       function drawSparkle(x, y, size, alpha, color) {
-        // Bias cahaya lembut (glow)
         const grad = ctx.createRadialGradient(x, y, 0, x, y, size * 4.2);
         grad.addColorStop(0, `rgba(${color}, ${alpha})`);
         grad.addColorStop(0.35, `rgba(${color}, ${alpha * 0.35})`);
@@ -1452,19 +1632,16 @@
         ctx.arc(x, y, size * 4.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sinar tanda plus / 4 sudut tajam tipis
         ctx.save();
         ctx.translate(x, y);
         ctx.fillStyle = `rgba(${color}, ${Math.min(1, alpha * 1.15)})`;
         const arm = size * 3.4;
         const thick = Math.max(0.45, size * 0.28);
 
-        // Sinar horizontal
         ctx.beginPath();
         ctx.ellipse(0, 0, arm, thick, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sinar vertikal
         ctx.beginPath();
         ctx.ellipse(0, 0, thick, arm, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1477,13 +1654,12 @@
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           s.phase += s.speed;
-          const wave = (Math.sin(s.phase) + 1) / 2; // 0..1 halus
+          const wave = (Math.sin(s.phase) + 1) / 2;
           const alpha = s.baseAlpha * (0.25 + wave * 0.75);
 
           if (s.isSparkle) {
             drawSparkle(s.x, s.y, s.r, alpha, s.color);
           } else {
-            // Bias cahaya tipis untuk bintang bulat kecil
             const glowR = s.r * 3.2;
             const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
             g.addColorStop(0, `rgba(${s.color}, ${alpha})`);
@@ -1494,7 +1670,6 @@
             ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
             ctx.fill();
 
-            // Inti bintang kecil
             ctx.fillStyle = `rgba(${s.color}, ${Math.min(1, alpha * 1.2)})`;
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -1535,7 +1710,8 @@
       moveLiquidPill(activeBtn);
     });
 
-    // ===== PINDAH TAB DENGAN STAGGER CASCADE (TANPA SKELETON) =====
+    // ===== PINDAH TAB DENGAN LOADING SKELETON STAGGER CASCADE =====
+    let _skelTimer = null;
     function switchTabWithSkeleton(tabName, el) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (el) {
@@ -1546,17 +1722,33 @@
       const targetPanel = document.getElementById('tab-' + tabName);
       const container = targetPanel ? targetPanel.parentElement : null;
 
+      const oldSkel = document.getElementById('temp-skeleton-cascade');
+      if (oldSkel) oldSkel.remove();
+      if (_skelTimer) clearTimeout(_skelTimer);
+
       if (container) {
         container.querySelectorAll('.tab-content').forEach(p => {
           p.classList.add('hidden');
           p.classList.remove('tab-reveal');
         });
 
-        if (targetPanel) {
-          targetPanel.classList.remove('hidden', 'tab-reveal');
-          void targetPanel.offsetWidth; // paksa restart animasi cascade
-          targetPanel.classList.add('tab-reveal');
-        }
+        const skel = document.createElement('div');
+        skel.id = 'temp-skeleton-cascade';
+        skel.className = 'skeleton-cascade';
+        skel.innerHTML = `
+          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-90"></div></div>
+          <div class="skel-card"><div class="skel-line w-40"></div><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
+          <div class="skel-card"><div class="skel-line w-70"></div><div class="skel-line w-90"></div></div>
+        `;
+        container.appendChild(skel);
+
+        _skelTimer = setTimeout(() => {
+          skel.remove();
+          if (targetPanel) {
+            targetPanel.classList.remove('hidden');
+            targetPanel.classList.add('tab-reveal');
+          }
+        }, 520);
       } else if (typeof switchTab === 'function') {
         switchTab(tabName, el);
       }
