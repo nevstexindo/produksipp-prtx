@@ -1680,6 +1680,13 @@
       padding: 2px 6px;
       text-align: right;
       outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .cs-harga-edit::-webkit-outer-spin-button,
+    .cs-harga-edit::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
     .cs-harga-edit:focus {
       border-color: #e879f9;
@@ -3130,6 +3137,11 @@
         );
       }
     }
+    
+    function fmtRibuan(n) {
+      const num = Math.max(0, Math.round(Number(n) || 0));
+      return num === 0 ? '' : num.toLocaleString('id-ID');
+    }
 
     // ===== KERTAS (1 pilihan) =====
     function selectCsKertas(idx) {
@@ -3141,10 +3153,12 @@
       recalcCsSummary();
     }
 
-    function updateKertasHarga(val) {
+    function updateKertasHarga(el) {
       if (!csSelectedKertas) return;
-      const harga = Math.max(0, parseFloat(val) || 0);
+      const digits = String(el.value || '').replace(/\D/g, '');
+      const harga = digits ? parseInt(digits, 10) : 0;
       csSelectedKertas.harga = harga;
+      el.value = digits ? harga.toLocaleString('id-ID') : '';
       const subEl = document.getElementById('cs-kertas-sub');
       if (subEl) subEl.textContent = fmtRp((csSelectedKertas.panjang || 0) * harga);
       recalcCsSummary();
@@ -3152,7 +3166,8 @@
 
     function updateKertasPanjang(val) {
       if (!csSelectedKertas) return;
-      csSelectedKertas.panjang = parseFloat(val) || 0;
+      const cleanVal = String(val).replace(',', '.');
+      csSelectedKertas.panjang = Math.max(0, parseFloat(cleanVal) || 0);
       const subEl = document.getElementById('cs-kertas-sub');
       if (subEl) subEl.textContent = fmtRp(csSelectedKertas.panjang * csSelectedKertas.harga);
       recalcCsSummary();
@@ -3188,10 +3203,10 @@
           <div class="cs-kain-name">
             <span><strong>${csSelectedKertas.kode}</strong> / ${csSelectedKertas.nama}</span>
             <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
-            <input type="number" class="cs-harga-edit" min="0" step="100" value="${csSelectedKertas.harga || 0}" oninput="updateKertasHarga(this.value)" title="Ubah harga per Meter" />
+            <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(csSelectedKertas.harga)}" oninput="updateKertasHarga(this)" title="Ubah harga per Meter" />
           </div>
           <div class="kg-wrap">
-            <input type="number" id="cs-kertas-inp" min="0" step="0.5" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
+            <input type="text" id="cs-kertas-inp" inputmode="decimal" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
             <span class="kg-unit">M</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKertasPanjang(1)">+</button>
@@ -3251,10 +3266,12 @@
       recalcCsSummary();
     }
 
-    function updateKainHarga(idx, val) {
+    function updateKainHarga(idx, el) {
       if (!csSelectedKain[idx]) return;
-      const harga = Math.max(0, parseFloat(val) || 0);
+      const digits = String(el.value || '').replace(/\D/g, '');
+      const harga = digits ? parseInt(digits, 10) : 0;
       csSelectedKain[idx].harga = harga;
+      el.value = digits ? harga.toLocaleString('id-ID') : '';
       const subEl = document.getElementById('cs-kain-sub-' + idx);
       if (subEl) subEl.textContent = fmtRp((csSelectedKain[idx].berat || 0) * harga);
       recalcCsSummary();
@@ -3262,7 +3279,8 @@
 
     function updateKainBerat(idx, val) {
       if (!csSelectedKain[idx]) return;
-      const num = Math.max(0, parseFloat(val) || 0);
+      const cleanVal = String(val).replace(',', '.');
+      const num = Math.max(0, parseFloat(cleanVal) || 0);
       csSelectedKain[idx].berat = num;
       const subEl = document.getElementById('cs-kain-sub-' + idx);
       if (subEl) subEl.textContent = fmtRp(num * csSelectedKain[idx].harga);
@@ -3300,10 +3318,10 @@
           <div class="cs-kain-name">
             <span><strong>${it.kode}</strong> / ${it.nama}</span>
             <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
-            <input type="number" class="cs-harga-edit" min="0" step="100" value="${it.harga || 0}" oninput="updateKainHarga(${idx}, this.value)" title="Ubah harga per KG" />
+            <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(it.harga)}" oninput="updateKainHarga(${idx}, this)" title="Ubah harga per KG" />
           </div>
           <div class="kg-wrap">
-            <input type="number" id="cs-kain-inp-${idx}" min="0" step="0.01" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+            <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
             <span class="kg-unit">KG</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKainBerat(${idx}, 1)">+</button>
