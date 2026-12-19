@@ -516,6 +516,52 @@
       transition: 0.2s;
     }
     .mp-refresh-btn:hover { background: rgba(6, 182, 212, 0.28); }
+    .mp-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mp-cal-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .mp-cal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      color: #c4b5fd;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .mp-cal-btn:hover {
+      background: rgba(124, 58, 237, 0.3);
+      color: #fff;
+    }
+    .mp-cal-btn.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(6, 182, 212, 0.4));
+      border-color: rgba(103, 232, 249, 0.65);
+      color: #fff;
+    }
+    /* Input date disembunyikan tapi tetap bisa memicu popup kalender */
+    .mp-date-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      color-scheme: dark;
+    }
 
     /* Strip KPI Horizontal (Bukan 3 Kotak Terpisah) */
     .mp-strip {
@@ -1176,9 +1222,20 @@
         <!-- TAB 1: MONITORING PRODUKSI V2 -->
     <div id="tab-home" class="tab-content">
       <div class="glass">
-        <div class="mp-header">
-          <h3>🏭 Monitoring Produksi</h3>
-          <button type="button" class="mp-refresh-btn" onclick="loadMonitoringOrders()">↻ Segarkan</button>
+                <div class="mp-header">
+          <h3>Monitoring Produksi</h3>
+          <div class="mp-header-actions">
+            <div class="mp-cal-wrap" title="Filter berdasarkan tanggal order">
+              <button type="button" class="mp-cal-btn" id="btn-cal-label">📅 Kalender</button>
+              <input
+                type="date"
+                id="filter-date"
+                class="mp-date-native"
+                onchange="onDateFilterChange(this.value)"
+              />
+            </div>
+            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ Segarkan</button>
+          </div>
         </div>
 
         <!-- Strip Ringkasan Horizontal + Progress Bar -->
@@ -1331,6 +1388,7 @@
 
     let allOrders = [];
     let currentOrderTab = 'berjalan';
+    let selectedFilterDate = '';
 
     // Helper panggil API POST ke Apps Script (tanpa CORS preflight)
     async function callApi(payload) {
@@ -1456,26 +1514,91 @@
       renderOrderList();
     }
 
-        async function loadMonitoringOrders() {
+    // Helper: ubah berbagai format tanggal (DD/MM/YYYY atau YYYY-MM-DD) menjadi YYYY-MM-DD
+    function normalizeDateToYMD(val) {
+      if (!val) return '';
+      const s = String(val).trim().split(' ')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    // Format YYYY-MM-DD -> DD/MM/YYYY untuk label tombol
+    function formatYMDtoDMY(ymd) {
+      if (!ymd) return '';
+      const [y, m, d] = ymd.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function onDateFilterChange(val) {
+      selectedFilterDate = val || '';
+      const btn = document.getElementById('btn-cal-label');
+      if (btn) {
+        if (selectedFilterDate) {
+          btn.textContent = `📅 ${formatYMDtoDMY(selectedFilterDate)}`;
+          btn.classList.add('active');
+        } else {
+          btn.textContent = '📅 Kalender';
+          btn.classList.remove('active');
+        }
+      }
+      renderOrderList();
+    }
+
+    // Klik Segarkan: reset filter kalender kembali ke hari ini & ambil data terbaru
+    function resetAndRefreshOrders() {
+      selectedFilterDate = '';
+      const input = document.getElementById('filter-date');
+      if (input) input.value = '';
+      const btn = document.getElementById('btn-cal-label');
+      if (btn) {
+        btn.textContent = '📅 Kalender';
+        btn.classList.remove('active');
+      }
+      loadMonitoringOrders();
+    }
+
+    function updateKpiDisplay(list) {
+      let pJml = 0, pM = 0, pKg = 0;
+      let sJml = 0, sM = 0, sKg = 0;
+      let tJml = 0, tM = 0, tKg = 0;
+
+      list.forEach(o => {
+        const m = parseFloat(o.panjang || 0);
+        const kg = parseFloat(o.berat || 0);
+        if (o.isSelesai) {
+          sJml++; sM += m; sKg += kg;
+        } else if (o.isTelat) {
+          tJml++; tM += m; tKg += kg;
+        } else {
+          pJml++; pM += m; pKg += kg;
+        }
+      });
+
+      const fmt = n => Number(n.toFixed(2));
+      document.getElementById('kpi-proses-jml').textContent = `${pJml} Order`;
+      document.getElementById('kpi-proses-detail').textContent = `${fmt(pM)} M | ${fmt(pKg)} KG`;
+      document.getElementById('kpi-selesai-jml').textContent = `${sJml} Order`;
+      document.getElementById('kpi-selesai-detail').textContent = `${fmt(sM)} M | ${fmt(sKg)} KG`;
+      document.getElementById('kpi-telat-jml').textContent = `${tJml} Order`;
+      document.getElementById('kpi-telat-detail').textContent = `${fmt(tM)} M | ${fmt(tKg)} KG`;
+
+      const totalBar = (pJml + sJml + tJml) || 1;
+      document.getElementById('bar-proses').style.width = `${(pJml / totalBar) * 100}%`;
+      document.getElementById('bar-selesai').style.width = `${(sJml / totalBar) * 100}%`;
+      document.getElementById('bar-telat').style.width = `${(tJml / totalBar) * 100}%`;
+    }
+
+    async function loadMonitoringOrders() {
       const box = document.getElementById('order-list-container');
       if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>';
       try {
         const res = await callApi({ action: 'getOrders' });
         if (res.ok) {
           allOrders = res.orders || [];
-          const k = res.kpi || { proses: { jml: 0, m: 0, kg: 0 }, selesai: { jml: 0, m: 0, kg: 0 }, telat: { jml: 0, m: 0, kg: 0 } };
-          document.getElementById('kpi-proses-jml').textContent = `${k.proses.jml} Order`;
-          document.getElementById('kpi-proses-detail').textContent = `${k.proses.m} M | ${k.proses.kg} KG`;
-          document.getElementById('kpi-selesai-jml').textContent = `${k.selesai.jml} Order`;
-          document.getElementById('kpi-selesai-detail').textContent = `${k.selesai.m} M | ${k.selesai.kg} KG`;
-          document.getElementById('kpi-telat-jml').textContent = `${k.telat.jml} Order`;
-          document.getElementById('kpi-telat-detail').textContent = `${k.telat.m} M | ${k.telat.kg} KG`;
-
-          const totalBar = (k.proses.jml + k.selesai.jml + k.telat.jml) || 1;
-          document.getElementById('bar-proses').style.width = `${(k.proses.jml / totalBar) * 100}%`;
-          document.getElementById('bar-selesai').style.width = `${(k.selesai.jml / totalBar) * 100}%`;
-          document.getElementById('bar-telat').style.width = `${(k.telat.jml / totalBar) * 100}%`;
-
           renderOrderList();
         } else if (box) {
           box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat order.'}</div>`;
@@ -1490,7 +1613,15 @@
       if (!box) return;
       const q = (document.getElementById('search-order')?.value || '').toLowerCase().trim();
 
-      const filtered = allOrders.filter(o => {
+      // Filter berdasarkan tanggal kalender jika dipilih
+      const dateFiltered = selectedFilterDate
+        ? allOrders.filter(o => normalizeDateToYMD(o.tglOrder) === selectedFilterDate)
+        : allOrders;
+
+      // Update KPI & progress bar mengikuti hasil filter tanggal
+      updateKpiDisplay(dateFiltered);
+
+      const filtered = dateFiltered.filter(o => {
         const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
         const matchQ = !q ||
           (o.nama || '').toLowerCase().includes(q) ||
@@ -1499,7 +1630,10 @@
       });
 
       if (filtered.length === 0) {
-        box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Belum ada data order pada tab ini.</div>';
+        const emptyMsg = selectedFilterDate
+          ? `Tidak ada order pada tanggal ${formatYMDtoDMY(selectedFilterDate)}.`
+          : 'Belum ada data order pada tab ini.';
+        box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">${emptyMsg}</div>`;
         return;
       }
 
