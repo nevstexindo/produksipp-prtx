@@ -1602,6 +1602,69 @@
       transform: translateY(-1px);
     }
 
+        /* ===== KOTAK UPLOAD GAMBAR LAYOUT (DRAG & DROP / KLIK) ===== */
+    .cs-dropzone {
+      border: 1.5px dashed rgba(103, 232, 249, 0.45);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+    }
+    .cs-dropzone:hover,
+    .cs-dropzone.dragover {
+      border-color: #e879f9;
+      background: rgba(124, 58, 237, 0.16);
+      color: #ffffff;
+    }
+    .cs-dropzone-icon {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+    .cs-dropzone-sub {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .cs-preview-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cs-preview-item {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: #0f1430;
+    }
+    .cs-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cs-preview-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
   </style>
 </head>
 <body>
@@ -1968,6 +2031,20 @@
           </div>
           <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
 
+          <!-- Upload Gambar Layout (Klik Komputer/Galeri HP atau Drag & Drop) -->
+          <label>Gambar Layout</label>
+          <div id="cs-dropzone" class="cs-dropzone"
+               onclick="document.getElementById('cs-gambar-input').click()"
+               ondragover="handleCsDragOver(event)"
+               ondragleave="handleCsDragLeave(event)"
+               ondrop="handleCsDrop(event)">
+            <div class="cs-dropzone-icon">🖼️</div>
+            <div>Klik untuk pilih gambar dari komputer / galeri HP, atau <strong>drag & drop</strong> ke sini</div>
+            <div class="cs-dropzone-sub">Format JPG / PNG / WEBP — akan tersimpan ke folder Drive Layout</div>
+            <input type="file" id="cs-gambar-input" accept="image/*" multiple style="display:none;" onchange="handleCsFiles(this.files)" />
+          </div>
+          <div id="cs-gambar-preview" class="cs-preview-wrap"></div>
+          
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
           <label>Jenis Kain</label>
           <div class="g-select" id="gs-kain">
@@ -2887,15 +2964,31 @@
       }
     }
 
-    // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
+        // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
     let csMasterKertas = [];
     let csMasterKain = [];
-    let csSelectedKertas = null; // Hanya 1 item: { kode, nama, label, harga, panjang }
+    let csSelectedKertas = null;
     let csSelectedKain = [];
+    let csLayoutPhotos = [];
 
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     const formatItemHtml = (kode, nama, harga) =>
       `<span class="item-main">${kode} / ${nama}</span> <span style="color:#94a3b8;">~</span> <span class="item-price">${fmtRp(harga)}</span>`;
+
+    // Popup Warning (hanya untuk error / larangan)
+    function showWarnModal(title, actionHint) {
+      const overlay = document.getElementById('warn-modal');
+      if (!overlay) return;
+      document.getElementById('warn-modal-title').textContent = title || 'Perhatian!';
+      document.getElementById('warn-modal-desc').textContent =
+        actionHint || 'Silakan periksa kembali data Anda lalu coba lagi.';
+      overlay.classList.add('show');
+    }
+
+    function closeWarnModal() {
+      const overlay = document.getElementById('warn-modal');
+      if (overlay) overlay.classList.remove('show');
+    }
 
     // Custom Dropdown Helper
     function toggleGSelect(wrapId, e) {
@@ -2924,7 +3017,9 @@
       }
       if (hidden) hidden.value = val;
       wrap?.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
-      if (event && event.currentTarget) event.currentTarget.classList.add('selected');
+      if (typeof event !== 'undefined' && event && event.currentTarget) {
+        event.currentTarget.classList.add('selected');
+      }
       wrap?.classList.remove('open');
       const p = wrap?.closest('.grid-2 > div');
       if (p) p.style.zIndex = '';
@@ -2940,7 +3035,7 @@
       }
     });
 
-    // Stepper + / - untuk Waktu Produksi (1-7)
+    // Stepper + / - Waktu Produksi (1-7)
     function enforceWaktuRange(el) {
       if (el.value === '') return;
       let v = parseInt(el.value, 10);
@@ -3013,30 +3108,7 @@
       }
     }
 
-    // Reset Data: kosongkan semua isian ke default + refresh nomor urut/PO otomatis
-    function resetCsForm() {
-      document.getElementById('cs-invoice').value = '';
-      document.getElementById('cs-customer').value = '';
-      document.getElementById('cs-nama-order').value = '';
-      document.getElementById('cs-waktu').value = 1;
-
-      // Reset dropdown ke default
-      pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT');
-      pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL');
-      pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1');
-
-      csSelectedKertas = null;
-      csSelectedKain = [];
-      renderSelectedKertasList();
-      renderSelectedKainList();
-
-      const alertEl = document.getElementById('cs-alert');
-      if (alertEl) alertEl.className = 'alert';
-
-      loadCsFormInit();
-    }
-
-    // ===== KERTAS (Hanya 1 pilihan, muncul di bawah seperti Jenis Kain) =====
+    // ===== KERTAS (1 pilihan) =====
     function selectCsKertas(idx) {
       const it = csMasterKertas[idx];
       if (!it) return;
@@ -3096,7 +3168,7 @@
       `;
     }
 
-    // ===== KAIN (Bisa pilih > 1) =====
+    // ===== KAIN (bisa pilih > 1) =====
     function addCsKain(idx) {
       const it = csMasterKain[idx];
       if (!it) return;
@@ -3156,6 +3228,66 @@
       `).join('');
     }
 
+    // ===== UPLOAD GAMBAR LAYOUT =====
+    function handleCsDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('cs-dropzone')?.classList.add('dragover');
+    }
+
+    function handleCsDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('cs-dropzone')?.classList.remove('dragover');
+    }
+
+    function handleCsDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('cs-dropzone')?.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        handleCsFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleCsFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          csLayoutPhotos.push({
+            name: file.name,
+            mimeType: file.type || 'image/jpeg',
+            base64Data: ev.target.result
+          });
+          renderCsGambarPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeCsGambar(idx) {
+      csLayoutPhotos.splice(idx, 1);
+      renderCsGambarPreview();
+    }
+
+    function renderCsGambarPreview() {
+      const box = document.getElementById('cs-gambar-preview');
+      if (!box) return;
+      if (csLayoutPhotos.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = csLayoutPhotos.map((f, idx) => `
+        <div class="cs-preview-item">
+          <img src="${f.base64Data}" alt="${f.name}" />
+          <button type="button" class="cs-preview-del" onclick="removeCsGambar(${idx})" title="Hapus">×</button>
+        </div>
+      `).join('');
+    }
+
     // ===== RINGKASAN (DEADLINE TANPA HARI MINGGU) =====
     function recalcCsSummary() {
       const totalKertas = csSelectedKertas ? ((csSelectedKertas.panjang || 0) * (csSelectedKertas.harga || 0)) : 0;
@@ -3171,13 +3303,41 @@
       let added = 0;
       while (added < days) {
         dl.setDate(dl.getDate() + 1);
-        if (dl.getDay() !== 0) added++; // Lewati Hari Minggu (0)
+        if (dl.getDay() !== 0) added++;
       }
 
       const hariArr = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
       const blnArr  = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const dlStr = `${hariArr[dl.getDay()]}, ${String(dl.getDate()).padStart(2, '0')} ${blnArr[dl.getMonth()]} ${dl.getFullYear()}`;
-      document.getElementById('cs-sum-deadline').textContent = dlStr;
+      document.getElementById('cs-sum-deadline').textContent =
+        `${hariArr[dl.getDay()]}, ${String(dl.getDate()).padStart(2, '0')} ${blnArr[dl.getMonth()]} ${dl.getFullYear()}`;
+    }
+
+    // ===== RESET & SIMPAN =====
+    function resetCsForm(keepAlert = false) {
+      document.getElementById('cs-invoice').value = '';
+      document.getElementById('cs-customer').value = '';
+      document.getElementById('cs-nama-order').value = '';
+      document.getElementById('cs-waktu').value = 1;
+
+      pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT');
+      pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL');
+      pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1');
+
+      csSelectedKertas = null;
+      csSelectedKain = [];
+      csLayoutPhotos = [];
+      const inpFile = document.getElementById('cs-gambar-input');
+      if (inpFile) inpFile.value = '';
+      renderSelectedKertasList();
+      renderSelectedKainList();
+      renderCsGambarPreview();
+
+      if (!keepAlert) {
+        const alertEl = document.getElementById('cs-alert');
+        if (alertEl) alertEl.className = 'alert';
+      }
+
+      loadCsFormInit();
     }
 
     async function submitOrderCs() {
@@ -3196,10 +3356,22 @@
           'Silakan masukkan nama order atau nama tim terlebih dahulu.'
         );
       }
+      if (!csSelectedKertas) {
+        return showWarnModal(
+          'Jenis Kertas Wajib Dipilih',
+          'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.'
+        );
+      }
+      if (csSelectedKain.length === 0) {
+        return showWarnModal(
+          'Jenis Kain Wajib Dipilih',
+          'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.'
+        );
+      }
 
-      const kertasLabel = csSelectedKertas ? csSelectedKertas.label : '';
-      const panjang = csSelectedKertas ? (csSelectedKertas.panjang || 0) : 0;
-      const totalKertas = csSelectedKertas ? (panjang * (csSelectedKertas.harga || 0)) : 0;
+      const kertasLabel = csSelectedKertas.label || '';
+      const panjang = csSelectedKertas.panjang || 0;
+      const totalKertas = panjang * (csSelectedKertas.harga || 0);
       const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
 
       const btn = document.getElementById('btn-save-cs-order');
@@ -3220,13 +3392,14 @@
           jenisKertasLabel: kertasLabel,
           panjangKertas: panjang,
           kainItems: csSelectedKain,
+          layoutPhotos: csLayoutPhotos,
           deadline: document.getElementById('cs-sum-deadline').textContent,
           totalTagihan: totalKertas + totalKain
         });
 
         if (res.ok) {
-          showAlert('cs-alert', res.message || 'Order berhasil disimpan!', true);
-          resetCsForm();
+          showAlert('cs-alert', 'DATA BERHASIL DISIMPAN', true);
+          resetCsForm(true);
           loadMonitoringOrders();
         } else {
           showWarnModal(
@@ -3244,7 +3417,7 @@
       }
     }
 
-        // ===== FUNGSI POPUP WARNING (HANYA UNTUK ERROR / LARANGAN) =====
+      // ===== FUNGSI POPUP WARNING (HANYA UNTUK ERROR / LARANGAN) =====
     function showWarnModal(title, actionHint) {
       const overlay = document.getElementById('warn-modal');
       if (!overlay) return;
