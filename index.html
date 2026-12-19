@@ -1533,6 +1533,75 @@
       background: transparent;
     }
 
+        /* ===== POPUP MODAL WARNING (SOLID + BLUR BACKGROUND) ===== */
+    .warn-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+    .warn-overlay.show {
+      display: flex;
+    }
+    .warn-box {
+      width: 100%;
+      max-width: 390px;
+      background: #0f1430; /* Kotak solid gelap sesuai tema */
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 20px;
+      padding: 28px 24px 22px;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 32px rgba(239, 68, 68, 0.2);
+      animation: warnPop 0.2s ease-out;
+    }
+    @keyframes warnPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .warn-icon {
+      font-size: 3.4rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.45));
+    }
+    .warn-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #f87171;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+    .warn-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .warn-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .warn-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
   </style>
 </head>
 <body>
@@ -2908,7 +2977,12 @@
 
       try {
         const res = await callApi({ action: 'getCsFormInit' });
-        if (!res.ok) return showAlert('cs-alert', res.message || 'Gagal memuat data MASTER.', false);
+        if (!res.ok) {
+          return showWarnModal(
+            'Gagal Memuat Data',
+            res.message || 'Gagal memuat data MASTER dari Spreadsheet. Silakan coba refresh halaman.'
+          );
+        }
 
         document.getElementById('cs-no').value = res.nextNo || 1;
         document.getElementById('cs-nomor-order').value = res.nextPo || '';
@@ -2932,7 +3006,10 @@
 
         recalcCsSummary();
       } catch (e) {
-        showAlert('cs-alert', 'Gagal terhubung ke server API.', false);
+        showWarnModal(
+          'Koneksi Gagal',
+          'Gagal terhubung ke server API. Pastikan koneksi internet Anda stabil lalu coba lagi.'
+        );
       }
     }
 
@@ -3106,8 +3183,19 @@
     async function submitOrderCs() {
       const customer = document.getElementById('cs-customer').value.trim();
       const namaOrder = document.getElementById('cs-nama-order').value.trim();
-      if (!customer) return showAlert('cs-alert', 'Nama Customer wajib diisi!', false);
-      if (!namaOrder) return showAlert('cs-alert', 'Nama Order (Nama Tim) wajib diisi!', false);
+
+      if (!customer) {
+        return showWarnModal(
+          'Nama Customer Wajib Diisi',
+          'Silakan masukkan nama customer terlebih dahulu sebelum menyimpan order.'
+        );
+      }
+      if (!namaOrder) {
+        return showWarnModal(
+          'Nama Order Wajib Diisi',
+          'Silakan masukkan nama order atau nama tim terlebih dahulu.'
+        );
+      }
 
       const kertasLabel = csSelectedKertas ? csSelectedKertas.label : '';
       const panjang = csSelectedKertas ? (csSelectedKertas.panjang || 0) : 0;
@@ -3136,18 +3224,52 @@
           totalTagihan: totalKertas + totalKain
         });
 
-        showAlert('cs-alert', res.message || 'Selesai', res.ok);
         if (res.ok) {
-          resetCsForm(); // Otomatis kosongkan & munculkan nomor berikutnya
+          showAlert('cs-alert', res.message || 'Order berhasil disimpan!', true);
+          resetCsForm();
           loadMonitoringOrders();
+        } else {
+          showWarnModal(
+            'Gagal Menyimpan Order',
+            res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.'
+          );
         }
       } catch (e) {
-        showAlert('cs-alert', 'Error koneksi saat menyimpan order.', false);
+        showWarnModal(
+          'Koneksi Gagal',
+          'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.'
+        );
       } finally {
         btn.disabled = false; btn.textContent = '💾 Simpan Order Baru';
       }
     }
 
+        // ===== FUNGSI POPUP WARNING (HANYA UNTUK ERROR / LARANGAN) =====
+    function showWarnModal(title, actionHint) {
+      const overlay = document.getElementById('warn-modal');
+      if (!overlay) return;
+      document.getElementById('warn-modal-title').textContent = title || 'Perhatian!';
+      document.getElementById('warn-modal-desc').textContent =
+        actionHint || 'Silakan periksa kembali data Anda lalu coba lagi.';
+      overlay.classList.add('show');
+    }
+
+    function closeWarnModal() {
+      const overlay = document.getElementById('warn-modal');
+      if (overlay) overlay.classList.remove('show');
+    }
+
   </script>
+  
+    <!-- POPUP MODAL WARNING GLOBAL -->
+  <div id="warn-modal" class="warn-overlay" onclick="if(event.target===this) closeWarnModal()">
+    <div class="warn-box">
+      <div class="warn-icon">⚠️</div>
+      <div class="warn-title" id="warn-modal-title">Perhatian!</div>
+      <div class="warn-desc" id="warn-modal-desc">Terjadi kesalahan.</div>
+      <button type="button" class="warn-btn" onclick="closeWarnModal()">Mengerti</button>
+    </div>
+  </div>
+
 </body>
 </html>
