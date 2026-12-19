@@ -2051,7 +2051,7 @@
             </div>
           </div>
 
-          <!-- Jenis Kertas Custom Dropdown (Hanya 1 pilihan, muncul di bawah seperti Jenis Kain) -->
+          <!-- Jenis Kertas Custom Dropdown (Hanya 1 pilihan) -->
           <label>Jenis Kertas <span style="color:#f87171;">*</span></label>
           <div class="g-select" id="gs-kertas">
             <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kertas', event)">+ Klik untuk memilih jenis kertas...</button>
@@ -2060,13 +2060,35 @@
           <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
           
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
+          <div id="wrap-jenis-kain" style="margin-top:14px;">
           <label>Jenis Kain <span style="color:#f87171;">*</span></label>
           <div class="g-select" id="gs-kain">
             <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kain', event)">+ Klik untuk memilih jenis kain...</button>
-            <div class="g-select-menu" id="gs-kain-menu"></div>
+            <div class="g-select-menu" id="gs-kain-menu">
+            </div>
           </div>
-          <div id="cs-kain-selected-list" class="cs-kain-list"></div>
+          <div id="cs-kain-selected-list" class="cs-kain-list">
+          </div>
+            </div>
 
+          <!-- CUTTING LASER (Muncul khusus PRINT / PRESS / CUT) -->
+<div id="wrap-cutting-laser" style="display:none; margin-top:14px;">
+  <label>Cutting Laser</label>
+  <div class="cs-kain-row">
+    <div class="cs-kain-name">
+      <span><strong>CUTTING LASER</strong></span>
+      <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
+      <input type="text" id="cs-cutting-harga" class="cs-harga-edit" inputmode="numeric" autocomplete="off" value="5.000" oninput="updateCuttingHarga(this)" title="Ubah harga cutting per Meter" />
+      <span style="color:#94a3b8; margin-left:4px;">/ M</span>
+    </div>
+    <div class="kg-wrap">
+      <input type="text" id="cs-cutting-panjang-view" readonly value="0" style="opacity:0.8; cursor:default;" title="Mengikuti Panjang Kertas" />
+      <span class="kg-unit">M</span>
+    </div>
+    <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-cutting-sub">Rp 0</div>
+    <div></div>
+  </div>
+</div>
           <!-- 3. Upload Gambar Layout (Preview di tengah dalam kotak) -->
           <label>Gambar Layout <span style="color:#f87171;">*</span></label>
           <div id="cs-dropzone" class="cs-dropzone"
@@ -2097,12 +2119,16 @@
               <div class="cs-sum-lbl">Harga Kain</div>
               <div class="cs-sum-val" id="cs-sum-kain">Rp 0</div>
             </div>
+            <div class="cs-sum-card" id="cs-sum-cutting-card" style="display:none;">
+              <div class="cs-sum-lbl">Harga Cutting</div>
+              <div class="cs-sum-val" id="cs-sum-cutting">Rp 0</div>
+            </div>
             <div class="cs-sum-card highlight">
               <div class="cs-sum-lbl">Estimasi Total</div>
               <div class="cs-sum-val total" id="cs-sum-total">Rp 0</div>
             </div>
           </div>
-
+          
           <button class="btn" id="btn-save-cs-order" onclick="submitOrderCs()">💾 Simpan Order Baru</button>
           <div id="cs-alert" class="alert"></div>
         </div>
@@ -3351,6 +3377,60 @@
       }).join('');
     }
 
+        let csHargaCuttingPerM = 5000;
+
+    function getJenisProduksiVal() {
+      const el = document.getElementById('cs-produksi'); // sesuaikan id jika berbeda
+      return String(el?.value || '').toUpperCase().trim();
+    }
+
+    function isOnlyPrint() {
+      const p = getJenisProduksiVal();
+      return p === 'PRINT';
+    }
+
+    function isWithCutting() {
+      const p = getJenisProduksiVal();
+      return p.includes('CUT'); // PRINT / PRESS / CUT
+    }
+
+    function onChangeJenisProduksi() {
+      const wrapKain = document.getElementById('wrap-jenis-kain');
+      const wrapCut = document.getElementById('wrap-cutting-laser');
+      const sumCutRow = document.getElementById('cs-sum-cutting-card');
+
+      if (isOnlyPrint()) {
+        // Hanya PRINT: sembunyikan kain & cutting, reset kain supaya harga kain = 0
+        if (wrapKain) wrapKain.style.display = 'none';
+        if (wrapCut) wrapCut.style.display = 'none';
+        if (sumCutRow) sumCutRow.style.display = 'none';
+        if (csSelectedKain.length > 0) {
+          csSelectedKain = [];
+          renderCsKainDropdown();
+          renderSelectedKainList();
+        }
+      } else if (isWithCutting()) {
+        // PRINT / PRESS / CUT: tampilkan kertas, kain, dan cutting laser
+        if (wrapKain) wrapKain.style.display = '';
+        if (wrapCut) wrapCut.style.display = '';
+        if (sumCutRow) sumCutRow.style.display = '';
+      } else {
+        // PRINT / PRESS: tampilkan kertas & kain, sembunyikan cutting laser
+        if (wrapKain) wrapKain.style.display = '';
+        if (wrapCut) wrapCut.style.display = 'none';
+        if (sumCutRow) sumCutRow.style.display = 'none';
+      }
+
+      recalcCsSummary();
+    }
+
+    function updateCuttingHarga(el) {
+      const digits = String(el.value || '').replace(/\D/g, '');
+      csHargaCuttingPerM = digits ? parseInt(digits, 10) : 0;
+      el.value = digits ? csHargaCuttingPerM.toLocaleString('id-ID') : '';
+      recalcCsSummary();
+    }
+
     // ===== UPLOAD GAMBAR LAYOUT =====
     function handleCsDragOver(e) {
       e.preventDefault();
@@ -3489,13 +3569,23 @@
 
     // ===== RINGKASAN (DEADLINE TANPA HARI MINGGU) =====
     function recalcCsSummary() {
-      const totalKertas = csSelectedKertas ? ((csSelectedKertas.panjang || 0) * (csSelectedKertas.harga || 0)) : 0;
+      const panjangKertas = Number(csSelectedKertas?.panjang || 0);
+      const totalKertas = csSelectedKertas ? (panjangKertas * (csSelectedKertas.harga || 0)) : 0;
       document.getElementById('cs-sum-kertas').textContent = fmtRp(totalKertas);
 
       const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
       document.getElementById('cs-sum-kain').textContent = fmtRp(totalKain);
 
-      document.getElementById('cs-sum-total').textContent = fmtRp(totalKertas + totalKain);
+      // Hitung Cutting Laser (hanya saat Jenis Produksi mengandung CUT)
+      const totalCutting = isWithCutting() ? (panjangKertas * csHargaCuttingPerM) : 0;
+      const cutView = document.getElementById('cs-cutting-panjang-view');
+      if (cutView) cutView.value = panjangKertas;
+      const cutSub = document.getElementById('cs-cutting-sub');
+      if (cutSub) cutSub.textContent = fmtRp(totalCutting);
+      const cutSum = document.getElementById('cs-sum-cutting');
+      if (cutSum) cutSum.textContent = fmtRp(totalCutting);
+
+      document.getElementById('cs-sum-total').textContent = fmtRp(totalKertas + totalKain + totalCutting);
 
       const days = Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu')?.value || '1', 10) || 1));
       const dl = new Date();
