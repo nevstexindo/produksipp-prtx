@@ -1212,6 +1212,89 @@
     .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
     .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
 
+        /* ===== SUB-TAB DIVISI DI DALAM TAB PRODUCTION ===== */
+    .div-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .div-tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .div-tab-btn:hover { color: #f8fafc; border-color: rgba(103, 232, 249, 0.45); }
+    .div-tab-btn.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.65), rgba(6, 182, 212, 0.5));
+      border-color: rgba(103, 232, 249, 0.65);
+      color: #fff;
+    }
+    .cs-row-inline {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 10px;
+      align-items: end;
+    }
+    .cs-price-pill {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .cs-kain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cs-kain-row {
+      display: grid;
+      grid-template-columns: 1.4fr 110px 130px 32px;
+      gap: 8px;
+      align-items: center;
+      background: rgba(9, 14, 34, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .cs-kain-name { font-size: 0.8rem; color: #f1f5f9; font-weight: 600; }
+    .cs-kain-row input { padding: 8px 10px; font-size: 0.84rem; }
+    .cs-kain-del {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; cursor: pointer; font-weight: 700;
+    }
+    .cs-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(9, 14, 34, 0.7);
+      border: 1px solid rgba(103, 232, 249, 0.28);
+    }
+    .cs-sum-lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .cs-sum-val { font-size: 0.96rem; font-weight: 800; color: #f8fafc; margin-top: 3px; }
+    .cs-sum-val.total { color: #67e8f9; }
+    @media (max-width: 680px) {
+      .cs-kain-row { grid-template-columns: 1fr 1fr; }
+      .cs-summary-grid { grid-template-columns: 1fr 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -1465,31 +1548,164 @@
       </div>
     </div>
 
-    <!-- TAB 2: PRODUCTION (SCAN + FOTO) -->
+        <!-- TAB 2: PRODUCTION (DIVISI BERDASARKAN ROLE) -->
     <div id="tab-produksi" class="tab-content hidden">
       <div class="glass">
-        <h3 style="font-size:0.95rem;">🏭 Bukti Foto Tahap Produksi</h3>
-        <label for="prod-order">Nomor Order / PO (Scan Barcode atau Ketik)</label>
-        <input type="text" id="prod-order" placeholder="Contoh: PP202612-0001" />
-        <button class="btn btn-secondary" type="button" onclick="toggleScanner()">📷 Scan QR / Barcode Kamera</button>
-        <div id="qr-reader"></div>
-
-        <label for="prod-stage">Tahap Produksi</label>
-        <select id="prod-stage" onchange="updateStageBadge()">
-          <option value="PRINT">PRINT (Opsional Foto)</option>
-          <option value="PRESS">PRESS (WAJIB Foto Timbangan)</option>
-          <option value="QC">QC / PACKING (Opsional Foto)</option>
-        </select>
-
-        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.82rem; color:var(--text-muted);">Lampiran Foto (Maks <span class="max-foto-lbl">3</span>)</span>
-          <span id="stage-badge" class="badge badge-opt">OPSIONAL</span>
+        <!-- Sub-Tab Divisi (Muncul semua untuk IAN / TEAM LEADER, terkunci sesuai role untuk karyawan) -->
+        <div id="prod-div-tabs" class="div-tabs">
+          <button type="button" class="div-tab-btn active" data-div="cs" onclick="switchProdDiv('cs', this)">Customer Service</button>
+          <button type="button" class="div-tab-btn" data-div="accountant" onclick="switchProdDiv('accountant', this)">Accountant</button>
+          <button type="button" class="div-tab-btn" data-div="print" onclick="switchProdDiv('print', this)">Print Operator</button>
+          <button type="button" class="div-tab-btn" data-div="press" onclick="switchProdDiv('press', this)">Heat Press Operator</button>
+          <button type="button" class="div-tab-btn" data-div="cutting" onclick="switchProdDiv('cutting', this)">Cutting Operator</button>
+          <button type="button" class="div-tab-btn" data-div="qc" onclick="switchProdDiv('qc', this)">Quality Control</button>
+          <button type="button" class="div-tab-btn" data-div="dtf" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
         </div>
-        <input type="file" id="prod-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'prod')" style="margin-top:8px;" />
-        <div id="prod-preview" class="preview-grid"></div>
 
-        <button class="btn" id="btn-save-prod" onclick="submitProduksi()">💾 Simpan Bukti Produksi</button>
-        <div id="prod-alert" class="alert"></div>
+        <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
+        <div id="div-panel-cs" class="div-panel">
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>📝 Input Order — Customer Service</h3>
+            <button type="button" class="mp-refresh-btn" onclick="loadCsFormInit()">↻ Refresh Nomor</button>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="cs-no">No. (Otomatis)</label>
+              <input type="text" id="cs-no" readonly placeholder="Auto" />
+            </div>
+            <div>
+              <label for="cs-nomor-order">Nomor Order (Otomatis)</label>
+              <input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="cs-invoice">Invoice (Opsional / Bisa Skip)</label>
+              <input type="text" id="cs-invoice" placeholder="Kosongkan jika belum dibuat" />
+            </div>
+            <div>
+              <label for="cs-customer">Customer <span style="color:#f87171;">*</span></label>
+              <input type="text" id="cs-customer" placeholder="Nama Customer" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="cs-admin">Admin (Otomatis Login)</label>
+              <input type="text" id="cs-admin" readonly />
+            </div>
+            <div>
+              <label for="cs-nama-order">Nama Order (Nama Tim)</label>
+              <input type="text" id="cs-nama-order" placeholder="Contoh: Tim Garuda FC" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="cs-produksi">Produksi</label>
+              <select id="cs-produksi">
+                <option value="PRINT">PRINT</option>
+                <option value="PRINT/PRESS">PRINT/PRESS</option>
+                <option value="PRINT/PRESS/CUT">PRINT/PRESS/CUT</option>
+              </select>
+            </div>
+            <div>
+              <label for="cs-waktu">Waktu Produksi (Hari)</label>
+              <input type="number" id="cs-waktu" min="0" step="1" value="3" oninput="recalcCsSummary()" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="cs-keterangan">Keterangan</label>
+              <select id="cs-keterangan">
+                <option value="NORMAL">NORMAL</option>
+                <option value="URGENT">URGENT</option>
+                <option value="EXPRESS">EXPRESS</option>
+              </select>
+            </div>
+            <div>
+              <label for="cs-mesin">Jenis Mesin</label>
+              <select id="cs-mesin">
+                <option value="MESIN 1">MESIN 1</option>
+                <option value="MESIN 2">MESIN 2</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="cs-kertas">Jenis Kertas (dari tab MASTER)</label>
+          <select id="cs-kertas" onchange="recalcCsSummary()">
+            <option value="">-- Memuat daftar kertas... --</option>
+          </select>
+
+          <label for="cs-panjang">Panjang Kertas (Meter / M)</label>
+          <div class="cs-row-inline">
+            <input type="number" id="cs-panjang" min="0" step="0.01" placeholder="0" oninput="recalcCsSummary()" />
+            <div class="cs-price-pill" id="cs-harga-kertas-inline">Rp 0</div>
+          </div>
+
+          <label for="cs-kain-picker">Jenis Kain (dari tab MASTER — bisa pilih lebih dari 1)</label>
+          <select id="cs-kain-picker" onchange="addKainFromPicker(this)">
+            <option value="">+ Klik untuk memilih jenis kain...</option>
+          </select>
+          <div id="cs-kain-selected-list" class="cs-kain-list"></div>
+
+          <div class="cs-summary-grid">
+            <div>
+              <div class="cs-sum-lbl">Deadline Produksi</div>
+              <div class="cs-sum-val" id="cs-sum-deadline">-</div>
+            </div>
+            <div>
+              <div class="cs-sum-lbl">Harga Kertas</div>
+              <div class="cs-sum-val" id="cs-sum-kertas">Rp 0</div>
+            </div>
+            <div>
+              <div class="cs-sum-lbl">Harga Kain</div>
+              <div class="cs-sum-val" id="cs-sum-kain">Rp 0</div>
+            </div>
+            <div>
+              <div class="cs-sum-lbl">Total Tagihan</div>
+              <div class="cs-sum-val total" id="cs-sum-total">Rp 0</div>
+            </div>
+          </div>
+
+          <button class="btn" id="btn-save-cs-order" onclick="submitOrderCs()">💾 Simpan Order Baru</button>
+          <div id="cs-alert" class="alert"></div>
+        </div>
+
+        <!-- ===== DIVISI LAIN ===== -->
+        <div id="div-panel-accountant" class="div-panel hidden">
+          <div style="text-align:center; padding:32px; color:var(--text-muted); font-size:0.86rem;">
+            Tampilan divisi <strong>Accountant</strong> akan kita kerjakan di tahap berikutnya.
+          </div>
+        </div>
+        <div id="div-panel-print" class="div-panel hidden">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
+            Tampilan khusus <strong>Print Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          </div>
+        </div>
+        <div id="div-panel-press" class="div-panel hidden">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
+            Tampilan khusus <strong>Heat Press Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          </div>
+        </div>
+        <div id="div-panel-cutting" class="div-panel hidden">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
+            Tampilan khusus <strong>Cutting Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          </div>
+        </div>
+        <div id="div-panel-qc" class="div-panel hidden">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
+            Tampilan khusus <strong>Quality Control</strong> akan kita rapikan setelah Customer Service selesai.
+          </div>
+        </div>
+        <div id="div-panel-dtf" class="div-panel hidden">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
+            Tampilan khusus <strong>DTF Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1607,6 +1823,7 @@
       if (saved) {
         currentUser = JSON.parse(saved);
         enterApp();
+        loadCsFormInit();
       }
     });
 
@@ -2342,6 +2559,168 @@
         }
       } else if (typeof switchTab === 'function') {
         switchTab(tabName, el);
+      }
+    }
+
+        // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
+    let csMasterKertas = [];
+    let csMasterKain = [];
+    let csSelectedKain = [];
+
+    const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+    function switchProdDiv(divKey, btnEl) {
+      document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.querySelectorAll('#tab-produksi .div-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('div-panel-' + divKey)?.classList.remove('hidden');
+      if (divKey === 'cs' && csMasterKertas.length === 0 && csMasterKain.length === 0) {
+        loadCsFormInit();
+      }
+    }
+
+    async function loadCsFormInit() {
+      const adminInput = document.getElementById('cs-admin');
+      if (adminInput && currentUser) adminInput.value = currentUser.nama || currentUser.username;
+
+      try {
+        const res = await callApi({ action: 'getCsFormInit' });
+        if (!res.ok) return showAlert('cs-alert', res.message || 'Gagal memuat data MASTER.', false);
+
+        document.getElementById('cs-no').value = res.nextNo || 1;
+        document.getElementById('cs-nomor-order').value = res.nextPo || '';
+
+        csMasterKertas = res.kertas || [];
+        csMasterKain = res.kain || [];
+
+        const kSel = document.getElementById('cs-kertas');
+        kSel.innerHTML = `<option value="">-- Pilih Jenis Kertas --</option>` +
+          csMasterKertas.map(it => `<option value="${it.kode}" data-harga="${it.harga}" data-label="${it.label}">${it.label} (${fmtRp(it.harga)}/M)</option>`).join('');
+
+        const kainSel = document.getElementById('cs-kain-picker');
+        kainSel.innerHTML = `<option value="">+ Klik untuk memilih jenis kain...</option>` +
+          csMasterKain.map(it => `<option value="${it.kode}">${it.label} (${fmtRp(it.harga)}/Kg)</option>`).join('');
+
+        recalcCsSummary();
+      } catch (e) {
+        showAlert('cs-alert', 'Gagal terhubung ke server API.', false);
+      }
+    }
+
+    function addKainFromPicker(selEl) {
+      const kode = selEl.value;
+      if (!kode) return;
+      const found = csMasterKain.find(it => it.kode === kode);
+      if (found) {
+        csSelectedKain.push({ ...found, berat: 0 });
+        renderSelectedKainList();
+        recalcCsSummary();
+      }
+      selEl.value = '';
+    }
+
+    function updateKainBerat(idx, val) {
+      if (!csSelectedKain[idx]) return;
+      csSelectedKain[idx].berat = parseFloat(val) || 0;
+      const subEl = document.getElementById('cs-kain-sub-' + idx);
+      if (subEl) subEl.textContent = fmtRp(csSelectedKain[idx].berat * csSelectedKain[idx].harga);
+      recalcCsSummary();
+    }
+
+    function removeSelectedKain(idx) {
+      csSelectedKain.splice(idx, 1);
+      renderSelectedKainList();
+      recalcCsSummary();
+    }
+
+    function renderSelectedKainList() {
+      const box = document.getElementById('cs-kain-selected-list');
+      if (!box) return;
+      if (csSelectedKain.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = csSelectedKain.map((it, idx) => `
+        <div class="cs-kain-row">
+          <div class="cs-kain-name">${it.label}</div>
+          <input type="number" min="0" step="0.01" placeholder="Berat (Kg)" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.8rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * it.harga)}</div>
+          <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
+        </div>
+      `).join('');
+    }
+
+    function recalcCsSummary() {
+      const kSel = document.getElementById('cs-kertas');
+      const opt = kSel ? kSel.options[kSel.selectedIndex] : null;
+      const hrgKertasUnit = opt ? (parseFloat(opt.getAttribute('data-harga')) || 0) : 0;
+      const panjang = parseFloat(document.getElementById('cs-panjang')?.value) || 0;
+      const totalKertas = panjang * hrgKertasUnit;
+
+      document.getElementById('cs-harga-kertas-inline').textContent = fmtRp(totalKertas);
+      document.getElementById('cs-sum-kertas').textContent = fmtRp(totalKertas);
+
+      const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
+      document.getElementById('cs-sum-kain').textContent = fmtRp(totalKain);
+
+      document.getElementById('cs-sum-total').textContent = fmtRp(totalKertas + totalKain);
+
+      const days = parseInt(document.getElementById('cs-waktu')?.value || '0', 10);
+      const dl = new Date();
+      dl.setDate(dl.getDate() + (isNaN(days) ? 0 : days));
+      const dlStr = dl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      document.getElementById('cs-sum-deadline').textContent = dlStr;
+    }
+
+    async function submitOrderCs() {
+      const customer = document.getElementById('cs-customer').value.trim();
+      if (!customer) return showAlert('cs-alert', 'Nama Customer wajib diisi!', false);
+
+      const kSel = document.getElementById('cs-kertas');
+      const kOpt = kSel.options[kSel.selectedIndex];
+      const kertasLabel = kOpt ? (kOpt.getAttribute('data-label') || '') : '';
+      const hrgKertasUnit = kOpt ? (parseFloat(kOpt.getAttribute('data-harga')) || 0) : 0;
+      const panjang = parseFloat(document.getElementById('cs-panjang').value) || 0;
+      const totalKertas = panjang * hrgKertasUnit;
+      const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
+
+      const btn = document.getElementById('btn-save-cs-order');
+      btn.disabled = true; btn.textContent = 'Menyimpan Order...';
+      try {
+        const res = await callApi({
+          action: 'saveOrderCs',
+          noUrut: document.getElementById('cs-no').value,
+          nomorOrder: document.getElementById('cs-nomor-order').value,
+          invoice: document.getElementById('cs-invoice').value.trim(),
+          customer,
+          admin: document.getElementById('cs-admin').value,
+          namaOrder: document.getElementById('cs-nama-order').value.trim(),
+          produksi: document.getElementById('cs-produksi').value,
+          waktu: parseInt(document.getElementById('cs-waktu').value || '0', 10),
+          keterangan: document.getElementById('cs-keterangan').value,
+          jenisMesin: document.getElementById('cs-mesin').value,
+          jenisKertasLabel: kertasLabel,
+          panjangKertas: panjang,
+          kainItems: csSelectedKain,
+          deadline: document.getElementById('cs-sum-deadline').textContent,
+          totalTagihan: totalKertas + totalKain
+        });
+
+        showAlert('cs-alert', res.message || 'Selesai', res.ok);
+        if (res.ok) {
+          document.getElementById('cs-invoice').value = '';
+          document.getElementById('cs-customer').value = '';
+          document.getElementById('cs-nama-order').value = '';
+          document.getElementById('cs-panjang').value = '';
+          csSelectedKain = [];
+          renderSelectedKainList();
+          loadCsFormInit();
+          loadMonitoringOrders();
+        }
+      } catch (e) {
+        showAlert('cs-alert', 'Error koneksi saat menyimpan order.', false);
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Simpan Order Baru';
       }
     }
 
