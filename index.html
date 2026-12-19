@@ -492,71 +492,127 @@
 
     /* Scanner Box */
     #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 10px; display: none; }
-
-    /* ===== MONITORING PRODUKSI (TAB HOME) ===== */
-    .kpi-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    
+    /* ===== MONITORING PRODUKSI V2 (COMMAND CENTER & STEPPER) ===== */
+    .mp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
       margin-bottom: 14px;
     }
-    .kpi-card {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 16px;
-      padding: 14px 10px;
-      text-align: center;
-      backdrop-filter: blur(10px);
-    }
-    .kpi-card .kpi-icon { font-size: 1.35rem; margin-bottom: 4px; }
-    .kpi-card .kpi-val { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
-    .kpi-card .kpi-sub { font-size: 0.68rem; margin-top: 3px; opacity: 0.9; }
-    .kpi-card .kpi-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
-
-    .kpi-card.blue .kpi-val, .kpi-card.blue .kpi-sub { color: #60a5fa; }
-    .kpi-card.green .kpi-val, .kpi-card.green .kpi-sub { color: #34d399; }
-    .kpi-card.red .kpi-val, .kpi-card.red .kpi-sub { color: #f87171; }
-
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .search-box input {
-      padding-left: 36px;
+    .mp-header h3 { font-size: 1rem; font-weight: 700; letter-spacing: 0.2px; }
+    .mp-refresh-btn {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-    }
-    .search-box .search-ico {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.9rem;
-      opacity: 0.7;
-    }
-
-    .sub-tabs {
-      display: flex;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      margin-bottom: 12px;
-    }
-    .sub-tab-btn {
-      flex: 1;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--text-muted);
-      padding: 10px 6px;
-      font-size: 0.84rem;
+      font-size: 0.74rem;
       font-weight: 600;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      color: #67e8f9;
       cursor: pointer;
       transition: 0.2s;
     }
-    .sub-tab-btn.active {
-      color: #c4b5fd;
-      border-bottom-color: #7c3aed;
+    .mp-refresh-btn:hover { background: rgba(6, 182, 212, 0.28); }
+
+    /* Strip KPI Horizontal (Bukan 3 Kotak Terpisah) */
+    .mp-strip {
+      background: rgba(9, 14, 34, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .mp-bar-track {
+      display: flex;
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.14);
+      margin-bottom: 12px;
+    }
+    .mp-bar-seg { height: 100%; transition: width 0.5s ease; }
+    .mp-bar-seg.blue { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+    .mp-bar-seg.green { background: linear-gradient(90deg, #10b981, #34d399); }
+    .mp-bar-seg.red { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .mp-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mp-metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 10px;
+      border-left: 2px solid transparent;
+    }
+    .mp-metric-item.blue { border-left-color: #38bdf8; }
+    .mp-metric-item.green { border-left-color: #34d399; }
+    .mp-metric-item.red { border-left-color: #f87171; }
+    .mp-metric-lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .mp-metric-val { font-size: 1.02rem; font-weight: 800; color: #f8fafc; }
+    .mp-metric-sub { font-size: 0.68rem; opacity: 0.85; }
+    .mp-metric-item.blue .mp-metric-sub { color: #7dd3fc; }
+    .mp-metric-item.green .mp-metric-sub { color: #6ee7b7; }
+    .mp-metric-item.red .mp-metric-sub { color: #fca5a5; }
+
+    /* Toolbar Search + Segmented Toggle */
+    .mp-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .mp-search {
+      flex: 1;
+      min-width: 180px;
+      position: relative;
+    }
+    .mp-search input {
+      padding: 9px 14px 9px 34px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      background: rgba(9, 14, 34, 0.65);
+    }
+    .mp-search span {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.82rem;
+      opacity: 0.65;
+    }
+    .mp-toggle {
+      display: inline-flex;
+      background: rgba(9, 14, 34, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .mp-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.22s;
+    }
+    .mp-toggle button.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.7), rgba(6, 182, 212, 0.55));
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.25);
     }
 
+    /* Daftar Order Timeline Card */
     .order-list {
       display: flex;
       flex-direction: column;
@@ -565,81 +621,96 @@
       overflow-y: auto;
       padding-right: 4px;
     }
-    .order-card {
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      padding: 14px;
-      transition: 0.2s;
+    .ord-v2 {
+      position: relative;
+      background: rgba(9, 14, 34, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-left: 4px solid #38bdf8;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .order-card.late {
-      border-color: rgba(239, 68, 68, 0.55);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.12);
-    }
-    .order-card .ord-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 4px;
-    }
-    .order-card .ord-meta {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-    .order-card .ord-spec {
-      font-size: 0.76rem;
-      color: #67e8f9;
-      margin-top: 3px;
-      font-weight: 600;
-    }
-    .order-card .ord-deadline {
-      font-size: 0.75rem;
-      margin-top: 3px;
-      color: #cbd5e1;
-    }
-    .order-card.late .ord-deadline { color: #f87171; font-weight: 600; }
+    .ord-v2.done { border-left-color: #34d399; }
+    .ord-v2.late { border-left-color: #ef4444; background: rgba(127, 29, 29, 0.16); }
 
-    .flow-wrap {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    .ord-v2-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .flow-lbl {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+    .ord-v2-name { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
+    .ord-v2-po { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .ord-v2-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
     }
-    .flow-pills {
+    .ord-v2-badge.proc { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .ord-v2-badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .ord-v2-badge.late { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .ord-v2-specs {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
     }
-    .flow-pill {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #94a3b8;
-    }
-    .flow-pill.done {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-    }
-    .flow-pill.active-step {
-      background: rgba(59, 130, 246, 0.25);
-      border-color: rgba(96, 165, 250, 0.65);
-      color: #93c5fd;
-    }
+    .ord-v2-specs strong { color: #67e8f9; font-weight: 600; }
+    .ord-v2.late .ord-v2-dl { color: #fca5a5; font-weight: 600; }
 
+    /* Stepper Bulat (PRINT ●━━━ PRESS ●━━━ QC ○) */
+    .stepper {
+      display: flex;
+      align-items: center;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+    .step-node {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .step-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: #0f172a;
+    }
+    .step-node.done { color: #6ee7b7; }
+    .step-node.done .step-dot { background: #10b981; border-color: #34d399; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+    .step-node.active { color: #7dd3fc; }
+    .step-node.active .step-dot { background: #0ea5e9; border-color: #7dd3fc; box-shadow: 0 0 8px rgba(56, 189, 248, 0.75); }
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 8px;
+    }
+    .step-line.done { background: #10b981; }
+
+    /* Responsif Layar HP */
     @media (max-width: 520px) {
-      .kpi-grid-3 { gap: 6px; }
-      .kpi-card { padding: 10px 6px; }
-      .kpi-card .kpi-val { font-size: 0.98rem; }
-      .kpi-card .kpi-sub { font-size: 0.62rem; }
+      .mp-strip { padding: 12px; }
+      .mp-metrics { gap: 6px; }
+      .mp-metric-item { padding-left: 7px; }
+      .mp-metric-val { font-size: 0.9rem; }
+      .mp-metric-sub { font-size: 0.6rem; }
+      .mp-metric-lbl { font-size: 0.6rem; }
+      .mp-toolbar { flex-direction: column; align-items: stretch; }
+      .mp-toggle { justify-content: center; }
+      .mp-toggle button { flex: 1; }
     }
 
     /* ===== BOTTOM TAB BAR (HP / LAYAR KECIL) ===== */
@@ -1102,49 +1173,53 @@
       <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
     </div>
 
-    <!-- TAB 1: MONITORING PRODUKSI -->
+        <!-- TAB 1: MONITORING PRODUKSI V2 -->
     <div id="tab-home" class="tab-content">
       <div class="glass">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="font-size:0.98rem;">🏭 Monitoring Produksi</h3>
-          <button type="button" class="btn-secondary" style="padding:6px 12px; border-radius:10px; font-size:0.75rem; color:#fff; cursor:pointer; width:auto; margin-top:0;" onclick="loadMonitoringOrders()">🔄 Segarkan</button>
+        <div class="mp-header">
+          <h3>🏭 Monitoring Produksi</h3>
+          <button type="button" class="mp-refresh-btn" onclick="loadMonitoringOrders()">↻ Segarkan</button>
         </div>
 
-        <!-- 3 Kartu KPI -->
-        <div class="kpi-grid-3">
-          <div class="kpi-card blue">
-            <div class="kpi-icon">🔄</div>
-            <div class="kpi-val" id="kpi-proses-jml">0 Order</div>
-            <div class="kpi-sub" id="kpi-proses-detail">0 M | 0 KG</div>
-            <div class="kpi-lbl">Dikerjakan</div>
+        <!-- Strip Ringkasan Horizontal + Progress Bar -->
+        <div class="mp-strip">
+          <div class="mp-bar-track">
+            <div class="mp-bar-seg blue" id="bar-proses" style="width:33%"></div>
+            <div class="mp-bar-seg green" id="bar-selesai" style="width:33%"></div>
+            <div class="mp-bar-seg red" id="bar-telat" style="width:34%"></div>
           </div>
-          <div class="kpi-card green">
-            <div class="kpi-icon">✅</div>
-            <div class="kpi-val" id="kpi-selesai-jml">0 Order</div>
-            <div class="kpi-sub" id="kpi-selesai-detail">0 M | 0 KG</div>
-            <div class="kpi-lbl">Selesai Bln Ini</div>
+          <div class="mp-metrics">
+            <div class="mp-metric-item blue">
+              <span class="mp-metric-lbl">Dikerjakan</span>
+              <span class="mp-metric-val" id="kpi-proses-jml">0 Order</span>
+              <span class="mp-metric-sub" id="kpi-proses-detail">0 M | 0 KG</span>
+            </div>
+            <div class="mp-metric-item green">
+              <span class="mp-metric-lbl">Selesai Bln Ini</span>
+              <span class="mp-metric-val" id="kpi-selesai-jml">0 Order</span>
+              <span class="mp-metric-sub" id="kpi-selesai-detail">0 M | 0 KG</span>
+            </div>
+            <div class="mp-metric-item red">
+              <span class="mp-metric-lbl">Terlambat</span>
+              <span class="mp-metric-val" id="kpi-telat-jml">0 Order</span>
+              <span class="mp-metric-sub" id="kpi-telat-detail">0 M | 0 KG</span>
+            </div>
           </div>
-          <div class="kpi-card red">
-            <div class="kpi-icon">⚠️</div>
-            <div class="kpi-val" id="kpi-telat-jml">0 Order</div>
-            <div class="kpi-sub" id="kpi-telat-detail">0 M | 0 KG</div>
-            <div class="kpi-lbl">Terlambat</div>
+        </div>
+
+        <!-- Toolbar Search + Toggle Pill -->
+        <div class="mp-toolbar">
+          <div class="mp-search">
+            <span>🔍</span>
+            <input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" />
+          </div>
+          <div class="mp-toggle">
+            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">Berjalan</button>
+            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">Selesai</button>
           </div>
         </div>
 
-        <!-- Kolom Pencarian -->
-        <div class="search-box">
-          <span class="search-ico">🔍</span>
-          <input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" />
-        </div>
-
-        <!-- Sub-Tab: Sedang Berjalan / Sudah Selesai -->
-        <div class="sub-tabs">
-          <button type="button" class="sub-tab-btn active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">Sedang Berjalan</button>
-          <button type="button" class="sub-tab-btn" id="subtab-selesai" onclick="setOrderFilter('selesai')">Sudah Selesai</button>
-        </div>
-
-        <!-- Daftar Orderan -->
+        <!-- Daftar Order Timeline Card -->
         <div id="order-list-container" class="order-list">
           <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>
         </div>
@@ -1381,7 +1456,7 @@
       renderOrderList();
     }
 
-    async function loadMonitoringOrders() {
+        async function loadMonitoringOrders() {
       const box = document.getElementById('order-list-container');
       if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>';
       try {
@@ -1395,6 +1470,12 @@
           document.getElementById('kpi-selesai-detail').textContent = `${k.selesai.m} M | ${k.selesai.kg} KG`;
           document.getElementById('kpi-telat-jml').textContent = `${k.telat.jml} Order`;
           document.getElementById('kpi-telat-detail').textContent = `${k.telat.m} M | ${k.telat.kg} KG`;
+
+          const totalBar = (k.proses.jml + k.selesai.jml + k.telat.jml) || 1;
+          document.getElementById('bar-proses').style.width = `${(k.proses.jml / totalBar) * 100}%`;
+          document.getElementById('bar-selesai').style.width = `${(k.selesai.jml / totalBar) * 100}%`;
+          document.getElementById('bar-telat').style.width = `${(k.telat.jml / totalBar) * 100}%`;
+
           renderOrderList();
         } else if (box) {
           box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat order.'}</div>`;
@@ -1426,23 +1507,35 @@
       box.innerHTML = filtered.map(o => {
         const st = (o.status || '').toUpperCase();
         const stIdx = stages.indexOf(st);
-        const pills = stages.map((s, idx) => {
-          let cls = 'flow-pill';
-          if (o.isSelesai || idx < stIdx) cls += ' done';
-          else if (idx === stIdx) cls += ' active-step';
-          return `<span class="${cls}">${s}</span>`;
+        const cardCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : '');
+        const badgeCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : 'proc');
+        const badgeTxt = o.isSelesai ? 'SELESAI' : (o.isTelat ? 'TERLAMBAT' : (st || 'PROSES'));
+
+        const stepperHtml = stages.map((s, idx) => {
+          const isDone = o.isSelesai || idx < stIdx;
+          const isActive = !o.isSelesai && idx === stIdx;
+          const nodeCls = isDone ? 'done' : (isActive ? 'active' : '');
+          const lineHtml = idx < stages.length - 1
+            ? `<div class="step-line ${isDone ? 'done' : ''}"></div>`
+            : '';
+          return `<div class="step-node ${nodeCls}"><span class="step-dot"></span><span>${s}</span></div>${lineHtml}`;
         }).join('');
 
         return `
-          <div class="order-card ${o.isTelat ? 'late' : ''}">
-            <div class="ord-title">${o.nama || '-'}</div>
-            <div class="ord-meta">No: ${o.noOrder || '-'} ${o.tglOrder ? ' • Tgl: ' + o.tglOrder : ''}</div>
-            <div class="ord-spec">Panjang: ${o.panjang || 0} M &nbsp;|&nbsp; Berat: ${o.berat || 0} KG</div>
-            <div class="ord-deadline">Deadline: ${o.deadline || '-'} ${o.isTelat ? ' (Terlambat)' : ''}</div>
-            <div class="flow-wrap">
-              <div class="flow-lbl">Alur Produksi</div>
-              <div class="flow-pills">${pills}</div>
+          <div class="ord-v2 ${cardCls}">
+            <div class="ord-v2-top">
+              <div>
+                <div class="ord-v2-name">${o.nama || '-'}</div>
+                <div class="ord-v2-po">PO: ${o.noOrder || '-'} ${o.tglOrder ? '• ' + o.tglOrder : ''}</div>
+              </div>
+              <span class="ord-v2-badge ${badgeCls}">${badgeTxt}</span>
             </div>
+            <div class="ord-v2-specs">
+              <span>Kertas: <strong>${o.panjang || 0} M</strong></span>
+              <span>Kain: <strong>${o.berat || 0} KG</strong></span>
+              <span class="ord-v2-dl">Deadline: ${o.deadline || '-'}</span>
+            </div>
+            <div class="stepper">${stepperHtml}</div>
           </div>
         `;
       }).join('');
