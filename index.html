@@ -2006,13 +2006,14 @@
               <div class="g-select" id="gs-produksi">
                 <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-produksi', event)">Pilih Jenis Produksi</button>
                 <div class="g-select-menu">
-                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT')">PRINT</div>
-                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS', 'PRINT/PRESS')">PRINT / PRESS</div>
-                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS/CUT', 'PRINT/PRESS/CUT')">PRINT / PRESS / CUT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT'); onChangeJenisProduksi();">PRINT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS', 'PRINT/PRESS'); onChangeJenisProduksi();">PRINT / PRESS</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS/CUT', 'PRINT/PRESS/CUT'); onChangeJenisProduksi();">PRINT / PRESS / CUT</div>
                 </div>
                 <input type="hidden" id="cs-produksi" value="" />
               </div>
             </div>
+
             <div>
               <label for="cs-waktu">Waktu Produksi (Hari)</label>
               <div class="num-step-wrap">
@@ -3384,8 +3385,10 @@
         let csHargaCuttingPerM = 5000;
 
     function getJenisProduksiVal() {
-      const el = document.getElementById('cs-produksi'); // sesuaikan id jika berbeda
-      return String(el?.value || '').toUpperCase().trim();
+      const inp = document.getElementById('cs-produksi');
+      const trig = document.querySelector('#gs-produksi .g-select-trigger');
+      const val = String(inp?.value || trig?.textContent || '').toUpperCase().trim();
+      return val === 'PILIH JENIS PRODUKSI' ? '' : val;
     }
 
     function isOnlyPrint() {
