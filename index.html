@@ -2042,7 +2042,7 @@
           <div id="cs-kain-selected-list" class="cs-kain-list"></div>
 
           <!-- 3. Upload Gambar Layout (Preview di tengah dalam kotak) -->
-          <label>Gambar Layout</label>
+          <label>Gambar Layout <span style="color:#f87171;">*</span></label>
           <div id="cs-dropzone" class="cs-dropzone"
                onclick="document.getElementById('cs-gambar-input').click()"
                ondragover="handleCsDragOver(event)"
@@ -3376,6 +3376,12 @@
         return showWarnModal(
           'Jenis Kain Wajib Dipilih',
           'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.'
+        );
+      }
+      if (csLayoutPhotos.length === 0) {
+        return showWarnModal(
+          'Gambar Layout Wajib Diupload',
+          'Silakan upload minimal 1 gambar layout terlebih dahulu sebelum menyimpan order.'
         );
       }
 
