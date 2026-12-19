@@ -1212,7 +1212,7 @@
     .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
     .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
 
-      /* ===== SUB-TAB DIVISI & FORM CS (GALAXY GLASS) ===== */
+          /* ===== SUB-TAB DIVISI & FORM CS (GALAXY GLASS) ===== */
     .div-tabs {
       display: flex;
       gap: 6px;
@@ -1256,6 +1256,9 @@
     .g-select {
       position: relative;
       width: 100%;
+    }
+    .g-select.open {
+      z-index: 500;
     }
     .g-select-trigger {
       width: 100%;
@@ -1305,14 +1308,12 @@
       right: 0;
       max-height: 220px;
       overflow-y: auto;
-      background: rgba(13, 18, 42, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(138, 180, 255, 0.35);
+      background: #0f1430; /* Solid gelap sesuai tema, tidak transparan */
+      border: 1px solid rgba(138, 180, 255, 0.45);
       border-radius: 14px;
       padding: 6px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(124, 58, 237, 0.22);
-      z-index: 260;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(124, 58, 237, 0.25);
+      z-index: 999;
       display: none;
     }
     .g-select.open .g-select-menu { display: block; }
@@ -1398,7 +1399,7 @@
       white-space: nowrap;
     }
 
-    /* Baris Kain Terpilih + Satuan KG */
+    /* Baris Kain Terpilih + Satuan KG + Stepper + / - */
     .cs-kain-list {
       display: flex;
       flex-direction: column;
@@ -1407,7 +1408,7 @@
     }
     .cs-kain-row {
       display: grid;
-      grid-template-columns: 1.5fr 120px 130px 30px;
+      grid-template-columns: 1.4fr 145px 125px 30px;
       gap: 8px;
       align-items: center;
       background: rgba(9, 14, 34, 0.55);
@@ -1420,18 +1421,31 @@
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
     }
-    .kg-wrap input {
-      padding: 8px 34px 8px 10px !important;
+    .kg-wrap input[type="number"] {
+      padding: 8px 62px 8px 10px !important;
       font-size: 0.9rem !important;
+      -moz-appearance: textfield;
+    }
+    .kg-wrap input[type="number"]::-webkit-outer-spin-button,
+    .kg-wrap input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
     .kg-unit {
       position: absolute;
-      right: 9px;
+      right: 34px;
       font-size: 0.72rem;
       font-weight: 700;
       color: #67e8f9;
       pointer-events: none;
+    }
+    .kg-wrap .num-step-btns {
+      right: 4px;
+      top: 4px;
+      bottom: 4px;
+      width: 24px;
     }
     .cs-kain-del {
       width: 28px; height: 28px; border-radius: 50%; border: none;
@@ -1471,6 +1485,7 @@
       margin-top: 4px;
     }
     .cs-sum-val.total { color: #67e8f9; font-size: 1.08rem; }
+    #cs-sum-deadline { color: #f87171; } /* Merah tema untuk Deadline Produksi */
 
     @media (max-width: 680px) {
       .cs-kain-row { grid-template-columns: 1fr 1fr; }
@@ -1744,7 +1759,7 @@
           <button type="button" class="div-tab-btn" data-div="dtf" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
         </div>
 
-                <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
+        <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
         <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Input Order — Customer Service</h3>
@@ -2774,7 +2789,7 @@
       }
     }
 
-    // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
+        // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
     let csMasterKertas = [];
     let csMasterKain = [];
     let csSelectedKain = [];
@@ -2915,6 +2930,18 @@
       recalcCsSummary();
     }
 
+    function stepKainBerat(idx, delta) {
+      if (!csSelectedKain[idx]) return;
+      const cur = parseFloat(csSelectedKain[idx].berat) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+      csSelectedKain[idx].berat = next;
+      const inp = document.getElementById('cs-kain-inp-' + idx);
+      if (inp) inp.value = next;
+      const subEl = document.getElementById('cs-kain-sub-' + idx);
+      if (subEl) subEl.textContent = fmtRp(next * csSelectedKain[idx].harga);
+      recalcCsSummary();
+    }
+
     function removeSelectedKain(idx) {
       csSelectedKain.splice(idx, 1);
       renderSelectedKainList();
@@ -2932,8 +2959,12 @@
         <div class="cs-kain-row">
           <div class="cs-kain-name">${formatItemHtml(it.kode, it.nama, it.harga)}</div>
           <div class="kg-wrap">
-            <input type="number" min="0" step="0.01" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+            <input type="number" id="cs-kain-inp-${idx}" min="0" step="0.01" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
             <span class="kg-unit">KG</span>
+            <div class="num-step-btns">
+              <button type="button" onclick="stepKainBerat(${idx}, 1)">+</button>
+              <button type="button" onclick="stepKainBerat(${idx}, -1)">−</button>
+            </div>
           </div>
           <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * it.harga)}</div>
           <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
@@ -2958,8 +2989,11 @@
       const days = Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu')?.value || '1', 10) || 1));
       const dl = new Date();
       dl.setDate(dl.getDate() + days);
-      document.getElementById('cs-sum-deadline').textContent =
-        dl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      const hariArr = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const blnArr  = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const dlStr = `${hariArr[dl.getDay()]}, ${String(dl.getDate()).padStart(2, '0')} ${blnArr[dl.getMonth()]} ${dl.getFullYear()}`;
+      document.getElementById('cs-sum-deadline').textContent = dlStr;
     }
 
     async function submitOrderCs() {
