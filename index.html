@@ -1955,7 +1955,7 @@
           <div class="grid-2">
             <div>
               <label for="cs-invoice">Invoice</label>
-              <input type="text" id="cs-invoice" placeholder="Opsional" />
+              <input type="text" id="cs-invoice" placeholder="Nomor Invoice (Opsional)" />
             </div>
             <div>
               <label for="cs-customer">Customer <span style="color:#f87171;">*</span></label>
@@ -1976,15 +1976,15 @@
 
           <div class="grid-2">
             <div>
-              <label>Produksi</label>
+              <label>Jenis Produksi</label>
               <div class="g-select" id="gs-produksi">
-                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-produksi', event)">PRINT</button>
+                <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-produksi', event)">Pilih Jenis Produksi</button>
                 <div class="g-select-menu">
-                  <div class="g-option selected" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT')">PRINT</div>
-                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS', 'PRINT/PRESS')">PRINT/PRESS</div>
-                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS/CUT', 'PRINT/PRESS/CUT')">PRINT/PRESS/CUT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT')">PRINT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS', 'PRINT/PRESS')">PRINT / PRESS</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS/CUT', 'PRINT/PRESS/CUT')">PRINT / PRESS / CUT</div>
                 </div>
-                <input type="hidden" id="cs-produksi" value="PRINT" />
+                <input type="hidden" id="cs-produksi" value="" />
               </div>
             </div>
             <div>
@@ -2003,24 +2003,24 @@
             <div>
               <label>Keterangan</label>
               <div class="g-select" id="gs-keterangan">
-                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-keterangan', event)">NORMAL</button>
+                <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-keterangan', event)">Pilih Keterangan</button>
                 <div class="g-select-menu">
-                  <div class="g-option selected" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL')">NORMAL</div>
+                  <div class="g-option" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL')">NORMAL</div>
                   <div class="g-option" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'URGENT', 'URGENT')">URGENT</div>
                   <div class="g-option" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'EXPRESS', 'EXPRESS')">EXPRESS</div>
                 </div>
-                <input type="hidden" id="cs-keterangan" value="NORMAL" />
+                <input type="hidden" id="cs-keterangan" value="" />
               </div>
             </div>
             <div>
               <label>Jenis Mesin</label>
               <div class="g-select" id="gs-mesin">
-                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-mesin', event)">MESIN 1</button>
+                <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-mesin', event)">Pilih Jenis Mesin</button>
                 <div class="g-select-menu">
-                  <div class="g-option selected" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1')">MESIN 1</div>
+                  <div class="g-option" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1')">MESIN 1</div>
                   <div class="g-option" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 2', 'MESIN 2')">MESIN 2</div>
                 </div>
-                <input type="hidden" id="cs-mesin" value="MESIN 1" />
+                <input type="hidden" id="cs-mesin" value="" />
               </div>
             </div>
           </div>
@@ -3172,7 +3172,26 @@
       `;
     }
 
-    // ===== KAIN (Maksimal 3 pilihan sesuai tab ORDER) =====
+        // ===== KAIN (Maksimal 3 pilihan & tidak boleh dobel sesuai tab ORDER) =====
+    function renderCsKainDropdown() {
+      const kainMenu = document.getElementById('gs-kain-menu');
+      if (!kainMenu) return;
+
+      const selectedCodes = csSelectedKain.map(k => k.kode);
+      const tersedia = csMasterKain
+        .map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => !selectedCodes.includes(it.kode));
+
+      if (tersedia.length === 0) {
+        kainMenu.innerHTML = `<div class="g-option" style="color:#94a3b8; cursor:default;">Semua jenis kain sudah dipilih</div>`;
+        return;
+      }
+
+      kainMenu.innerHTML = tersedia.map(({ it, idx }) =>
+        `<div class="g-option" onclick="addCsKain(${idx})">${formatItemHtml(it.kode, it.nama, it.harga)}</div>`
+      ).join('');
+    }
+
     function addCsKain(idx) {
       const it = csMasterKain[idx];
       if (!it) return;
@@ -3185,8 +3204,17 @@
         );
       }
 
+      if (csSelectedKain.some(k => k.kode === it.kode)) {
+        document.getElementById('gs-kain')?.classList.remove('open');
+        return showWarnModal(
+          'Jenis Kain Sudah Dipilih',
+          'Silakan pilih jenis kain yang berbeda.'
+        );
+      }
+
       csSelectedKain.push({ ...it, berat: 0 });
       document.getElementById('gs-kain')?.classList.remove('open');
+      renderCsKainDropdown();   // Hilangkan dari dropdown
       renderSelectedKainList();
       recalcCsSummary();
     }
@@ -3205,6 +3233,7 @@
 
     function removeSelectedKain(idx) {
       csSelectedKain.splice(idx, 1);
+      renderCsKainDropdown();   // Munculkan kembali di dropdown
       renderSelectedKainList();
       recalcCsSummary();
     }
@@ -3330,9 +3359,22 @@
       document.getElementById('cs-nama-order').value = '';
       document.getElementById('cs-waktu').value = 1;
 
-      pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT');
-      pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL');
-      pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1');
+      // Reset dropdown ke placeholder awal
+      ['gs-produksi', 'gs-keterangan', 'gs-mesin'].forEach(id => {
+        const wrap = document.getElementById(id);
+        if (!wrap) return;
+        wrap.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
+        const trig = wrap.querySelector('.g-select-trigger');
+        if (trig) trig.classList.add('is-placeholder');
+      });
+
+      document.getElementById('cs-produksi').value = '';
+      document.getElementById('cs-keterangan').value = '';
+      document.getElementById('cs-mesin').value = '';
+
+      document.querySelector('#gs-produksi .g-select-trigger').textContent = 'Pilih Jenis Produksi';
+      document.querySelector('#gs-keterangan .g-select-trigger').textContent = 'Pilih Keterangan';
+      document.querySelector('#gs-mesin .g-select-trigger').textContent = 'Pilih Jenis Mesin';
 
       csSelectedKertas = null;
       csSelectedKain = [];
@@ -3341,6 +3383,7 @@
       if (inpFile) inpFile.value = '';
       renderSelectedKertasList();
       renderSelectedKainList();
+      renderCsKainDropdown();
       renderCsGambarPreview();
 
       if (!keepAlert) {
@@ -3354,6 +3397,9 @@
     async function submitOrderCs() {
       const customer = document.getElementById('cs-customer').value.trim();
       const namaOrder = document.getElementById('cs-nama-order').value.trim();
+      const produksi = document.getElementById('cs-produksi').value;
+      const keterangan = document.getElementById('cs-keterangan').value;
+      const jenisMesin = document.getElementById('cs-mesin').value;
 
       if (!customer) {
         return showWarnModal(
@@ -3365,6 +3411,24 @@
         return showWarnModal(
           'Nama Order Wajib Diisi',
           'Silakan masukkan nama order atau nama tim terlebih dahulu.'
+        );
+      }
+      if (!produksi) {
+        return showWarnModal(
+          'Produksi Wajib Dipilih',
+          'Silakan pilih jenis produksi terlebih dahulu.'
+        );
+      }
+      if (!keterangan) {
+        return showWarnModal(
+          'Keterangan Wajib Dipilih',
+          'Silakan pilih keterangan order terlebih dahulu.'
+        );
+      }
+      if (!jenisMesin) {
+        return showWarnModal(
+          'Jenis Mesin Wajib Dipilih',
+          'Silakan pilih jenis mesin terlebih dahulu.'
         );
       }
       if (!csSelectedKertas) {
@@ -3402,10 +3466,10 @@
           customer,
           admin: document.getElementById('cs-admin').value,
           namaOrder,
-          produksi: document.getElementById('cs-produksi').value,
+          produksi,
           waktu: Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu').value || '1', 10) || 1)),
-          keterangan: document.getElementById('cs-keterangan').value,
-          jenisMesin: document.getElementById('cs-mesin').value,
+          keterangan,
+          jenisMesin,
           jenisKertasLabel: kertasLabel,
           panjangKertas: panjang,
           kainItems: csSelectedKain,
