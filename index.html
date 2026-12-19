@@ -135,9 +135,9 @@
 
     /* Animasi Bintang Kelap-Kelip Tipis */
     .twinkle {
-      animation: twinkleStar 3s ease-in-out infinite;
+      animation: twinkleStar 1.6s ease-in-out infinite;
     }
-    .twinkle.delay { animation-delay: 1.4s; }
+    .twinkle.delay { animation-delay: 0.7s; }
 
     @keyframes floatMachine {
       0%, 100% { transform: translateY(0); }
@@ -152,8 +152,8 @@
       to { stroke-dashoffset: 0; }
     }
     @keyframes twinkleStar {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 1; }
+      0%, 100% { opacity: 0.25; }
+      40%, 60% { opacity: 1; }
     }
 
     .galaxy-visual h2 {
