@@ -1212,7 +1212,7 @@
     .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
     .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
 
-          /* ===== SUB-TAB DIVISI & FORM CS (GALAXY GLASS) ===== */
+        /* ===== SUB-TAB DIVISI & FORM CS (GALAXY GLASS) ===== */
     .div-tabs {
       display: flex;
       gap: 6px;
@@ -1252,13 +1252,20 @@
       padding: 11px 13px;
     }
 
+    /* Fix stacking context agar dropdown tidak pernah tertimpa baris di bawahnya */
+    #div-panel-cs .grid-2,
+    #div-panel-cs .grid-2 > div {
+      position: relative;
+      z-index: auto;
+    }
+
     /* Custom Galaxy Dropdown (Pengganti <select> polos) */
     .g-select {
       position: relative;
       width: 100%;
     }
     .g-select.open {
-      z-index: 500;
+      z-index: 5000 !important;
     }
     .g-select-trigger {
       width: 100%;
@@ -1308,15 +1315,19 @@
       right: 0;
       max-height: 220px;
       overflow-y: auto;
-      background: #0f1430; /* Solid gelap sesuai tema, tidak transparan */
+      background: #0f1430 !important;
+      background-color: #0f1430 !important;
+      opacity: 1 !important;
       border: 1px solid rgba(138, 180, 255, 0.45);
       border-radius: 14px;
       padding: 6px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(124, 58, 237, 0.25);
-      z-index: 999;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 24px rgba(124, 58, 237, 0.25);
+      z-index: 9999 !important;
       display: none;
     }
-    .g-select.open .g-select-menu { display: block; }
+    .g-select.open .g-select-menu {
+      display: block !important;
+    }
     .g-option {
       padding: 9px 11px;
       border-radius: 9px;
@@ -1399,7 +1410,7 @@
       white-space: nowrap;
     }
 
-    /* Baris Kain Terpilih + Satuan KG + Stepper + / - */
+    /* Baris Kain & Kertas Terpilih + Satuan (KG / M) + Stepper + / - */
     .cs-kain-list {
       display: flex;
       flex-direction: column;
@@ -1763,7 +1774,7 @@
         <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Input Order — Customer Service</h3>
-            <button type="button" class="mp-refresh-btn" onclick="loadCsFormInit()">↻ Refresh Nomor</button>
+            <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
           </div>
 
           <div class="grid-2">
@@ -1850,25 +1861,13 @@
             </div>
           </div>
 
-          <!-- Jenis Kertas Custom Dropdown -->
+          <!-- Jenis Kertas Custom Dropdown (Hanya 1 pilihan, muncul di bawah seperti Jenis Kain) -->
           <label>Jenis Kertas</label>
           <div class="g-select" id="gs-kertas">
-            <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kertas', event)">Memuat daftar kertas...</button>
+            <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kertas', event)">+ Klik untuk memilih jenis kertas...</button>
             <div class="g-select-menu" id="gs-kertas-menu"></div>
-            <input type="hidden" id="cs-kertas" value="" data-harga="0" data-label="" />
           </div>
-
-          <label for="cs-panjang">Panjang Kertas (Meter / M)</label>
-          <div class="cs-row-inline">
-            <div class="num-step-wrap">
-              <input type="number" id="cs-panjang" min="0.01" step="0.5" placeholder="Masukkan panjang (M)" oninput="recalcCsSummary()" />
-              <div class="num-step-btns">
-                <button type="button" onclick="stepInput('cs-panjang', 1, 1, 99999)">+</button>
-                <button type="button" onclick="stepInput('cs-panjang', -1, 1, 99999)">−</button>
-              </div>
-            </div>
-            <div class="cs-price-pill" id="cs-harga-kertas-inline">Rp 0</div>
-          </div>
+          <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
 
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
           <label>Jenis Kain</label>
@@ -2789,9 +2788,10 @@
       }
     }
 
-        // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
+    // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
     let csMasterKertas = [];
     let csMasterKain = [];
+    let csSelectedKertas = null; // Hanya 1 item: { kode, nama, label, harga, panjang }
     let csSelectedKain = [];
 
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
@@ -2803,8 +2803,16 @@
       if (e) e.stopPropagation();
       const target = document.getElementById(wrapId);
       const willOpen = target && !target.classList.contains('open');
-      document.querySelectorAll('.g-select.open').forEach(el => el.classList.remove('open'));
-      if (willOpen) target.classList.add('open');
+      document.querySelectorAll('.g-select.open').forEach(el => {
+        el.classList.remove('open');
+        const p = el.closest('.grid-2 > div');
+        if (p) p.style.zIndex = '';
+      });
+      if (willOpen) {
+        target.classList.add('open');
+        const p = target.closest('.grid-2 > div');
+        if (p) p.style.zIndex = '5000';
+      }
     }
 
     function pickGSelect(wrapId, hiddenId, val, labelHtml) {
@@ -2819,15 +2827,21 @@
       wrap?.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
       if (event && event.currentTarget) event.currentTarget.classList.add('selected');
       wrap?.classList.remove('open');
+      const p = wrap?.closest('.grid-2 > div');
+      if (p) p.style.zIndex = '';
     }
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.g-select')) {
-        document.querySelectorAll('.g-select.open').forEach(el => el.classList.remove('open'));
+        document.querySelectorAll('.g-select.open').forEach(el => {
+          el.classList.remove('open');
+          const p = el.closest('.grid-2 > div');
+          if (p) p.style.zIndex = '';
+        });
       }
     });
 
-    // Stepper + / - untuk Waktu Produksi (1-7) & Panjang Kertas
+    // Stepper + / - untuk Waktu Produksi (1-7)
     function enforceWaktuRange(el) {
       if (el.value === '') return;
       let v = parseInt(el.value, 10);
@@ -2872,20 +2886,13 @@
         csMasterKertas = res.kertas || [];
         csMasterKain = res.kain || [];
 
-        // Render dropdown Kertas
         const kMenu = document.getElementById('gs-kertas-menu');
-        const kTrigger = document.querySelector('#gs-kertas .g-select-trigger');
         if (kMenu) {
           kMenu.innerHTML = csMasterKertas.map((it, idx) =>
             `<div class="g-option" onclick="selectCsKertas(${idx})">${formatItemHtml(it.kode, it.nama, it.harga)}</div>`
           ).join('');
         }
-        if (kTrigger && !document.getElementById('cs-kertas').value) {
-          kTrigger.textContent = 'Pilih Jenis Kertas...';
-          kTrigger.classList.add('is-placeholder');
-        }
 
-        // Render dropdown Kain
         const kainMenu = document.getElementById('gs-kain-menu');
         if (kainMenu) {
           kainMenu.innerHTML = csMasterKain.map((it, idx) =>
@@ -2899,20 +2906,90 @@
       }
     }
 
+    // Reset Data: kosongkan semua isian ke default + refresh nomor urut/PO otomatis
+    function resetCsForm() {
+      document.getElementById('cs-invoice').value = '';
+      document.getElementById('cs-customer').value = '';
+      document.getElementById('cs-nama-order').value = '';
+      document.getElementById('cs-waktu').value = 1;
+
+      // Reset dropdown ke default
+      pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT');
+      pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL');
+      pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1');
+
+      csSelectedKertas = null;
+      csSelectedKain = [];
+      renderSelectedKertasList();
+      renderSelectedKainList();
+
+      const alertEl = document.getElementById('cs-alert');
+      if (alertEl) alertEl.className = 'alert';
+
+      loadCsFormInit();
+    }
+
+    // ===== KERTAS (Hanya 1 pilihan, muncul di bawah seperti Jenis Kain) =====
     function selectCsKertas(idx) {
       const it = csMasterKertas[idx];
       if (!it) return;
-      const hidden = document.getElementById('cs-kertas');
-      const trigger = document.querySelector('#gs-kertas .g-select-trigger');
-      hidden.value = it.kode;
-      hidden.setAttribute('data-harga', it.harga);
-      hidden.setAttribute('data-label', `${it.kode} / ${it.nama}`);
-      trigger.innerHTML = formatItemHtml(it.kode, it.nama, it.harga);
-      trigger.classList.remove('is-placeholder');
+      csSelectedKertas = { ...it, label: `${it.kode} / ${it.nama}`, panjang: 0 };
       document.getElementById('gs-kertas').classList.remove('open');
+      renderSelectedKertasList();
       recalcCsSummary();
     }
 
+    function updateKertasPanjang(val) {
+      if (!csSelectedKertas) return;
+      csSelectedKertas.panjang = parseFloat(val) || 0;
+      const subEl = document.getElementById('cs-kertas-sub');
+      if (subEl) subEl.textContent = fmtRp(csSelectedKertas.panjang * csSelectedKertas.harga);
+      recalcCsSummary();
+    }
+
+    function stepKertasPanjang(delta) {
+      if (!csSelectedKertas) return;
+      const cur = parseFloat(csSelectedKertas.panjang) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+      csSelectedKertas.panjang = next;
+      const inp = document.getElementById('cs-kertas-inp');
+      if (inp) inp.value = next;
+      const subEl = document.getElementById('cs-kertas-sub');
+      if (subEl) subEl.textContent = fmtRp(next * csSelectedKertas.harga);
+      recalcCsSummary();
+    }
+
+    function removeSelectedKertas() {
+      csSelectedKertas = null;
+      renderSelectedKertasList();
+      recalcCsSummary();
+    }
+
+    function renderSelectedKertasList() {
+      const box = document.getElementById('cs-kertas-selected-list');
+      if (!box) return;
+      if (!csSelectedKertas) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `
+        <div class="cs-kain-row">
+          <div class="cs-kain-name">${formatItemHtml(csSelectedKertas.kode, csSelectedKertas.nama, csSelectedKertas.harga)}</div>
+          <div class="kg-wrap">
+            <input type="number" id="cs-kertas-inp" min="0" step="0.5" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
+            <span class="kg-unit">M</span>
+            <div class="num-step-btns">
+              <button type="button" onclick="stepKertasPanjang(1)">+</button>
+              <button type="button" onclick="stepKertasPanjang(-1)">−</button>
+            </div>
+          </div>
+          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kertas-sub">${fmtRp((csSelectedKertas.panjang || 0) * csSelectedKertas.harga)}</div>
+          <button type="button" class="cs-kain-del" onclick="removeSelectedKertas()" title="Hapus">×</button>
+        </div>
+      `;
+    }
+
+    // ===== KAIN (Bisa pilih > 1) =====
     function addCsKain(idx) {
       const it = csMasterKain[idx];
       if (!it) return;
@@ -2972,13 +3049,9 @@
       `).join('');
     }
 
+    // ===== RINGKASAN (DEADLINE TANPA HARI MINGGU) =====
     function recalcCsSummary() {
-      const kInput = document.getElementById('cs-kertas');
-      const hrgKertasUnit = parseFloat(kInput?.getAttribute('data-harga')) || 0;
-      const panjang = parseFloat(document.getElementById('cs-panjang')?.value) || 0;
-      const totalKertas = panjang * hrgKertasUnit;
-
-      document.getElementById('cs-harga-kertas-inline').textContent = fmtRp(totalKertas);
+      const totalKertas = csSelectedKertas ? ((csSelectedKertas.panjang || 0) * (csSelectedKertas.harga || 0)) : 0;
       document.getElementById('cs-sum-kertas').textContent = fmtRp(totalKertas);
 
       const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
@@ -2988,7 +3061,11 @@
 
       const days = Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu')?.value || '1', 10) || 1));
       const dl = new Date();
-      dl.setDate(dl.getDate() + days);
+      let added = 0;
+      while (added < days) {
+        dl.setDate(dl.getDate() + 1);
+        if (dl.getDay() !== 0) added++; // Lewati Hari Minggu (0)
+      }
 
       const hariArr = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
       const blnArr  = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -3002,11 +3079,9 @@
       if (!customer) return showAlert('cs-alert', 'Nama Customer wajib diisi!', false);
       if (!namaOrder) return showAlert('cs-alert', 'Nama Order (Nama Tim) wajib diisi!', false);
 
-      const kInput = document.getElementById('cs-kertas');
-      const kertasLabel = kInput.getAttribute('data-label') || '';
-      const hrgKertasUnit = parseFloat(kInput.getAttribute('data-harga')) || 0;
-      const panjang = parseFloat(document.getElementById('cs-panjang').value) || 0;
-      const totalKertas = panjang * hrgKertasUnit;
+      const kertasLabel = csSelectedKertas ? csSelectedKertas.label : '';
+      const panjang = csSelectedKertas ? (csSelectedKertas.panjang || 0) : 0;
+      const totalKertas = csSelectedKertas ? (panjang * (csSelectedKertas.harga || 0)) : 0;
       const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
 
       const btn = document.getElementById('btn-save-cs-order');
@@ -3033,13 +3108,7 @@
 
         showAlert('cs-alert', res.message || 'Selesai', res.ok);
         if (res.ok) {
-          document.getElementById('cs-invoice').value = '';
-          document.getElementById('cs-customer').value = '';
-          document.getElementById('cs-nama-order').value = '';
-          document.getElementById('cs-panjang').value = '';
-          csSelectedKain = [];
-          renderSelectedKainList();
-          loadCsFormInit();
+          resetCsForm(); // Otomatis kosongkan & munculkan nomor berikutnya
           loadMonitoringOrders();
         }
       } catch (e) {
