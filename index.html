@@ -3203,10 +3203,10 @@
           <div class="cs-kain-name">
             <span><strong>${csSelectedKertas.kode}</strong> / ${csSelectedKertas.nama}</span>
             <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
-            <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(csSelectedKertas.harga)}" oninput="updateKertasHarga(this)" title="Ubah harga per Meter" />
+            <input type="text" class="cs-harga-edit" inputmode="numeric" autocomplete="off" value="${fmtRibuan(csSelectedKertas.harga)}" oninput="updateKertasHarga(this)" title="Ubah harga per Meter" />
           </div>
           <div class="kg-wrap">
-            <input type="text" id="cs-kertas-inp" inputmode="decimal" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
+            <input type="text" id="cs-kertas-inp" inputmode="decimal" autocomplete="off" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
             <span class="kg-unit">M</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKertasPanjang(1)">+</button>
@@ -3330,20 +3330,21 @@
             <span><strong>${it.kode}</strong> / ${it.nama}</span>
             ${kainCust ? '' : `
               <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
-              <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(it.harga)}" oninput="updateKainHarga(${idx}, this)" title="Ubah harga per KG" />
+              <input type="text" class="cs-harga-edit" inputmode="numeric" autocomplete="off" value="${fmtRibuan(it.harga)}" oninput="updateKainHarga(${idx}, this)" title="Ubah harga per KG" />
             `}
           </div>
           <div class="kg-wrap">
-            <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+            <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" autocomplete="off" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
             <span class="kg-unit">KG</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKainBerat(${idx}, 1)">+</button>
               <button type="button" onclick="stepKainBerat(${idx}, -1)">−</button>
             </div>
           </div>
-          ${kainCust ? '' : `
-            <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * (it.harga || 0))}</div>
-          `}
+          ${kainCust
+            ? `<div></div>`
+            : `<div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * (it.harga || 0))}</div>`
+          }
           <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
         </div>
       `;
