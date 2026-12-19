@@ -1212,7 +1212,7 @@
     .alert.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
     .alert.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
 
-        /* ===== SUB-TAB DIVISI DI DALAM TAB PRODUCTION ===== */
+      /* ===== SUB-TAB DIVISI & FORM CS (GALAXY GLASS) ===== */
     .div-tabs {
       display: flex;
       gap: 6px;
@@ -1238,11 +1238,153 @@
       border-color: rgba(103, 232, 249, 0.65);
       color: #fff;
     }
+
+    /* Ukuran font label lebih kecil dari isi input */
+    #div-panel-cs label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+    #div-panel-cs input {
+      font-size: 0.94rem;
+      padding: 11px 13px;
+    }
+
+    /* Custom Galaxy Dropdown (Pengganti <select> polos) */
+    .g-select {
+      position: relative;
+      width: 100%;
+    }
+    .g-select-trigger {
+      width: 100%;
+      padding: 11px 36px 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.65);
+      color: #f8fafc;
+      font-size: 0.94rem;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .g-select-trigger:hover,
+    .g-select.open .g-select-trigger {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    }
+    .g-select-trigger.is-placeholder {
+      color: rgba(148, 163, 184, 0.55);
+      font-style: italic;
+    }
+    .g-select-trigger::after {
+      content: '▾';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #67e8f9;
+      font-size: 0.9rem;
+      transition: transform 0.2s;
+    }
+    .g-select.open .g-select-trigger::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+    .g-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      background: rgba(13, 18, 42, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(138, 180, 255, 0.35);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(124, 58, 237, 0.22);
+      z-index: 260;
+      display: none;
+    }
+    .g-select.open .g-select-menu { display: block; }
+    .g-option {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .g-option:hover {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.42), rgba(6, 182, 212, 0.28));
+    }
+    .g-option.selected {
+      background: rgba(124, 58, 237, 0.35);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+    }
+    .item-main { color: #f8fafc; font-weight: 600; }
+    .item-price { color: #e879f9; font-weight: 700; } /* Ungu-pink untuk harga satuan */
+
+    /* Input Number dengan Stepper + / - di ujung kanan */
+    .num-step-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .num-step-wrap input[type="number"] {
+      padding-right: 44px;
+      -moz-appearance: textfield;
+    }
+    .num-step-wrap input[type="number"]::-webkit-outer-spin-button,
+    .num-step-wrap input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .num-step-btns {
+      position: absolute;
+      right: 5px;
+      top: 5px;
+      bottom: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 28px;
+    }
+    .num-step-btns button {
+      flex: 1;
+      border: 1px solid rgba(138, 180, 255, 0.28);
+      background: rgba(124, 58, 237, 0.24);
+      color: #e2e8f0;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+    .num-step-btns button:hover {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.65), rgba(6, 182, 212, 0.55));
+      color: #fff;
+      border-color: rgba(103, 232, 249, 0.55);
+    }
+
     .cs-row-inline {
       display: grid;
-      grid-template-columns: 1fr 140px;
+      grid-template-columns: 1fr 145px;
       gap: 10px;
-      align-items: end;
+      align-items: center;
     }
     .cs-price-pill {
       padding: 11px 12px;
@@ -1250,11 +1392,13 @@
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.35);
       color: #6ee7b7;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-align: right;
       white-space: nowrap;
     }
+
+    /* Baris Kain Terpilih + Satuan KG */
     .cs-kain-list {
       display: flex;
       flex-direction: column;
@@ -1263,7 +1407,7 @@
     }
     .cs-kain-row {
       display: grid;
-      grid-template-columns: 1.4fr 110px 130px 32px;
+      grid-template-columns: 1.5fr 120px 130px 30px;
       gap: 8px;
       align-items: center;
       background: rgba(9, 14, 34, 0.55);
@@ -1271,25 +1415,63 @@
       border-radius: 12px;
       padding: 8px 10px;
     }
-    .cs-kain-name { font-size: 0.8rem; color: #f1f5f9; font-weight: 600; }
-    .cs-kain-row input { padding: 8px 10px; font-size: 0.84rem; }
+    .cs-kain-name { font-size: 0.84rem; line-height: 1.3; }
+    .kg-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .kg-wrap input {
+      padding: 8px 34px 8px 10px !important;
+      font-size: 0.9rem !important;
+    }
+    .kg-unit {
+      position: absolute;
+      right: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #67e8f9;
+      pointer-events: none;
+    }
     .cs-kain-del {
       width: 28px; height: 28px; border-radius: 50%; border: none;
       background: rgba(239, 68, 68, 0.2); color: #fca5a5; cursor: pointer; font-weight: 700;
     }
+
+    /* Kotak Info Ringkasan Bawah — Tampil Berbeda dari Kotak Isian */
     .cs-summary-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(9, 14, 34, 0.7);
-      border: 1px solid rgba(103, 232, 249, 0.28);
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(6, 182, 212, 0.16));
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      box-shadow:
+        0 10px 28px rgba(6, 182, 212, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
-    .cs-sum-lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .cs-sum-val { font-size: 0.96rem; font-weight: 800; color: #f8fafc; margin-top: 3px; }
-    .cs-sum-val.total { color: #67e8f9; }
+    .cs-sum-card {
+      padding: 8px 10px;
+      border-left: 2px solid rgba(103, 232, 249, 0.45);
+    }
+    .cs-sum-card.highlight { border-left-color: #e879f9; }
+    .cs-sum-lbl {
+      font-size: 0.67rem;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+    }
+    .cs-sum-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+    .cs-sum-val.total { color: #67e8f9; font-size: 1.08rem; }
+
     @media (max-width: 680px) {
       .cs-kain-row { grid-template-columns: 1fr 1fr; }
       .cs-summary-grid { grid-template-columns: 1fr 1fr; }
@@ -1562,7 +1744,7 @@
           <button type="button" class="div-tab-btn" data-div="dtf" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
         </div>
 
-        <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
+                <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
         <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Input Order — Customer Service</h3>
@@ -1571,19 +1753,19 @@
 
           <div class="grid-2">
             <div>
-              <label for="cs-no">No. (Otomatis)</label>
-              <input type="text" id="cs-no" readonly placeholder="Auto" />
+              <label for="cs-no">Nomor Urut</label>
+              <input type="text" id="cs-no" readonly placeholder="1" />
             </div>
             <div>
-              <label for="cs-nomor-order">Nomor Order (Otomatis)</label>
+              <label for="cs-nomor-order">Nomor Order</label>
               <input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" />
             </div>
           </div>
 
           <div class="grid-2">
             <div>
-              <label for="cs-invoice">Invoice (Opsional / Bisa Skip)</label>
-              <input type="text" id="cs-invoice" placeholder="Kosongkan jika belum dibuat" />
+              <label for="cs-invoice">Invoice</label>
+              <input type="text" id="cs-invoice" placeholder="Opsional" />
             </div>
             <div>
               <label for="cs-customer">Customer <span style="color:#f87171;">*</span></label>
@@ -1593,79 +1775,109 @@
 
           <div class="grid-2">
             <div>
-              <label for="cs-admin">Admin (Otomatis Login)</label>
+              <label for="cs-admin">Admin / CS</label>
               <input type="text" id="cs-admin" readonly />
             </div>
             <div>
-              <label for="cs-nama-order">Nama Order (Nama Tim)</label>
-              <input type="text" id="cs-nama-order" placeholder="Contoh: Tim Garuda FC" />
+              <label for="cs-nama-order">Nama Order <span style="color:#f87171;">*</span></label>
+              <input type="text" id="cs-nama-order" placeholder="Nama Tim" />
             </div>
           </div>
 
           <div class="grid-2">
             <div>
-              <label for="cs-produksi">Produksi</label>
-              <select id="cs-produksi">
-                <option value="PRINT">PRINT</option>
-                <option value="PRINT/PRESS">PRINT/PRESS</option>
-                <option value="PRINT/PRESS/CUT">PRINT/PRESS/CUT</option>
-              </select>
+              <label>Produksi</label>
+              <div class="g-select" id="gs-produksi">
+                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-produksi', event)">PRINT</button>
+                <div class="g-select-menu">
+                  <div class="g-option selected" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT', 'PRINT')">PRINT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS', 'PRINT/PRESS')">PRINT/PRESS</div>
+                  <div class="g-option" onclick="pickGSelect('gs-produksi', 'cs-produksi', 'PRINT/PRESS/CUT', 'PRINT/PRESS/CUT')">PRINT/PRESS/CUT</div>
+                </div>
+                <input type="hidden" id="cs-produksi" value="PRINT" />
+              </div>
             </div>
             <div>
               <label for="cs-waktu">Waktu Produksi (Hari)</label>
-              <input type="number" id="cs-waktu" min="0" step="1" value="3" oninput="recalcCsSummary()" />
+              <div class="num-step-wrap">
+                <input type="number" id="cs-waktu" min="1" max="7" step="1" placeholder="1 - 7" value="1" oninput="enforceWaktuRange(this); recalcCsSummary()" />
+                <div class="num-step-btns">
+                  <button type="button" onclick="stepInput('cs-waktu', 1, 1, 7)">+</button>
+                  <button type="button" onclick="stepInput('cs-waktu', -1, 1, 7)">−</button>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="grid-2">
             <div>
-              <label for="cs-keterangan">Keterangan</label>
-              <select id="cs-keterangan">
-                <option value="NORMAL">NORMAL</option>
-                <option value="URGENT">URGENT</option>
-                <option value="EXPRESS">EXPRESS</option>
-              </select>
+              <label>Keterangan</label>
+              <div class="g-select" id="gs-keterangan">
+                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-keterangan', event)">NORMAL</button>
+                <div class="g-select-menu">
+                  <div class="g-option selected" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'NORMAL', 'NORMAL')">NORMAL</div>
+                  <div class="g-option" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'URGENT', 'URGENT')">URGENT</div>
+                  <div class="g-option" onclick="pickGSelect('gs-keterangan', 'cs-keterangan', 'EXPRESS', 'EXPRESS')">EXPRESS</div>
+                </div>
+                <input type="hidden" id="cs-keterangan" value="NORMAL" />
+              </div>
             </div>
             <div>
-              <label for="cs-mesin">Jenis Mesin</label>
-              <select id="cs-mesin">
-                <option value="MESIN 1">MESIN 1</option>
-                <option value="MESIN 2">MESIN 2</option>
-              </select>
+              <label>Jenis Mesin</label>
+              <div class="g-select" id="gs-mesin">
+                <button type="button" class="g-select-trigger" onclick="toggleGSelect('gs-mesin', event)">MESIN 1</button>
+                <div class="g-select-menu">
+                  <div class="g-option selected" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1')">MESIN 1</div>
+                  <div class="g-option" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 2', 'MESIN 2')">MESIN 2</div>
+                </div>
+                <input type="hidden" id="cs-mesin" value="MESIN 1" />
+              </div>
             </div>
           </div>
 
-          <label for="cs-kertas">Jenis Kertas (dari tab MASTER)</label>
-          <select id="cs-kertas" onchange="recalcCsSummary()">
-            <option value="">-- Memuat daftar kertas... --</option>
-          </select>
+          <!-- Jenis Kertas Custom Dropdown -->
+          <label>Jenis Kertas</label>
+          <div class="g-select" id="gs-kertas">
+            <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kertas', event)">Memuat daftar kertas...</button>
+            <div class="g-select-menu" id="gs-kertas-menu"></div>
+            <input type="hidden" id="cs-kertas" value="" data-harga="0" data-label="" />
+          </div>
 
           <label for="cs-panjang">Panjang Kertas (Meter / M)</label>
           <div class="cs-row-inline">
-            <input type="number" id="cs-panjang" min="0" step="0.01" placeholder="0" oninput="recalcCsSummary()" />
+            <div class="num-step-wrap">
+              <input type="number" id="cs-panjang" min="0.01" step="0.5" placeholder="Masukkan panjang (M)" oninput="recalcCsSummary()" />
+              <div class="num-step-btns">
+                <button type="button" onclick="stepInput('cs-panjang', 1, 1, 99999)">+</button>
+                <button type="button" onclick="stepInput('cs-panjang', -1, 1, 99999)">−</button>
+              </div>
+            </div>
             <div class="cs-price-pill" id="cs-harga-kertas-inline">Rp 0</div>
           </div>
 
-          <label for="cs-kain-picker">Jenis Kain (dari tab MASTER — bisa pilih lebih dari 1)</label>
-          <select id="cs-kain-picker" onchange="addKainFromPicker(this)">
-            <option value="">+ Klik untuk memilih jenis kain...</option>
-          </select>
+          <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
+          <label>Jenis Kain</label>
+          <div class="g-select" id="gs-kain">
+            <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kain', event)">+ Klik untuk memilih jenis kain...</button>
+            <div class="g-select-menu" id="gs-kain-menu"></div>
+          </div>
           <div id="cs-kain-selected-list" class="cs-kain-list"></div>
 
+          <!-- Kotak Info Bawah (Tampil Berbeda) -->
           <div class="cs-summary-grid">
-            <div>
+            <div class="cs-sum-card">
               <div class="cs-sum-lbl">Deadline Produksi</div>
               <div class="cs-sum-val" id="cs-sum-deadline">-</div>
             </div>
-            <div>
+            <div class="cs-sum-card">
               <div class="cs-sum-lbl">Harga Kertas</div>
               <div class="cs-sum-val" id="cs-sum-kertas">Rp 0</div>
             </div>
-            <div>
+            <div class="cs-sum-card">
               <div class="cs-sum-lbl">Harga Kain</div>
               <div class="cs-sum-val" id="cs-sum-kain">Rp 0</div>
             </div>
-            <div>
+            <div class="cs-sum-card highlight">
               <div class="cs-sum-lbl">Total Tagihan</div>
               <div class="cs-sum-val total" id="cs-sum-total">Rp 0</div>
             </div>
@@ -2562,12 +2774,64 @@
       }
     }
 
-        // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
+    // ===== LOGIKA DIVISI & FORM CUSTOMER SERVICE =====
     let csMasterKertas = [];
     let csMasterKain = [];
     let csSelectedKain = [];
 
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    const formatItemHtml = (kode, nama, harga) =>
+      `<span class="item-main">${kode} / ${nama}</span> <span style="color:#94a3b8;">~</span> <span class="item-price">${fmtRp(harga)}</span>`;
+
+    // Custom Dropdown Helper
+    function toggleGSelect(wrapId, e) {
+      if (e) e.stopPropagation();
+      const target = document.getElementById(wrapId);
+      const willOpen = target && !target.classList.contains('open');
+      document.querySelectorAll('.g-select.open').forEach(el => el.classList.remove('open'));
+      if (willOpen) target.classList.add('open');
+    }
+
+    function pickGSelect(wrapId, hiddenId, val, labelHtml) {
+      const wrap = document.getElementById(wrapId);
+      const trigger = wrap?.querySelector('.g-select-trigger');
+      const hidden = document.getElementById(hiddenId);
+      if (trigger) {
+        trigger.innerHTML = labelHtml;
+        trigger.classList.remove('is-placeholder');
+      }
+      if (hidden) hidden.value = val;
+      wrap?.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
+      if (event && event.currentTarget) event.currentTarget.classList.add('selected');
+      wrap?.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.g-select')) {
+        document.querySelectorAll('.g-select.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    // Stepper + / - untuk Waktu Produksi (1-7) & Panjang Kertas
+    function enforceWaktuRange(el) {
+      if (el.value === '') return;
+      let v = parseInt(el.value, 10);
+      if (isNaN(v) || v < 1) v = 1;
+      if (v > 7) v = 7;
+      el.value = v;
+    }
+
+    function stepInput(id, delta, minVal, maxVal) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let cur = parseFloat(el.value);
+      if (isNaN(cur) || cur < minVal) cur = minVal - (delta > 0 ? 1 : 0);
+      let next = Math.round((cur + delta) * 100) / 100;
+      if (next < minVal) next = minVal;
+      if (typeof maxVal === 'number' && next > maxVal) next = maxVal;
+      el.value = next;
+      recalcCsSummary();
+    }
 
     function switchProdDiv(divKey, btnEl) {
       document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
@@ -2593,13 +2857,26 @@
         csMasterKertas = res.kertas || [];
         csMasterKain = res.kain || [];
 
-        const kSel = document.getElementById('cs-kertas');
-        kSel.innerHTML = `<option value="">-- Pilih Jenis Kertas --</option>` +
-          csMasterKertas.map(it => `<option value="${it.kode}" data-harga="${it.harga}" data-label="${it.label}">${it.label} (${fmtRp(it.harga)}/M)</option>`).join('');
+        // Render dropdown Kertas
+        const kMenu = document.getElementById('gs-kertas-menu');
+        const kTrigger = document.querySelector('#gs-kertas .g-select-trigger');
+        if (kMenu) {
+          kMenu.innerHTML = csMasterKertas.map((it, idx) =>
+            `<div class="g-option" onclick="selectCsKertas(${idx})">${formatItemHtml(it.kode, it.nama, it.harga)}</div>`
+          ).join('');
+        }
+        if (kTrigger && !document.getElementById('cs-kertas').value) {
+          kTrigger.textContent = 'Pilih Jenis Kertas...';
+          kTrigger.classList.add('is-placeholder');
+        }
 
-        const kainSel = document.getElementById('cs-kain-picker');
-        kainSel.innerHTML = `<option value="">+ Klik untuk memilih jenis kain...</option>` +
-          csMasterKain.map(it => `<option value="${it.kode}">${it.label} (${fmtRp(it.harga)}/Kg)</option>`).join('');
+        // Render dropdown Kain
+        const kainMenu = document.getElementById('gs-kain-menu');
+        if (kainMenu) {
+          kainMenu.innerHTML = csMasterKain.map((it, idx) =>
+            `<div class="g-option" onclick="addCsKain(${idx})">${formatItemHtml(it.kode, it.nama, it.harga)}</div>`
+          ).join('');
+        }
 
         recalcCsSummary();
       } catch (e) {
@@ -2607,16 +2884,27 @@
       }
     }
 
-    function addKainFromPicker(selEl) {
-      const kode = selEl.value;
-      if (!kode) return;
-      const found = csMasterKain.find(it => it.kode === kode);
-      if (found) {
-        csSelectedKain.push({ ...found, berat: 0 });
-        renderSelectedKainList();
-        recalcCsSummary();
-      }
-      selEl.value = '';
+    function selectCsKertas(idx) {
+      const it = csMasterKertas[idx];
+      if (!it) return;
+      const hidden = document.getElementById('cs-kertas');
+      const trigger = document.querySelector('#gs-kertas .g-select-trigger');
+      hidden.value = it.kode;
+      hidden.setAttribute('data-harga', it.harga);
+      hidden.setAttribute('data-label', `${it.kode} / ${it.nama}`);
+      trigger.innerHTML = formatItemHtml(it.kode, it.nama, it.harga);
+      trigger.classList.remove('is-placeholder');
+      document.getElementById('gs-kertas').classList.remove('open');
+      recalcCsSummary();
+    }
+
+    function addCsKain(idx) {
+      const it = csMasterKain[idx];
+      if (!it) return;
+      csSelectedKain.push({ ...it, berat: 0 });
+      document.getElementById('gs-kain').classList.remove('open');
+      renderSelectedKainList();
+      recalcCsSummary();
     }
 
     function updateKainBerat(idx, val) {
@@ -2642,18 +2930,20 @@
       }
       box.innerHTML = csSelectedKain.map((it, idx) => `
         <div class="cs-kain-row">
-          <div class="cs-kain-name">${it.label}</div>
-          <input type="number" min="0" step="0.01" placeholder="Berat (Kg)" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
-          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.8rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * it.harga)}</div>
+          <div class="cs-kain-name">${formatItemHtml(it.kode, it.nama, it.harga)}</div>
+          <div class="kg-wrap">
+            <input type="number" min="0" step="0.01" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+            <span class="kg-unit">KG</span>
+          </div>
+          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * it.harga)}</div>
           <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
         </div>
       `).join('');
     }
 
     function recalcCsSummary() {
-      const kSel = document.getElementById('cs-kertas');
-      const opt = kSel ? kSel.options[kSel.selectedIndex] : null;
-      const hrgKertasUnit = opt ? (parseFloat(opt.getAttribute('data-harga')) || 0) : 0;
+      const kInput = document.getElementById('cs-kertas');
+      const hrgKertasUnit = parseFloat(kInput?.getAttribute('data-harga')) || 0;
       const panjang = parseFloat(document.getElementById('cs-panjang')?.value) || 0;
       const totalKertas = panjang * hrgKertasUnit;
 
@@ -2665,21 +2955,22 @@
 
       document.getElementById('cs-sum-total').textContent = fmtRp(totalKertas + totalKain);
 
-      const days = parseInt(document.getElementById('cs-waktu')?.value || '0', 10);
+      const days = Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu')?.value || '1', 10) || 1));
       const dl = new Date();
-      dl.setDate(dl.getDate() + (isNaN(days) ? 0 : days));
-      const dlStr = dl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      document.getElementById('cs-sum-deadline').textContent = dlStr;
+      dl.setDate(dl.getDate() + days);
+      document.getElementById('cs-sum-deadline').textContent =
+        dl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     async function submitOrderCs() {
       const customer = document.getElementById('cs-customer').value.trim();
+      const namaOrder = document.getElementById('cs-nama-order').value.trim();
       if (!customer) return showAlert('cs-alert', 'Nama Customer wajib diisi!', false);
+      if (!namaOrder) return showAlert('cs-alert', 'Nama Order (Nama Tim) wajib diisi!', false);
 
-      const kSel = document.getElementById('cs-kertas');
-      const kOpt = kSel.options[kSel.selectedIndex];
-      const kertasLabel = kOpt ? (kOpt.getAttribute('data-label') || '') : '';
-      const hrgKertasUnit = kOpt ? (parseFloat(kOpt.getAttribute('data-harga')) || 0) : 0;
+      const kInput = document.getElementById('cs-kertas');
+      const kertasLabel = kInput.getAttribute('data-label') || '';
+      const hrgKertasUnit = parseFloat(kInput.getAttribute('data-harga')) || 0;
       const panjang = parseFloat(document.getElementById('cs-panjang').value) || 0;
       const totalKertas = panjang * hrgKertasUnit;
       const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
@@ -2694,9 +2985,9 @@
           invoice: document.getElementById('cs-invoice').value.trim(),
           customer,
           admin: document.getElementById('cs-admin').value,
-          namaOrder: document.getElementById('cs-nama-order').value.trim(),
+          namaOrder,
           produksi: document.getElementById('cs-produksi').value,
-          waktu: parseInt(document.getElementById('cs-waktu').value || '0', 10),
+          waktu: Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu').value || '1', 10) || 1)),
           keterangan: document.getElementById('cs-keterangan').value,
           jenisMesin: document.getElementById('cs-mesin').value,
           jenisKertasLabel: kertasLabel,
