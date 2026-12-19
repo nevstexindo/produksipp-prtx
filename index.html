@@ -1222,15 +1222,15 @@
         <!-- TAB 1: MONITORING PRODUKSI V2 -->
     <div id="tab-home" class="tab-content">
       <div class="glass">
-                <div class="mp-header">
+          <div class="mp-header">
           <h3>Monitoring Produksi</h3>
           <div class="mp-header-actions">
             <div class="mp-cal-wrap" title="Filter berdasarkan tanggal order">
-              <button type="button" class="mp-cal-btn" id="btn-cal-label">📅 Kalender</button>
+              <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="openDatePicker()">📅 Kalender</button>
               <input
                 type="date"
                 id="filter-date"
-                class="mp-date-native"
+                style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;"
                 onchange="onDateFilterChange(this.value)"
               />
             </div>
@@ -1531,6 +1531,21 @@
       if (!ymd) return '';
       const [y, m, d] = ymd.split('-');
       return `${d}/${m}/${y}`;
+    }
+
+        function openDatePicker() {
+      const input = document.getElementById('filter-date');
+      if (!input) return;
+      if (typeof input.showPicker === 'function') {
+        try {
+          input.showPicker(); // langsung buka popup kalender (Chrome/Edge/Android/Safari baru)
+        } catch (e) {
+          input.click();
+        }
+      } else {
+        input.focus();
+        input.click();
+      }
     }
 
     function onDateFilterChange(val) {
