@@ -3220,6 +3220,10 @@
     }
 
     // ===== KAIN (Maksimal 3 pilihan & tidak boleh dobel sesuai tab ORDER) =====
+    function isKainCustomer(it) {
+      return it && String(it.kode || '').trim().toUpperCase() === 'PRTX-2222';
+    }
+
     function renderCsKainDropdown() {
       const kainMenu = document.getElementById('gs-kain-menu');
       if (!kainMenu) return;
@@ -3259,7 +3263,8 @@
         );
       }
 
-      csSelectedKain.push({ ...it, berat: 0 });
+      const hargaAwal = isKainCustomer(it) ? 0 : (Number(it.harga) || 0);
+      csSelectedKain.push({ ...it, harga: hargaAwal, berat: 0 });
       document.getElementById('gs-kain')?.classList.remove('open');
       renderCsKainDropdown();   // Hilangkan dari dropdown
       renderSelectedKainList();
@@ -3267,7 +3272,7 @@
     }
 
     function updateKainHarga(idx, el) {
-      if (!csSelectedKain[idx]) return;
+      if (!csSelectedKain[idx] || isKainCustomer(csSelectedKain[idx])) return;
       const digits = String(el.value || '').replace(/\D/g, '');
       const harga = digits ? parseInt(digits, 10) : 0;
       csSelectedKain[idx].harga = harga;
@@ -3282,8 +3287,10 @@
       const cleanVal = String(val).replace(',', '.');
       const num = Math.max(0, parseFloat(cleanVal) || 0);
       csSelectedKain[idx].berat = num;
-      const subEl = document.getElementById('cs-kain-sub-' + idx);
-      if (subEl) subEl.textContent = fmtRp(num * csSelectedKain[idx].harga);
+      if (!isKainCustomer(csSelectedKain[idx])) {
+        const subEl = document.getElementById('cs-kain-sub-' + idx);
+        if (subEl) subEl.textContent = fmtRp(num * (csSelectedKain[idx].harga || 0));
+      }
       recalcCsSummary();
     }
 
@@ -3294,8 +3301,10 @@
       csSelectedKain[idx].berat = next;
       const inp = document.getElementById('cs-kain-inp-' + idx);
       if (inp) inp.value = next;
-      const subEl = document.getElementById('cs-kain-sub-' + idx);
-      if (subEl) subEl.textContent = fmtRp(next * csSelectedKain[idx].harga);
+      if (!isKainCustomer(csSelectedKain[idx])) {
+        const subEl = document.getElementById('cs-kain-sub-' + idx);
+        if (subEl) subEl.textContent = fmtRp(next * (csSelectedKain[idx].harga || 0));
+      }
       recalcCsSummary();
     }
 
@@ -3313,12 +3322,16 @@
         box.innerHTML = '';
         return;
       }
-      box.innerHTML = csSelectedKain.map((it, idx) => `
+      box.innerHTML = csSelectedKain.map((it, idx) => {
+        const kainCust = isKainCustomer(it);
+        return `
         <div class="cs-kain-row">
           <div class="cs-kain-name">
             <span><strong>${it.kode}</strong> / ${it.nama}</span>
-            <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
-            <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(it.harga)}" oninput="updateKainHarga(${idx}, this)" title="Ubah harga per KG" />
+            ${kainCust ? '' : `
+              <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
+              <input type="text" class="cs-harga-edit" inputmode="numeric" value="${fmtRibuan(it.harga)}" oninput="updateKainHarga(${idx}, this)" title="Ubah harga per KG" />
+            `}
           </div>
           <div class="kg-wrap">
             <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
@@ -3328,10 +3341,13 @@
               <button type="button" onclick="stepKainBerat(${idx}, -1)">−</button>
             </div>
           </div>
-          <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * (it.harga || 0))}</div>
+          ${kainCust ? '' : `
+            <div class="cs-price-pill" style="padding:7px 10px; font-size:0.84rem;" id="cs-kain-sub-${idx}">${fmtRp((it.berat || 0) * (it.harga || 0))}</div>
+          `}
           <button type="button" class="cs-kain-del" onclick="removeSelectedKain(${idx})" title="Hapus">×</button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // ===== UPLOAD GAMBAR LAYOUT =====
