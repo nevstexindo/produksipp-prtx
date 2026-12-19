@@ -2052,12 +2052,16 @@
           </div>
 
           <!-- Jenis Kertas Custom Dropdown (Hanya 1 pilihan) -->
+          <div id="wrap-jenis-kertas" style="display:none; margin-top:14px;">
           <label>Jenis Kertas <span style="color:#f87171;">*</span></label>
           <div class="g-select" id="gs-kertas">
             <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-kertas', event)">+ Klik untuk memilih jenis kertas...</button>
-            <div class="g-select-menu" id="gs-kertas-menu"></div>
+            <div class="g-select-menu" id="gs-kertas-menu">
+            </div>
           </div>
-          <div id="cs-kertas-selected-list" class="cs-kain-list"></div>
+          <div id="cs-kertas-selected-list" class="cs-kain-list">
+          </div>
+            </div>
           
           <!-- Jenis Kain Custom Dropdown (bisa pilih > 1) -->
           <div id="wrap-jenis-kain" style="display:none; margin-top:14px;">
@@ -3396,12 +3400,21 @@
 
     function onChangeJenisProduksi() {
       const p = getJenisProduksiVal();
-      const showKain = p.includes('PRESS') || p.includes('CUT');
-      const showCut  = p.includes('CUT');
+      const showKertas = p.includes('PRINT') || p.includes('PRESS') || p.includes('CUT');
+      const showKain   = p.includes('PRESS') || p.includes('CUT');
+      const showCut    = p.includes('CUT');
 
-      const wrapKain  = document.getElementById('wrap-jenis-kain');
-      const wrapCut   = document.getElementById('wrap-cutting-laser');
-      const sumCutRow = document.getElementById('cs-sum-cutting-card');
+      const wrapKertas = document.getElementById('wrap-jenis-kertas');
+      const wrapKain   = document.getElementById('wrap-jenis-kain');
+      const wrapCut    = document.getElementById('wrap-cutting-laser');
+      const sumCutRow  = document.getElementById('cs-sum-cutting-card');
+
+      // Jenis Kertas: sembunyi saat awal, muncul saat PRINT / PRESS / CUT
+      if (wrapKertas) wrapKertas.style.display = showKertas ? '' : 'none';
+      if (!showKertas && csSelectedKertas) {
+        csSelectedKertas = null;
+        if (typeof renderSelectedKertasList === 'function') renderSelectedKertasList();
+      }
 
       // Jenis Kain: sembunyi saat awal/PRINT, hanya muncul jika PRESS atau CUT
       if (wrapKain) wrapKain.style.display = showKain ? '' : 'none';
