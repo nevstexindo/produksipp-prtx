@@ -1340,10 +1340,14 @@
       <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
     </div>
 
-        <!-- TAB 1: MONITORING PRODUKSI V2 -->
+    <!-- TAB 1: MONITORING PRODUKSI V2 -->
     <div id="tab-home" class="tab-content">
       <div class="glass">
-              <div class="mp-cal-wrap" id="cal-wrap">
+        <div class="mp-header">
+          <h3>🏭 Monitoring Produksi</h3>
+          <div class="mp-header-actions">
+            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ Segarkan</button>
+            <div class="mp-cal-wrap" id="cal-wrap">
               <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="toggleCustomCalendar(event)">📅 Kalender</button>
               <div class="cal-popover" id="cal-popover">
                 <div class="cal-head">
@@ -1363,7 +1367,9 @@
                 </div>
               </div>
             </div>
-
+          </div>
+        </div>
+        
         <!-- Strip Ringkasan Horizontal + Progress Bar -->
         <div class="mp-strip">
           <div class="mp-bar-track">
