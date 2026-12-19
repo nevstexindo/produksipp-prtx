@@ -1469,7 +1469,7 @@
     /* Kotak Info Ringkasan Bawah — Tampil Berbeda dari Kotak Isian */
     .cs-summary-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       gap: 10px;
       margin-top: 18px;
       padding: 16px;
@@ -1504,6 +1504,12 @@
     @media (max-width: 680px) {
       .cs-kain-row { grid-template-columns: 1fr 1fr; }
       .cs-summary-grid { grid-template-columns: 1fr 1fr; }
+      .cs-sum-card.highlight {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 2px solid #e879f9;
+        padding-top: 10px;
+      }
     }
 
         /* ===== CUSTOM SCROLLBAR TEMA GALAXY GLASS ===== */
@@ -2078,13 +2084,13 @@
 
   <!-- CUTTING LASER (Muncul khusus PRINT / PRESS / CUT) -->
   <div id="wrap-cutting-laser" style="display:none; margin-top:14px;">
-  <label>cutting Laser <span style="color:#f87171;">*</span></label>
+  <label>Cutting Laser <span style="color:#f87171;">*</span></label>
   <div class="cs-kain-row">
     <div class="cs-kain-name">
-      <span><strong>CUTTING LASER</strong></span>
+      <span><strong>JASA POTONG</strong></span>
       <span style="color:#94a3b8; margin:0 4px;">~ Rp</span>
       <input type="text" id="cs-cutting-harga" class="cs-harga-edit" inputmode="numeric" autocomplete="off" value="5.000" oninput="updateCuttingHarga(this)" title="Ubah harga cutting per Meter" />
-      <span style="color:#94a3b8; margin-left:4px;">/ M</span>
+      <span style="color:#94a3b8; margin-left:4px;">/ Meter</span>
     </div>
     <div class="kg-wrap">
       <input type="text" id="cs-cutting-panjang-view" readonly value="0" style="opacity:0.8; cursor:default;" title="Mengikuti Panjang Kertas" />
@@ -3237,7 +3243,7 @@
             <input type="text" class="cs-harga-edit" inputmode="numeric" autocomplete="off" value="${fmtRibuan(csSelectedKertas.harga)}" oninput="updateKertasHarga(this)" title="Ubah harga per Meter" />
           </div>
           <div class="kg-wrap">
-            <input type="text" id="cs-kertas-inp" inputmode="decimal" autocomplete="off" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="updateKertasPanjang(this.value)" />
+            <input type="text" id="cs-kertas-inp" inputmode="decimal" autocomplete="off" placeholder="Panjang" value="${csSelectedKertas.panjang || ''}" oninput="filterAngkaKoma(this); updateKertasPanjang(this.value)" />
             <span class="kg-unit">M</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKertasPanjang(1)">+</button>
@@ -3365,7 +3371,7 @@
             `}
           </div>
           <div class="kg-wrap">
-            <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" autocomplete="off" placeholder="Berat" value="${it.berat || ''}" oninput="updateKainBerat(${idx}, this.value)" />
+            <input type="text" id="cs-kain-inp-${idx}" inputmode="decimal" autocomplete="off" placeholder="Berat" value="${it.berat || ''}" oninput="filterAngkaKoma(this); updateKainBerat(${idx}, this.value)" />
             <span class="kg-unit">KG</span>
             <div class="num-step-btns">
               <button type="button" onclick="stepKainBerat(${idx}, 1)">+</button>
@@ -3803,6 +3809,17 @@
       if (overlay) overlay.classList.remove('show');
     }
 
+    // Hanya izinkan angka 0-9 dan 1 buah koma (,)
+function filterAngkaKoma(el) {
+  let v = String(el.value || '').replace(/[^0-9,]/g, '');
+  const parts = v.split(',');
+  if (parts.length > 2) {
+    v = parts[0] + ',' + parts.slice(1).join('');
+  }
+  el.value = v;
+  return v;
+}
+    
   </script>
   
     <!-- POPUP MODAL WARNING GLOBAL -->
