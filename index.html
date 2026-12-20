@@ -1623,7 +1623,37 @@
       transform: translateY(-1px);
     }
 
-        /* ===== KOTAK UPLOAD GAMBAR LAYOUT (DRAG & DROP / KLIK) ===== */
+    /* State tombol Simpan Order saat berhasil (hijau tema & tidak bisa diklik) */
+   #btn-save-cs-order.btn-save-success,
+   #btn-save-cs-order.btn-save-success:disabled {
+     background: linear-gradient(135deg, #10b981, #059669) !important;
+     border-color: #34d399 !important;
+     color: #ffffff !important;
+     box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35) !important;
+     opacity: 1 !important;
+     cursor: not-allowed !important;
+   }
+
+   @keyframes csStaggerCascade {
+      0% {
+      opacity: 0;
+      transform: translateY(16px);
+     }
+      100% {
+      opacity: 1;
+      transform: translateY(0);
+     }
+    }
+
+    #div-panel-cs.stagger-in .grid-2,
+    #div-panel-cs.stagger-in .cs-kain-row,
+    #div-panel-cs.stagger-in .mp-header,
+    #div-panel-cs.stagger-in #btn-save-cs-order {
+      opacity: 0;
+      animation: csStaggerCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+      /* ===== KOTAK UPLOAD GAMBAR LAYOUT (DRAG & DROP / KLIK) ===== */
     .cs-dropzone {
       border: 1.5px dashed rgba(103, 232, 249, 0.45);
       border-radius: 14px;
@@ -3784,13 +3814,18 @@
           totalTagihan: totalKertas + totalKain + totalCutting
         });
 
+        let isSavedSuccess = false;
         if (res.ok) {
-          showAlert('cs-alert', 'DATA BERHASIL DISIMPAN', true);
+          isSavedSuccess = true;
+          btn.disabled = true;
+          btn.classList.add('btn-save-success');
+          btn.textContent = '✅ DATA BERHASIL DISIMPAN';
 
-          // Tunggu 3 detik, lalu sembunyikan alert + reset + putar ulang animasi stagger cascade
+          // Tunggu 3 detik, lalu reset tombol + reset form + putar ulang animasi stagger cascade
           setTimeout(() => {
-            const alertEl = document.getElementById('cs-alert');
-            if (alertEl) alertEl.className = 'alert';
+            btn.classList.remove('btn-save-success');
+            btn.disabled = false;
+            btn.textContent = '💾 Simpan Order Baru';
 
             resetCsForm(true);
             loadMonitoringOrders();
@@ -3822,7 +3857,10 @@
           'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.'
         );
       } finally {
-        btn.disabled = false; btn.textContent = '💾 Simpan Order Baru';
+        if (!isSavedSuccess) {
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Order Baru';
+        }
       }
     }
 
