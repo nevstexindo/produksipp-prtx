@@ -5598,33 +5598,6 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-          // ===== STAGGER CASCADE PER DIVISI (KHUSUS ACCOUNTANT TANPA JEDA) =====
-    window.playDivStagger = function (panelOrId) {
-      const panel = typeof panelOrId === 'string'
-        ? document.getElementById(panelOrId)
-        : panelOrId;
-      if (!panel) return;
-
-      // Ambil hanya elemen yang benar-benar terlihat (abaikan elemen .hidden / display:none)
-      const items = Array.from(panel.querySelectorAll(
-        '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
-      )).filter(el => !el.classList.contains('hidden') && el.offsetParent !== null);
-
-      // 1. Reset dulu semuanya
-      items.forEach((el) => {
-        el.classList.remove('stagger-replay');
-        el.style.animationDelay = '';
-      });
-
-      // 2. Jalankan langsung di frame berikutnya tanpa jeda
-      void panel.offsetWidth;
-
-      items.forEach((el, idx) => {
-        el.style.animationDelay = (idx * 75) + 'ms';
-        el.classList.add('stagger-replay');
-      });
-    };
-
      // ===== SPINNER "Sedang Menyimpan..." LANGSUNG SAAT TOMBOL SIMPAN DIKLIK =====
     (function setupGlobalSaveSpinner() {
       function isSaveButton(btn) {
@@ -5662,48 +5635,32 @@ function filterAngkaKoma(el) {
       }, true); // true = capture phase, jalan PALING AWAL sebelum fungsi onclick apa pun
     })();
 
-        // ===== AUTO STAGGER CASCADE: JALAN SAAT HALAMAN DIBUKA & SETIAP PINDAH TAB/DIVISI =====
-    (function setupAutoStaggerCascade() {
-      // 1. Jalankan otomatis pada panel yang sedang aktif saat halaman pertama kali dibuka
-      function runOnActivePanels() {
-        document.querySelectorAll('.tab-content.active, .div-panel.active').forEach(panel => {
-          if (panel.offsetParent !== null && typeof window.playDivStagger === 'function') {
-            window.playDivStagger(panel);
-          }
-        });
-      }
+          // ===== STAGGER CASCADE PER DIVISI (HALUS TANPA JEDA) =====
+    window.playDivStagger = function (panelOrId) {
+      const panel = typeof panelOrId === 'string'
+        ? document.getElementById(panelOrId)
+        : panelOrId;
+      if (!panel) return;
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => setTimeout(runOnActivePanels, 60));
-      } else {
-        setTimeout(runOnActivePanels, 60);
-      }
+      // Ambil hanya elemen yang benar-benar terlihat (abaikan .hidden / display:none)
+      const items = Array.from(panel.querySelectorAll(
+        '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
+      )).filter(el => !el.classList.contains('hidden') && el.offsetParent !== null);
 
-      // 2. Pantau otomatis setiap kali class "active" atau style display berubah (pindah tab / divisi)
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach((m) => {
-          if (m.type !== 'attributes') return;
-          const el = m.target;
-          if (!el.matches || !el.matches('.tab-content, .div-panel')) return;
-
-          const isVisible = el.classList.contains('active') ||
-            (el.style.display && el.style.display !== 'none');
-
-          if (isVisible && el.offsetParent !== null && typeof window.playDivStagger === 'function') {
-            // Cegah double-trigger dalam waktu berdekatan
-            if (el.dataset.staggerLast && Date.now() - Number(el.dataset.staggerLast) < 250) return;
-            el.dataset.staggerLast = String(Date.now());
-            window.playDivStagger(el);
-          }
-        });
+      // 1. Reset animasi sebelumnya
+      items.forEach((el) => {
+        el.classList.remove('stagger-replay');
+        el.style.animationDelay = '';
       });
 
-      observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ['class', 'style'],
-        subtree: true
+      // 2. Jalankan di frame berikutnya tanpa forced reflow (cegah jeda di tab Accountant)
+      requestAnimationFrame(() => {
+        items.forEach((el, idx) => {
+          el.style.animationDelay = (idx * 85) + 'ms';
+          el.classList.add('stagger-replay');
+        });
       });
-    })();
+    };
 
   </script>
   
