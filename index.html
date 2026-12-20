@@ -2343,25 +2343,21 @@
       font-weight: 700;
     }
 
-      /* ===== ANIMASI STAGGER CASCADE (ULTRA SMOOTH GPU) ===== */
+          /* ===== ANIMASI STAGGER CASCADE (JELAS BERURUTAN & HALUS) ===== */
     @keyframes csStaggerCascade {
       0% {
         opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.99);
+        transform: translate3d(0, 22px, 0);
       }
       100% {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translate3d(0, 0, 0);
       }
     }
     .stagger-replay {
       opacity: 0;
       will-change: transform, opacity;
-      animation: csStaggerCascade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-     /* Sembunyikan isi panel divisi sejenak saat baru dibuka agar tidak berkedip */
-    .div-panel.active {
-      animation: csStaggerCascade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: csStaggerCascade 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
@@ -5592,30 +5588,29 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-    // ===== STAGGER CASCADE PER DIVISI (BEBAS KEDIP & LEBIH SMOOTH) =====
+        // ===== STAGGER CASCADE PER DIVISI (BERURUTAN JELAS SATU PER SATU) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
-      // Ambil semua elemen langsung di dalam panel divisi agar tidak ada yang terlewat
+      // Ambil baris/elemen utama di dalam panel saja (hindari elemen bersarang ganda)
       const items = panel.querySelectorAll(
         'h2, h3, .div-header, .grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .row, .btn'
       );
 
+      // Reset dulu semuanya ke tersembunyi
       items.forEach((el) => {
         el.classList.remove('stagger-replay');
         el.style.animationDelay = '';
-        el.style.opacity = '0';
       });
 
-      // Paksa reflow sekali saja agar transisi seragam
-      void panel.offsetWidth;
+      void panel.offsetWidth; // paksa browser reset frame
 
+      // Jalankan berurutan dengan jeda 85ms per elemen agar terlihat jelas mengalir
       items.forEach((el, idx) => {
-        el.style.opacity = '';
-        el.style.animationDelay = (idx * 35) + 'ms';
+        el.style.animationDelay = (idx * 85) + 'ms';
         el.classList.add('stagger-replay');
       });
     };
