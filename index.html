@@ -3695,6 +3695,10 @@
       const keterangan = document.getElementById('cs-keterangan').value;
       const jenisMesin = document.getElementById('cs-mesin').value;
 
+      const prodUpper = String(produksi || '').toUpperCase();
+      const showKain = prodUpper.includes('PRESS') || prodUpper.includes('CUT');
+      const isCut = prodUpper.includes('CUT');
+
       if (!customer) {
         return showWarnModal(
           'Nama Customer Wajib Diisi',
@@ -3731,7 +3735,7 @@
           'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.'
         );
       }
-      if (csSelectedKain.length === 0) {
+      if (showKain && csSelectedKain.length === 0) {
         return showWarnModal(
           'Jenis Kain Wajib Dipilih',
           'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.'
@@ -3745,9 +3749,16 @@
       }
 
       const kertasLabel = csSelectedKertas.label || '';
-      const panjang = csSelectedKertas.panjang || 0;
-      const totalKertas = panjang * (csSelectedKertas.harga || 0);
-      const totalKain = csSelectedKain.reduce((acc, it) => acc + ((it.berat || 0) * (it.harga || 0)), 0);
+      const panjang = parseFloat(String(csSelectedKertas.panjang || '0').replace(',', '.')) || 0;
+      const totalKertas = panjang * (Number(csSelectedKertas.harga) || 0);
+      const totalKain = csSelectedKain.reduce((acc, it) => {
+        const b = parseFloat(String(it.berat || '0').replace(',', '.')) || 0;
+        return acc + (b * (Number(it.harga) || 0));
+      }, 0);
+
+      // Hitung Harga Cutting (khusus PRINT/PRESS/CUT)
+      const cuttingPerM = Number(csHargaCuttingPerM) || 0;
+      const totalCutting = isCut ? (panjang * cuttingPerM) : 0;
 
       const btn = document.getElementById('btn-save-cs-order');
       btn.disabled = true; btn.textContent = 'Menyimpan Order...';
@@ -3769,7 +3780,8 @@
           kainItems: csSelectedKain,
           layoutPhotos: csLayoutPhotos,
           deadline: document.getElementById('cs-sum-deadline').textContent,
-          totalTagihan: totalKertas + totalKain
+          hargaCutting: totalCutting,
+          totalTagihan: totalKertas + totalKain + totalCutting
         });
 
         if (res.ok) {
