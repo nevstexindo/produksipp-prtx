@@ -2061,6 +2061,31 @@
       #lkp-modal .lkp-sheet { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
     }
 
+        /* ===== MODE KHUSUS SAVE PDF (BANNER PUTIH POLOS HEMAT TINTA A4) ===== */
+    .lkp-sheet.pdf-mode .lkp-banner {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-bottom: 2px solid #0f172a !important;
+    }
+    .lkp-sheet.pdf-mode .lkp-logo {
+      filter: brightness(0) !important; /* Logo jadi hitam tajam di atas putih */
+    }
+    .lkp-sheet.pdf-mode .lkp-brand-text h2 {
+      color: #0f172a !important;
+    }
+    .lkp-sheet.pdf-mode .lkp-brand-text p {
+      color: #334155 !important;
+    }
+    .lkp-sheet.pdf-mode .lkp-badge-pill {
+      background: #f1f5f9 !important;
+      border: 1px solid #0f172a !important;
+      color: #0f172a !important;
+    }
+    .lkp-sheet.pdf-mode .lkp-qr-card {
+      box-shadow: none !important;
+      border: 1.5px solid #0f172a !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2509,39 +2534,255 @@
           <div id="cs-alert" class="alert"></div>
         </div>
 
-        <!-- ===== DIVISI LAIN ===== -->
-        <div id="div-panel-accountant" class="div-panel hidden">
-          <div style="text-align:center; padding:32px; color:var(--text-muted); font-size:0.86rem;">
-            Tampilan divisi <strong>Accountant</strong> akan kita kerjakan di tahap berikutnya.
-          </div>
-        </div>
+                <!-- ===== DIVISI 2: PRINT OPERATOR ===== -->
         <div id="div-panel-print" class="div-panel hidden">
-          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
-            Tampilan khusus <strong>Print Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>🖨️ Print Operator</h3>
+            <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
           </div>
+          <div class="grid-2">
+            <div>
+              <label for="pr-po">Nomor Order / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="pr-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('print', this.value)" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
+              </div>
+            </div>
+            <div>
+              <label for="pr-mesin">Pilih Mesin</label>
+              <select id="pr-mesin">
+                <option value="">-- Pilih Mesin --</option>
+                <option value="MESIN 1">MESIN 1</option>
+                <option value="MESIN 2">MESIN 2</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="pr-kertas">Kode / Jenis Kertas</label>
+              <select id="pr-kertas"></select>
+            </div>
+            <div>
+              <label for="pr-panjang">Panjang Kertas Aktual (M)</label>
+              <input type="text" id="pr-panjang" inputmode="decimal" placeholder="Input manual (M)" oninput="filterAngkaKoma(this)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="pr-nama-order">Info Order / Customer</label>
+              <input type="text" id="pr-nama-order" readonly placeholder="Otomatis dari PO" />
+            </div>
+            <div>
+              <label>Operator / Login</label>
+              <input type="text" id="pr-operator" readonly />
+            </div>
+          </div>
+          <label>Foto Proses Print (Opsional, Maks 1 Foto)</label>
+          <input type="file" id="pr-file" accept="image/*" capture="environment" onchange="handleDivPhoto(event, 'print', 1)" />
+          <div id="pr-preview" class="preview-grid"></div>
+          <div id="pr-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+          <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
+          <div id="pr-alert" class="alert"></div>
         </div>
+
+        <!-- ===== DIVISI 3: HEAT PRESS OPERATOR ===== -->
         <div id="div-panel-press" class="div-panel hidden">
-          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
-            Tampilan khusus <strong>Heat Press Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>🔥 Heat Press Operator</h3>
+            <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
           </div>
+          <div class="grid-2">
+            <div>
+              <label for="hs-po">Nomor Order / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="hs-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('press', this.value)" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
+              </div>
+            </div>
+            <div>
+              <label for="hs-info">Info Order / Customer</label>
+              <input type="text" id="hs-info" readonly placeholder="Otomatis dari PO" />
+            </div>
+          </div>
+
+          <!-- Kain 1 (Selalu tampil) -->
+          <div class="grid-2" id="hs-row-1">
+            <div>
+              <label for="hs-kain-1">Jenis Kain 1</label>
+              <select id="hs-kain-1"></select>
+            </div>
+            <div>
+              <label for="hs-berat-1">Berat Kain 1 (KG)</label>
+              <input type="text" id="hs-berat-1" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this); toggleNextKainPress();" />
+            </div>
+          </div>
+          <!-- Kain 2 (Muncul jika Berat 1 diisi) -->
+          <div class="grid-2 hidden" id="hs-row-2">
+            <div>
+              <label for="hs-kain-2">Jenis Kain 2 (Opsional)</label>
+              <select id="hs-kain-2"></select>
+            </div>
+            <div>
+              <label for="hs-berat-2">Berat Kain 2 (KG)</label>
+              <input type="text" id="hs-berat-2" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this); toggleNextKainPress();" />
+            </div>
+          </div>
+          <!-- Kain 3 (Muncul jika Berat 2 diisi) -->
+          <div class="grid-2 hidden" id="hs-row-3">
+            <div>
+              <label for="hs-kain-3">Jenis Kain 3 (Opsional)</label>
+              <select id="hs-kain-3"></select>
+            </div>
+            <div>
+              <label for="hs-berat-3">Berat Kain 3 (KG)</label>
+              <input type="text" id="hs-berat-3" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
+            </div>
+          </div>
+
+          <label for="hs-operators">Nama Operator (Bisa lebih dari 1, pisahkan dengan koma)</label>
+          <input type="text" id="hs-operators" placeholder="Contoh: Budi, Andi" />
+
+          <label>Foto Real Timbangan Kain (Wajib, Maks 3 Foto)</label>
+          <input type="file" id="hs-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'press', 3)" />
+          <div id="hs-preview" class="preview-grid"></div>
+          <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+          <button class="btn" id="btn-save-press" onclick="submitDivPress()">💾 Simpan Hasil Heat Press</button>
+          <div id="hs-alert" class="alert"></div>
         </div>
+
+        <!-- ===== DIVISI 4: CUTTING OPERATOR ===== -->
         <div id="div-panel-cutting" class="div-panel hidden">
-          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
-            Tampilan khusus <strong>Cutting Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>✂️ Cutting Operator</h3>
+            <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
           </div>
+          <div class="grid-2">
+            <div>
+              <label for="ct-po">Nomor Order / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="ct-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('cutting', this.value)" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
+              </div>
+            </div>
+            <div>
+              <label for="ct-info">Info Order / Jenis Produksi</label>
+              <input type="text" id="ct-info" readonly placeholder="Otomatis dari PO" />
+            </div>
+          </div>
+          <label for="ct-note">Catatan Cutting / Status</label>
+          <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
+          <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+          <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
+          <div id="ct-alert" class="alert"></div>
         </div>
+
+        <!-- ===== DIVISI 5: QUALITY CONTROL (QC) ===== -->
         <div id="div-panel-qc" class="div-panel hidden">
-          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
-            Tampilan khusus <strong>Quality Control</strong> akan kita rapikan setelah Customer Service selesai.
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>✅ Quality Control (QC)</h3>
+            <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
           </div>
-        </div>
-        <div id="div-panel-dtf" class="div-panel hidden">
-          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.84rem;">
-            Tampilan khusus <strong>DTF Operator</strong> akan kita rapikan setelah Customer Service selesai.
+          <div class="grid-2">
+            <div>
+              <label for="qc-po">Nomor Order / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="qc-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('qc', this.value)" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
+              </div>
+            </div>
+            <div>
+              <label for="qc-info">Info Order / Customer</label>
+              <input type="text" id="qc-info" readonly placeholder="Otomatis dari PO" />
+            </div>
           </div>
+          <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
+            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;">
+              <input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos QC
+            </label>
+            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fca5a5; cursor:pointer;">
+              <input type="radio" name="qc-hasil" value="RIJEK" onchange="toggleQcRijek()" style="width:auto;" /> Rijek
+            </label>
+          </div>
+          <div id="qc-rijek-box" class="hidden">
+            <label for="qc-alasan">Alasan Rijek</label>
+            <input type="text" id="qc-alasan" placeholder="Jelaskan kendala / cacat" />
+            <div class="grid-2">
+              <div>
+                <label for="qc-ganti-kertas">Penggantian Kertas (M)</label>
+                <input type="text" id="qc-ganti-kertas" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
+              </div>
+              <div>
+                <label for="qc-ganti-kain">Jenis Kain Pengganti</label>
+                <select id="qc-ganti-kain"></select>
+              </div>
+            </div>
+            <label for="qc-ganti-berat">Berat Kain Pengganti (KG)</label>
+            <input type="text" id="qc-ganti-berat" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
+          </div>
+          <label>Foto Barang Selesai / Rijek (Maks 3 Foto)</label>
+          <input type="file" id="qc-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'qc', 3)" />
+          <div id="qc-preview" class="preview-grid"></div>
+          <div id="qc-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+          <button class="btn" id="btn-save-qc" onclick="submitDivQc()">💾 Simpan Hasil QC</button>
+          <div id="qc-alert" class="alert"></div>
         </div>
-      </div>
-    </div>
+
+        <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
+        <div id="div-panel-accountant" class="div-panel hidden">
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>💰 Accountant — Tagihan Customer</h3>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="acc-cs">Customer Service</label>
+              <input type="text" id="acc-cs" placeholder="Nama CS / Admin" />
+            </div>
+            <div>
+              <label for="acc-po">Nomor Order / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="acc-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('accountant', this.value)" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
+              </div>
+            </div>
+          </div>
+          <div id="acc-detail-box" class="cs-summary-grid" style="margin-top:12px; grid-template-columns: 1fr 1fr;">
+            <div class="cs-sum-card"><div class="cs-sum-lbl">Customer / Order</div><div class="cs-sum-val" id="acc-v-order">-</div></div>
+            <div class="cs-sum-card"><div class="cs-sum-lbl">Kertas (M) &amp; Kain (KG)</div><div class="cs-sum-val" id="acc-v-spec">-</div></div>
+            <div class="cs-sum-card" id="acc-v-cut-card" style="display:none;"><div class="cs-sum-lbl">Harga Cutting</div><div class="cs-sum-val" id="acc-v-cut">Rp 0</div></div>
+            <div class="cs-sum-card highlight"><div class="cs-sum-lbl">Estimasi Total Tagihan</div><div class="cs-sum-val total" id="acc-v-total">Rp 0</div></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="acc-status-bayar">Status Pembayaran</label>
+              <select id="acc-status-bayar" onchange="document.getElementById('acc-metode-wrap').classList.toggle('hidden', this.value !== 'LUNAS')">
+                <option value="BELUM">Belum Lunas</option>
+                <option value="LUNAS">Lunas</option>
+              </select>
+            </div>
+            <div id="acc-metode-wrap" class="hidden">
+              <label for="acc-metode">Metode Bayar</label>
+              <select id="acc-metode">
+                <option value="CASH">Cash</option>
+                <option value="TF">Transfer (TF)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="acc-status-ambil">Status Pengambilan</label>
+              <select id="acc-status-ambil" onchange="toggleAccAmbilWaktu()">
+                <option value="BELUM">Belum Diambil</option>
+                <option value="DIAMBIL">Sudah Diambil</option>
+              </select>
+            </div>
+            <div>
+              <label for="acc-waktu-ambil">Waktu Pengambilan</label>
+              <input type="text" id="acc-waktu-ambil" readonly placeholder="Otomatis saat Diambil" />
+            </div>
+          </div>
+          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
+          <div id="acc-alert" class="alert"></div>
+        </div>
 
     <!-- TAB 3: INVENTORY (LOG STOK) -->
     <div id="tab-gudang" class="tab-content hidden">
@@ -3184,7 +3425,7 @@
       document.getElementById('lkp-modal').classList.add('show');
     }
 
-    function saveLkpToPdf() {
+        function saveLkpToPdf() {
       const element = document.getElementById('lkp-sheet-content');
       const btn = document.getElementById('btn-lkp-save-pdf');
       if (!element || typeof html2pdf === 'undefined') {
@@ -3196,6 +3437,9 @@
         btn.textContent = '⏳ Menyimpan PDF...';
       }
 
+      // Aktifkan banner putih polos sementara untuk hasil PDF
+      element.classList.add('pdf-mode');
+
       const opt = {
         margin: [6, 6, 6, 6],
         filename: `LKP_${currentLkpNoOrder}.pdf`,
@@ -3205,11 +3449,13 @@
       };
 
       html2pdf().set(opt).from(element).save().then(() => {
+        element.classList.remove('pdf-mode');
         if (btn) {
           btn.disabled = false;
           btn.textContent = '📄 Save to PDF';
         }
       }).catch(() => {
+        element.classList.remove('pdf-mode');
         if (btn) {
           btn.disabled = false;
           btn.textContent = '📄 Save to PDF';
@@ -3712,6 +3958,7 @@
 
         csMasterKertas = res.kertas || [];
         csMasterKain = res.kain || [];
+        populateDivMasterDropdowns();
 
         const kMenu = document.getElementById('gs-kertas-menu');
         if (kMenu) {
@@ -4405,7 +4652,209 @@ function filterAngkaKoma(el) {
   el.value = v;
   return v;
 }
-    
+
+        // ===== LOGIKA TAB PRODUCTION (PRINT, PRESS, CUTTING, QC, ACCOUNTANT) =====
+    let divPhotos = { print: [], press: [], qc: [] };
+
+    function populateDivMasterDropdowns() {
+      const kertasOpts = `<option value="">-- Pilih Kertas --</option>` +
+        csMasterKertas.map(k => `<option value="${k.kode} / ${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
+      const kainOpts = `<option value="">-- Pilih Kain --</option>` +
+        csMasterKain.map(k => `<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
+
+      const prK = document.getElementById('pr-kertas');
+      if (prK) prK.innerHTML = kertasOpts;
+      ['hs-kain-1', 'hs-kain-2', 'hs-kain-3', 'qc-ganti-kain'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = kainOpts;
+      });
+      const prOp = document.getElementById('pr-operator');
+      if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username;
+    }
+
+    function lookupOrderForDiv(div, rawPo) {
+      const po = String(rawPo || '').trim().toUpperCase();
+      const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === po);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+      if (!o) return;
+
+      if (div === 'print') {
+        setTxt('dl-badge-print', 'DL: ' + (o.dlPrint || '-'));
+        setVal('pr-nama-order', `${o.nama} — ${o.namaOrder}`);
+        if (o.mesin) setVal('pr-mesin', o.mesin);
+        // Cocokkan jenis kertas otomatis
+        const prK = document.getElementById('pr-kertas');
+        if (prK && o.kertas) {
+          const match = Array.from(prK.options).find(opt => opt.value.toUpperCase().includes(o.kertas.toUpperCase()));
+          if (match) prK.value = match.value;
+        }
+      } else if (div === 'press') {
+        setTxt('dl-badge-press', 'DL: ' + (o.dlPress || '-'));
+        setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
+      } else if (div === 'cutting') {
+        setTxt('dl-badge-cutting', 'DL: ' + (o.dlCut || '-'));
+        setVal('ct-info', `${o.nama} — ${o.produksi}`);
+      } else if (div === 'qc') {
+        setTxt('dl-badge-qc', 'DL: ' + (o.dlQc || '-'));
+        setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
+      } else if (div === 'accountant') {
+        setVal('acc-cs', o.admin || '');
+        setTxt('acc-v-order', `${o.nama} — ${o.namaOrder}`);
+        setTxt('acc-v-spec', `${o.panjang || 0} M | ${o.berat || 0} KG`);
+        setTxt('acc-v-total', fmtRp(o.totalTagihan || 0));
+        const showCut = String(o.produksi || '').toUpperCase().includes('CUT');
+        const cutCard = document.getElementById('acc-v-cut-card');
+        if (cutCard) cutCard.style.display = showCut ? '' : 'none';
+      }
+    }
+
+    function toggleNextKainPress() {
+      const b1 = parseFloat(String(document.getElementById('hs-berat-1')?.value || '0').replace(',', '.')) || 0;
+      const b2 = parseFloat(String(document.getElementById('hs-berat-2')?.value || '0').replace(',', '.')) || 0;
+      document.getElementById('hs-row-2')?.classList.toggle('hidden', b1 <= 0);
+      document.getElementById('hs-row-3')?.classList.toggle('hidden', b2 <= 0);
+    }
+
+    function toggleQcRijek() {
+      const isRijek = document.querySelector('input[name="qc-hasil"]:checked')?.value === 'RIJEK';
+      document.getElementById('qc-rijek-box')?.classList.toggle('hidden', !isRijek);
+    }
+
+    function toggleAccAmbilWaktu() {
+      const st = document.getElementById('acc-status-ambil')?.value;
+      const w = document.getElementById('acc-waktu-ambil');
+      if (!w) return;
+      if (st === 'DIAMBIL') {
+        w.value = new Date().toLocaleString('id-ID');
+      } else {
+        w.value = '';
+      }
+    }
+
+    async function handleDivPhoto(event, div, maxCount) {
+      const files = Array.from(event.target.files || []);
+      const arr = divPhotos[div];
+      for (const f of files) {
+        if (arr.length >= maxCount) break;
+        const c = await compressImage(f);
+        arr.push(c);
+      }
+      event.target.value = '';
+      const box = document.getElementById(div === 'print' ? 'pr-preview' : div === 'press' ? 'hs-preview' : 'qc-preview');
+      if (box) {
+        box.innerHTML = arr.map((p, i) => `
+          <div class="preview-item">
+            <img src="${p.base64Data}" />
+            <button type="button" onclick="divPhotos['${div}'].splice(${i},1); this.parentElement.remove();">×</button>
+          </div>
+        `).join('');
+      }
+      const meta = document.getElementById(div === 'print' ? 'pr-meta' : div === 'press' ? 'hs-meta' : 'qc-meta');
+      if (meta) {
+        const who = currentUser ? (currentUser.nama || currentUser.username) : '-';
+        meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${who}`;
+      }
+    }
+
+    function openDivScanner(targetInputId, divKey) {
+      const el = document.getElementById('qr-reader');
+      if (!el) return showWarnModal('Scanner Belum Siap', 'Elemen kamera tidak ditemukan.');
+      el.style.display = 'block';
+      html5QrCode = new Html5Qrcode('qr-reader');
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          const val = decodedText.trim();
+          const inp = document.getElementById(targetInputId);
+          if (inp) inp.value = val;
+          lookupOrderForDiv(divKey, val);
+          html5QrCode.stop();
+          el.style.display = 'none';
+        }
+      ).catch(() => {
+        el.style.display = 'none';
+        showWarnModal('Kamera Gagal', 'Izinkan akses kamera pada browser untuk scan QR Code.');
+      });
+    }
+
+    async function submitDivPrint() {
+      const po = document.getElementById('pr-po').value.trim();
+      const panjang = parseFloat(String(document.getElementById('pr-panjang').value || '0').replace(',', '.')) || 0;
+      if (!po) return showAlert('pr-alert', 'Nomor PO wajib diisi.', false);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'PRINT',
+        panjangAktual: panjang,
+        mesin: document.getElementById('pr-mesin').value,
+        kertas: document.getElementById('pr-kertas').value,
+        photos: divPhotos.print,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
+      showAlert('pr-alert', res.message || 'Tersimpan', res.ok);
+    }
+
+    async function submitDivPress() {
+      const po = document.getElementById('hs-po').value.trim();
+      if (!po) return showAlert('hs-alert', 'Nomor PO wajib diisi.', false);
+      if (divPhotos.press.length === 0) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'PRESS',
+        photos: divPhotos.press,
+        operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : '')
+      });
+      showAlert('hs-alert', res.message || 'Tersimpan', res.ok);
+    }
+
+    async function submitDivCutting() {
+      const po = document.getElementById('ct-po').value.trim();
+      if (!po) return showAlert('ct-alert', 'Nomor PO wajib diisi.', false);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'CUTTING',
+        catatan: document.getElementById('ct-note').value.trim(),
+        photos: [],
+        operatorName: currentUser ? currentUser.nama : ''
+      });
+      showAlert('ct-alert', res.message || 'Tersimpan', res.ok);
+    }
+
+    async function submitDivQc() {
+      const po = document.getElementById('qc-po').value.trim();
+      if (!po) return showAlert('qc-alert', 'Nomor PO wajib diisi.', false);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'QC',
+        hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
+        alasanRijek: document.getElementById('qc-alasan').value.trim(),
+        photos: divPhotos.qc,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
+      showAlert('qc-alert', res.message || 'Tersimpan', res.ok);
+    }
+
+    async function submitDivAccountant() {
+      const po = document.getElementById('acc-po').value.trim();
+      if (!po) return showAlert('acc-alert', 'Nomor PO wajib diisi.', false);
+      const res = await callApi({
+        action: 'updateTagihan',
+        noOrder: po,
+        statusBayar: document.getElementById('acc-status-bayar').value,
+        metodeBayar: document.getElementById('acc-metode').value,
+        statusAmbil: document.getElementById('acc-status-ambil').value,
+        waktuAmbil: document.getElementById('acc-waktu-ambil').value,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
+      showAlert('acc-alert', res.message || 'Tersimpan', res.ok);
+    }
+
   </script>
   
     <!-- POPUP MODAL WARNING GLOBAL -->
