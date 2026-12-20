@@ -2359,6 +2359,10 @@
       will-change: transform, opacity;
       animation: csStaggerCascade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+     /* Sembunyikan isi panel divisi sejenak saat baru dibuka agar tidak berkedip */
+    .div-panel.active {
+      animation: csStaggerCascade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
     @keyframes btnSpin {
@@ -5588,30 +5592,31 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-            // ===== STAGGER CASCADE UNIVERSAL (ULTRA SMOOTH) =====
+    // ===== STAGGER CASCADE PER DIVISI (BEBAS KEDIP & LEBIH SMOOTH) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
+      // Ambil semua elemen langsung di dalam panel divisi agar tidak ada yang terlewat
       const items = panel.querySelectorAll(
-        '.grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .btn, .row'
+        'h2, h3, .div-header, .grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .row, .btn'
       );
 
-      // Reset dulu semua elemen
       items.forEach((el) => {
         el.classList.remove('stagger-replay');
         el.style.animationDelay = '';
+        el.style.opacity = '0';
       });
 
-      // Jalankan di frame berikutnya supaya transisi tidak patah
-      requestAnimationFrame(() => {
-        items.forEach((el, idx) => {
-          void el.offsetWidth;
-          el.style.animationDelay = (idx * 40) + 'ms';
-          el.classList.add('stagger-replay');
-        });
+      // Paksa reflow sekali saja agar transisi seragam
+      void panel.offsetWidth;
+
+      items.forEach((el, idx) => {
+        el.style.opacity = '';
+        el.style.animationDelay = (idx * 35) + 'ms';
+        el.classList.add('stagger-replay');
       });
     };
 
