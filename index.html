@@ -4843,7 +4843,7 @@ function filterAngkaKoma(el) {
       }
     }
 
-    function onChangeAccStatusBayar() {
+        function onChangeAccStatusBayar() {
       const st = document.getElementById('acc-status-bayar')?.value || 'BELUM LUNAS';
       const metodeWrap = document.getElementById('acc-metode-wrap');
       const dpWrap = document.getElementById('acc-dp-wrap');
@@ -4852,8 +4852,11 @@ function filterAngkaKoma(el) {
       const isLunas = st === 'LUNAS';
       const isDp = st === 'DP';
 
-      metodeWrap?.classList.toggle('hidden', !isLunas);
+      // Metode bayar muncul saat DP maupun LUNAS
+      metodeWrap?.classList.toggle('hidden', !(isLunas || isDp));
+      // Nominal DP hanya muncul saat DP
       dpWrap?.classList.toggle('hidden', !isDp);
+      // Grid menyesuaikan (1fr 1fr 1fr saat LUNAS, atau auto wrap saat DP)
       row?.classList.toggle('has-extra', isLunas || isDp);
     }
 
@@ -5006,7 +5009,7 @@ function filterAngkaKoma(el) {
         admin: document.getElementById('acc-cs').value.trim(),
         invoice: document.getElementById('acc-invoice').value.trim(),
         statusBayar: statusBayar,
-        metodeBayar: statusBayar === 'LUNAS' ? document.getElementById('acc-metode').value : '',
+        metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? document.getElementById('acc-metode').value : '',
         dpNominal: statusBayar === 'DP' ? dpNominal : 0,
         statusAmbil: document.getElementById('acc-status-ambil').value,
         operatorName: currentUser ? currentUser.nama : ''
