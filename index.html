@@ -2343,20 +2343,21 @@
       font-weight: 700;
     }
 
-        /* ===== 1. ANIMASI STAGGER CASCADE UNIVERSAL ===== */
+      /* ===== ANIMASI STAGGER CASCADE (ULTRA SMOOTH GPU) ===== */
     @keyframes csStaggerCascade {
       0% {
         opacity: 0;
-        transform: translateY(14px) scale(0.98);
+        transform: translate3d(0, 12px, 0) scale(0.99);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(1);
       }
     }
     .stagger-replay {
       opacity: 0;
-      animation: csStaggerCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+      animation: csStaggerCascade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
@@ -5587,22 +5588,30 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-        // ===== 1. STAGGER CASCADE UNIVERSAL =====
+            // ===== STAGGER CASCADE UNIVERSAL (ULTRA SMOOTH) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
-      // Pilih semua blok/baris form utama di dalam panel
       const items = panel.querySelectorAll(
         '.grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .btn, .row'
       );
-      items.forEach((el, idx) => {
+
+      // Reset dulu semua elemen
+      items.forEach((el) => {
         el.classList.remove('stagger-replay');
-        void el.offsetWidth; // paksa browser me-reset animasi
-        el.style.animationDelay = (idx * 45) + 'ms';
-        el.classList.add('stagger-replay');
+        el.style.animationDelay = '';
+      });
+
+      // Jalankan di frame berikutnya supaya transisi tidak patah
+      requestAnimationFrame(() => {
+        items.forEach((el, idx) => {
+          void el.offsetWidth;
+          el.style.animationDelay = (idx * 40) + 'ms';
+          el.classList.add('stagger-replay');
+        });
       });
     };
 
