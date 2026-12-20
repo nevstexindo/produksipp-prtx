@@ -2086,6 +2086,44 @@
       border: 1.5px solid #0f172a !important;
     }
 
+        /* ===== RINCIAN TAGIHAN ACCOUNTANT (TEMA PRONTEX) ===== */
+    .acc-detail-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 20, 48, 0.72);
+      border: 1px solid rgba(138, 180, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.82rem;
+    }
+    .acc-line {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 1fr;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      padding-bottom: 5px;
+    }
+    .acc-line .acc-name { color: #f8fafc; font-weight: 600; }          /* Putih tema */
+    .acc-line .acc-qty  { color: #c4b5fd; font-weight: 700; text-align: center; } /* Ungu tema */
+    .acc-line .acc-prc  { color: #6ee7b7; font-weight: 700; text-align: right; }  /* Hijau tema */
+    .acc-line.acc-total {
+      border-bottom: none;
+      padding-top: 4px;
+      font-size: 0.96rem;
+    }
+    .acc-line.acc-total .acc-name { color: #f8fafc; font-weight: 800; }
+    .acc-line.acc-total .acc-prc  { color: #34d399; font-weight: 800; font-size: 1.05rem; }
+
+    /* Samakan latar dropdown & option dengan tema gelap Customer Service */
+    #div-panel-accountant select,
+    #div-panel-accountant select option {
+      background-color: #0f1430;
+      color: #f8fafc;
+    }
+
   </style>
 </head>
 <body>
@@ -2727,15 +2765,17 @@
           <div id="qc-alert" class="alert"></div>
         </div>
 
-        <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
+                <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
         <div id="div-panel-accountant" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>💰 Accountant — Tagihan Customer</h3>
           </div>
+
           <div class="grid-2">
             <div>
               <label for="acc-cs">Customer Service</label>
-              <input type="text" id="acc-cs" placeholder="Nama CS / Admin" />
+              <input type="text" id="acc-cs" list="acc-cs-list" placeholder="Otomatis / ketik manual" />
+              <datalist id="acc-cs-list"></datalist>
             </div>
             <div>
               <label for="acc-po">Nomor Order / PO</label>
@@ -2745,41 +2785,52 @@
               </div>
             </div>
           </div>
-          <div id="acc-detail-box" class="cs-summary-grid" style="margin-top:12px; grid-template-columns: 1fr 1fr;">
-            <div class="cs-sum-card"><div class="cs-sum-lbl">Customer / Order</div><div class="cs-sum-val" id="acc-v-order">-</div></div>
-            <div class="cs-sum-card"><div class="cs-sum-lbl">Kertas (M) &amp; Kain (KG)</div><div class="cs-sum-val" id="acc-v-spec">-</div></div>
-            <div class="cs-sum-card" id="acc-v-cut-card" style="display:none;"><div class="cs-sum-lbl">Harga Cutting</div><div class="cs-sum-val" id="acc-v-cut">Rp 0</div></div>
-            <div class="cs-sum-card highlight"><div class="cs-sum-lbl">Estimasi Total Tagihan</div><div class="cs-sum-val total" id="acc-v-total">Rp 0</div></div>
+
+          <div class="grid-2">
+            <div>
+              <label for="acc-customer">Nama Customer</label>
+              <input type="text" id="acc-customer" readonly placeholder="Otomatis dari PO" />
+            </div>
+            <div>
+              <label for="acc-nama-order">Nama Order (Tim)</label>
+              <input type="text" id="acc-nama-order" readonly placeholder="Otomatis dari PO" />
+            </div>
           </div>
+
+          <!-- Kotak Rincian Tagihan -->
+          <div id="acc-detail-box" class="acc-detail-box">
+            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">
+              Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.
+            </div>
+          </div>
+
+          <!-- Status Pembayaran & Status Pengambilan berdampingan -->
           <div class="grid-2">
             <div>
               <label for="acc-status-bayar">Status Pembayaran</label>
               <select id="acc-status-bayar" onchange="document.getElementById('acc-metode-wrap').classList.toggle('hidden', this.value !== 'LUNAS')">
-                <option value="BELUM">Belum Lunas</option>
+                <option value="BELUM LUNAS">Belum Lunas</option>
+                <option value="DP">DP</option>
                 <option value="LUNAS">Lunas</option>
               </select>
             </div>
-            <div id="acc-metode-wrap" class="hidden">
-              <label for="acc-metode">Metode Bayar</label>
-              <select id="acc-metode">
-                <option value="CASH">Cash</option>
-                <option value="TF">Transfer (TF)</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-2">
             <div>
               <label for="acc-status-ambil">Status Pengambilan</label>
-              <select id="acc-status-ambil" onchange="toggleAccAmbilWaktu()">
-                <option value="BELUM">Belum Diambil</option>
-                <option value="DIAMBIL">Sudah Diambil</option>
+              <select id="acc-status-ambil">
+                <option value="BELUM DIAMBIL">Belum Diambil</option>
+                <option value="SUDAH DIAMBIL">Sudah Diambil</option>
               </select>
             </div>
-            <div>
-              <label for="acc-waktu-ambil">Waktu Pengambilan</label>
-              <input type="text" id="acc-waktu-ambil" readonly placeholder="Otomatis saat Diambil" />
-            </div>
           </div>
+
+          <div id="acc-metode-wrap" class="hidden">
+            <label for="acc-metode">Metode Bayar (Jika Lunas)</label>
+            <select id="acc-metode">
+              <option value="CASH">Cash</option>
+              <option value="TF">Transfer (TF)</option>
+            </select>
+          </div>
+
           <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
           <div id="acc-alert" class="alert"></div>
         </div>
@@ -4662,6 +4713,10 @@ function filterAngkaKoma(el) {
       const kainOpts = `<option value="">-- Pilih Kain --</option>` +
         csMasterKain.map(k => `<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
 
+      const accCs = document.getElementById('acc-cs');
+      if (accCs && currentUser && !accCs.value) {
+        accCs.value = currentUser.nama || currentUser.username || '';
+      }
       const prK = document.getElementById('pr-kertas');
       if (prK) prK.innerHTML = kertasOpts;
       ['hs-kain-1', 'hs-kain-2', 'hs-kain-3', 'qc-ganti-kain'].forEach(id => {
@@ -4700,15 +4755,56 @@ function filterAngkaKoma(el) {
         setTxt('dl-badge-qc', 'DL: ' + (o.dlQc || '-'));
         setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
       } else if (div === 'accountant') {
-        setVal('acc-cs', o.admin || '');
-        setTxt('acc-v-order', `${o.nama} — ${o.namaOrder}`);
-        setTxt('acc-v-spec', `${o.panjang || 0} M | ${o.berat || 0} KG`);
-        setTxt('acc-v-total', fmtRp(o.totalTagihan || 0));
-        const showCut = String(o.produksi || '').toUpperCase().includes('CUT');
-        const cutCard = document.getElementById('acc-v-cut-card');
-        if (cutCard) cutCard.style.display = showCut ? '' : 'none';
+        if (currentUser && !document.getElementById('acc-cs')?.value) {
+          setVal('acc-cs', currentUser.nama || currentUser.username || '');
+        }
+        setVal('acc-customer', o.nama || '-');
+        setVal('acc-nama-order', o.namaOrder || '-');
+
+        const box = document.getElementById('acc-detail-box');
+        if (box) {
+          const rows = [];
+          rows.push(`
+            <div class="acc-line">
+              <span class="acc-name">${o.kertas || 'Kertas'}</span>
+              <span class="acc-qty">${o.panjang || 0} M</span>
+              <span class="acc-prc">${fmtRp(o.hargaKertas || 0)}</span>
+            </div>
+          `);
+
+          if (o.kainList && o.kainList.length > 0) {
+            o.kainList.forEach(k => {
+              rows.push(`
+                <div class="acc-line">
+                  <span class="acc-name">${k.nama || 'Kain'}</span>
+                  <span class="acc-qty">${k.berat || 0} KG</span>
+                  <span class="acc-prc">${fmtRp(k.harga || 0)}</span>
+                </div>
+              `);
+            });
+          }
+
+          if (o.hargaCutting && o.hargaCutting > 0) {
+            rows.push(`
+              <div class="acc-line">
+                <span class="acc-name">HARGA CUTTING</span>
+                <span class="acc-qty">${o.panjang || 0} M</span>
+                <span class="acc-prc">${fmtRp(o.hargaCutting)}</span>
+              </div>
+            `);
+          }
+
+          rows.push(`
+            <div class="acc-line acc-total">
+              <span class="acc-name">ESTIMASI TOTAL TAGIHAN</span>
+              <span class="acc-qty"></span>
+              <span class="acc-prc">${fmtRp(o.totalTagihan || 0)}</span>
+            </div>
+          `);
+
+          box.innerHTML = rows.join('');
+        }
       }
-    }
 
     function toggleNextKainPress() {
       const b1 = parseFloat(String(document.getElementById('hs-berat-1')?.value || '0').replace(',', '.')) || 0;
@@ -4846,10 +4942,10 @@ function filterAngkaKoma(el) {
       const res = await callApi({
         action: 'updateTagihan',
         noOrder: po,
+        admin: document.getElementById('acc-cs').value.trim(),
         statusBayar: document.getElementById('acc-status-bayar').value,
         metodeBayar: document.getElementById('acc-metode').value,
         statusAmbil: document.getElementById('acc-status-ambil').value,
-        waktuAmbil: document.getElementById('acc-waktu-ambil').value,
         operatorName: currentUser ? currentUser.nama : ''
       });
       showAlert('acc-alert', res.message || 'Tersimpan', res.ok);
