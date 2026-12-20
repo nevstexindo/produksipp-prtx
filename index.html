@@ -2343,6 +2343,46 @@
       font-weight: 700;
     }
 
+        /* ===== 1. ANIMASI STAGGER CASCADE UNIVERSAL ===== */
+    @keyframes csStaggerCascade {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .stagger-replay {
+      opacity: 0;
+      animation: csStaggerCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin-right: 8px;
+      border: 2.5px solid rgba(255, 255, 255, 0.32);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: btnSpin 0.7s linear infinite;
+    }
+    button.btn.btn-is-saving,
+    button.btn.btn-is-saving:disabled {
+      opacity: 0.9 !important;
+      cursor: wait !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
   </style>
 </head>
 <body>
@@ -5529,6 +5569,57 @@ function filterAngkaKoma(el) {
     });
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
+
+        // ===== 1. STAGGER CASCADE UNIVERSAL =====
+    window.playDivStagger = function (panelOrId) {
+      const panel = typeof panelOrId === 'string'
+        ? document.getElementById(panelOrId)
+        : panelOrId;
+      if (!panel) return;
+
+      // Pilih semua blok/baris form utama di dalam panel
+      const items = panel.querySelectorAll(
+        '.grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .btn, .row'
+      );
+      items.forEach((el, idx) => {
+        el.classList.remove('stagger-replay');
+        void el.offsetWidth; // paksa browser me-reset animasi
+        el.style.animationDelay = (idx * 45) + 'ms';
+        el.classList.add('stagger-replay');
+      });
+    };
+
+    // ===== 2. AUTO SPINNER "Sedang Menyimpan..." UNTUK SEMUA TOMBOL SIMPAN =====
+    (function setupGlobalSaveSpinner() {
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+          if (m.type === 'attributes' && m.attributeName === 'disabled') {
+            const btn = m.target;
+            if (btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return;
+            // Jangan ganggu kalau sedang mode hijau sukses
+            if (btn.classList.contains('btn-save-success')) return;
+
+            if (btn.disabled) {
+              if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+              btn.classList.add('btn-is-saving');
+              btn.innerHTML = `<span class="btn-spinner"></span>Sedang Menyimpan...`;
+            } else {
+              btn.classList.remove('btn-is-saving');
+              if (btn.dataset.origHtml) {
+                btn.innerHTML = btn.dataset.origHtml;
+                delete btn.dataset.origHtml;
+              }
+            }
+          }
+        });
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('button.btn').forEach(btn => {
+          observer.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+        });
+      });
+    })();
 
   </script>
   
