@@ -2177,6 +2177,51 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+        /* Matikan background putih autofill browser di SEMUA input & textarea */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus,
+    select:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px #0f1430 inset !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      caret-color: #f8fafc !important;
+      transition: background-color 9999s ease-in-out 0s !important;
+    }
+
+    /* Pertahankan warna PINK tema khusus isian Nomor Invoice walau kena autofill */
+    #acc-invoice:-webkit-autofill,
+    #acc-invoice:-webkit-autofill:hover,
+    #acc-invoice:-webkit-autofill:focus {
+      -webkit-text-fill-color: #f472b6 !important;
+      caret-color: #f472b6 !important;
+    }
+
+    /* Seragamkan semua dropdown & option ke tema gelap */
+    select,
+    select option {
+      background-color: #0f1430 !important;
+      color: #f8fafc !important;
+    }
+
+    /* Sembunyikan kotak alert lama di bawah tombol agar semua notif seragam di tombol / popup warning */
+    .alert {
+      display: none !important;
+    }
+
+    /* State tombol Simpan saat berhasil (hijau tema) untuk SEMUA tombol di aplikasi */
+    .btn-save-success,
+    .btn-save-success:disabled {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35) !important;
+      opacity: 1 !important;
+      cursor: not-allowed !important;
+    }
+
   </style>
 </head>
 <body>
@@ -5030,6 +5075,51 @@ function filterAngkaKoma(el) {
       });
       showAlert('acc-alert', res.message || 'Tersimpan', res.ok);
     }
+
+        // 1) Matikan autocomplete / riwayat ketikan (recent) di SEMUA input & form secara global
+    function disableAllAutocomplete(root = document) {
+      root.querySelectorAll('form').forEach(f => f.setAttribute('autocomplete', 'off'));
+      root.querySelectorAll('input, textarea').forEach(el => {
+        el.setAttribute('autocomplete', 'off');
+        el.setAttribute('autocorrect', 'off');
+        el.setAttribute('autocapitalize', 'off');
+        el.setAttribute('spellcheck', 'false');
+      });
+    }
+
+    // Jalankan saat halaman selesai dimuat
+    document.addEventListener('DOMContentLoaded', () => disableAllAutocomplete());
+    // Jalankan juga setiap kali user klik / fokus ke input mana pun
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        e.target.setAttribute('autocomplete', 'off');
+      }
+    });
+
+    // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
+    //    otomatis ikut gaya Customer Service (popup warning / tombol hijau DATA BERHASIL DISIMPAN)
+    window.showAlert = function (alertId, msg, isOk) {
+      if (!isOk) {
+        if (typeof showWarnModal === 'function') {
+          showWarnModal('Perhatian', msg || 'Terjadi kesalahan, periksa kembali data Anda.');
+        }
+        return;
+      }
+      const alertEl = document.getElementById(alertId);
+      const panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null;
+      const btn = panel ? panel.querySelector('button.btn') : null;
+      if (btn && !btn.classList.contains('btn-save-success')) {
+        const defTxt = btn.textContent;
+        btn.disabled = true;
+        btn.classList.add('btn-save-success');
+        btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+        setTimeout(() => {
+          btn.classList.remove('btn-save-success');
+          btn.disabled = false;
+          btn.textContent = defTxt;
+        }, 3000);
+      }
+    };
 
   </script>
   
