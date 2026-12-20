@@ -2409,12 +2409,6 @@
     .div-panel.active > *:nth-child(7) { animation-delay: 240ms; }
     .div-panel.active > *:nth-child(8) { animation-delay: 280ms; }
 
-    #div-panel-accountant > * {
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
   </style>
 </head>
 <body>
@@ -3092,10 +3086,9 @@
 
           <div class="grid-2">
             <div>
-              <label for="acc-cs">Customer Service</label>
-              <input type="text" id="acc-cs" list="acc-cs-list" placeholder="Otomatis / ketik manual" />
-              <datalist id="acc-cs-list"></datalist>
-            </div>
+               <label for="acc-cs">Customer Service</label>
+               <input type="text" id="acc-cs" readonly placeholder="Otomatis dari PO" />
+             </div>
             <div>
               <label for="acc-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
@@ -5078,6 +5071,7 @@ function filterAngkaKoma(el) {
         setTxt('dl-badge-qc', 'DL: -');
         setVal('qc-info', '');
       } else if (div === 'accountant') {
+        setVal('acc-cs', '');
         setVal('acc-invoice', '');
         setVal('acc-cust-order', '');
         setTxt('acc-total-val', 'Rp 0');
@@ -5189,10 +5183,8 @@ function filterAngkaKoma(el) {
         setTxt('dl-badge-qc', 'DL: ' + (o.dlQc || '-'));
         setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
         playDivStagger('div-panel-qc');
-            } else if (div === 'accountant') {
-        if (currentUser && !document.getElementById('acc-cs')?.value) {
-          setVal('acc-cs', currentUser.nama || currentUser.username || '');
-        }
+      } else if (div === 'accountant') {
+        setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama || '-'} - ${o.namaOrder || '-'}`);
 
