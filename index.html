@@ -2357,7 +2357,7 @@
     .stagger-replay {
       opacity: 0;
       will-change: transform, opacity;
-      animation: csStaggerCascade 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: csStaggerCascade 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
@@ -5598,17 +5598,17 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-            // ===== STAGGER CASCADE PER DIVISI (SESUAI CLASS HTML PRONTEX) =====
+          // ===== STAGGER CASCADE PER DIVISI (KHUSUS ACCOUNTANT TANPA JEDA) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
-      // Ambil elemen-elemen utama di dalam panel sesuai struktur HTML Anda
-      const items = panel.querySelectorAll(
+      // Ambil hanya elemen yang benar-benar terlihat (abaikan elemen .hidden / display:none)
+      const items = Array.from(panel.querySelectorAll(
         '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
-      );
+      )).filter(el => !el.classList.contains('hidden') && el.offsetParent !== null);
 
       // 1. Reset dulu semuanya
       items.forEach((el) => {
@@ -5616,10 +5616,9 @@ function filterAngkaKoma(el) {
         el.style.animationDelay = '';
       });
 
-      // 2. Paksa browser reset frame
+      // 2. Jalankan langsung di frame berikutnya tanpa jeda
       void panel.offsetWidth;
 
-      // 3. Jalankan berurutan dari atas ke bawah (jeda 75ms per baris)
       items.forEach((el, idx) => {
         el.style.animationDelay = (idx * 75) + 'ms';
         el.classList.add('stagger-replay');
