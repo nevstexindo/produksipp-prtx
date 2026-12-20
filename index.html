@@ -2222,6 +2222,31 @@
       cursor: not-allowed !important;
     }
 
+        /* Efek shimmer untuk Loading Skeleton */
+    @keyframes skShimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .sk-bar {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.28) 50%, rgba(148,163,184,0.12) 75%);
+      background-size: 200% 100%;
+      animation: skShimmer 1.2s ease-in-out infinite;
+    }
+    .sk-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 100px;
+      gap: 12px;
+      align-items: center;
+      padding: 6px 0;
+    }
+    /* Animasi stagger cascade khusus baris rincian saat PO ditemukan */
+    #acc-detail-box .acc-line.stagger-item {
+      opacity: 0;
+      animation: csStaggerCascade 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
   </style>
 </head>
 <body>
@@ -2670,7 +2695,7 @@
           <div id="cs-alert" class="alert"></div>
         </div>
 
-                <!-- ===== DIVISI 2: PRINT OPERATOR ===== -->
+        <!-- ===== DIVISI 2: PRINT OPERATOR ===== -->
         <div id="div-panel-print" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>🖨️ Print Operator</h3>
@@ -2680,7 +2705,14 @@
             <div>
               <label for="pr-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="pr-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('print', this.value)" />
+                <input
+                  type="text"
+                  id="acc-po"
+                  placeholder="Ketik / Scan QR"
+                  oninput="onPoTyping('print', this.value)"
+                  onblur="lookupOrderForDiv('print', this.value, true)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
               </div>
             </div>
@@ -2731,7 +2763,14 @@
             <div>
               <label for="hs-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="hs-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('press', this.value)" />
+                <input
+                  type="text"
+                  id="acc-po"
+                  placeholder="Ketik / Scan QR"
+                  oninput="onPoTyping('press', this.value)"
+                  onblur="lookupOrderForDiv('press', this.value, true)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
               </div>
             </div>
@@ -2796,7 +2835,14 @@
             <div>
               <label for="ct-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="ct-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('cutting', this.value)" />
+                <input
+                  type="text"
+                  id="acc-po"
+                  placeholder="Ketik / Scan QR"
+                  oninput="onPoTyping('cutting', this.value)"
+                  onblur="lookupOrderForDiv('cutting', this.value, true)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
               </div>
             </div>
@@ -2822,7 +2868,14 @@
             <div>
               <label for="qc-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="qc-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('qc', this.value)" />
+                <input
+                  type="text"
+                  id="acc-po"
+                  placeholder="Ketik / Scan QR"
+                  oninput="onPoTyping('qc', this.value)"
+                  onblur="lookupOrderForDiv('qc', this.value, true)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
               </div>
             </div>
@@ -2878,7 +2931,14 @@
             <div>
               <label for="acc-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="acc-po" placeholder="Ketik / Scan QR PO" oninput="lookupOrderForDiv('accountant', this.value)" />
+                <input
+                  type="text"
+                  id="acc-po"
+                  placeholder="Ketik / Scan QR"
+                  oninput="onPoTyping('accountant', this.value)"
+                  onblur="lookupOrderForDiv('accountant', this.value, true)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
               </div>
             </div>
@@ -4799,7 +4859,7 @@ function filterAngkaKoma(el) {
   return v;
 }
 
-        // ===== LOGIKA TAB PRODUCTION (PRINT, PRESS, CUTTING, QC, ACCOUNTANT) =====
+      // ===== LOGIKA TAB PRODUCTION (PRINT, PRESS, CUTTING, QC, ACCOUNTANT) =====
     let divPhotos = { print: [], press: [], qc: [] };
 
     function populateDivMasterDropdowns() {
@@ -4822,33 +4882,116 @@ function filterAngkaKoma(el) {
       if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username;
     }
 
-    function lookupOrderForDiv(div, rawPo) {
-      const po = String(rawPo || '').trim().toUpperCase();
-      const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === po);
+      // Helper: bersihkan tampilan divisi saat PO dihapus / belum selesai diketik
+    function clearDivData(div) {
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
 
-      if (!o) return;
+      if (div === 'print') {
+        setTxt('dl-badge-print', 'DL: -');
+        setVal('pr-nama-order', '');
+      } else if (div === 'press') {
+        setTxt('dl-badge-press', 'DL: -');
+        setVal('hs-info', '');
+      } else if (div === 'cutting') {
+        setTxt('dl-badge-cutting', 'DL: -');
+        setVal('ct-info', '');
+      } else if (div === 'qc') {
+        setTxt('dl-badge-qc', 'DL: -');
+        setVal('qc-info', '');
+      } else if (div === 'accountant') {
+        setVal('acc-invoice', '');
+        setVal('acc-cust-order', '');
+        setTxt('acc-total-val', 'Rp 0');
+      }
+    }
+
+    // Tampilkan Loading Skeleton di kotak rincian Accountant
+    function showAccSkeleton() {
+      const box = document.getElementById('acc-detail-box');
+      if (box) {
+        box.innerHTML = Array.from({ length: 4 }).map(() => `
+          <div class="sk-row">
+            <div class="sk-bar" style="width: 72%;"></div>
+            <div class="sk-bar" style="width: 55%; margin: 0 auto;"></div>
+            <div class="sk-bar" style="width: 70%; margin-left: auto;"></div>
+          </div>
+        `).join('');
+      }
+      const totalEl = document.getElementById('acc-total-val');
+      if (totalEl) totalEl.innerHTML = `<span class="sk-bar" style="display:inline-block; width:110px; height:18px;"></span>`;
+    }
+
+    // Dipanggil SAAT MENGETIK (oninput): jangan tampilkan data lama, cukup tampilkan skeleton
+    function onPoTyping(div, rawPo) {
+      const po = String(rawPo || '').trim().toUpperCase();
+      if (!po) {
+        clearDivData(div);
+        if (div === 'accountant') {
+          const box = document.getElementById('acc-detail-box');
+          if (box) {
+            box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`;
+          }
+        }
+        return;
+      }
+      clearDivData(div);
+      if (div === 'accountant') showAccSkeleton();
+    }
+
+    // Validasi format PP + YYYYMM + - + 4 digit (contoh: PP202612-0002)
+    const PO_REGEX = /^PP\d{6}-\d{4}$/;
+
+    // Dipanggil SAAT KELUAR KOTAK (onblur) / Enter / hasil Scan QR
+    function lookupOrderForDiv(div, rawPo, showNotFound = false) {
+      const po = String(rawPo || '').trim().toUpperCase();
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+      if (!po) {
+        onPoTyping(div, '');
+        return;
+      }
+
+      // Cari cepat di allOrders (data dari SHEET ORDER kolom C)
+      const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === po);
+
+      if (!o) {
+        clearDivData(div);
+        if (div === 'accountant') {
+          const box = document.getElementById('acc-detail-box');
+          if (box) {
+            box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`;
+          }
+        }
+        if (showNotFound && (!PO_REGEX.test(po) || true)) {
+          showWarnModal('DATA TIDAK DITEMUKAN', `Nomor Order "${po}" tidak ditemukan pada tab ORDER kolom C.`);
+        }
+        return;
+      }
 
       if (div === 'print') {
         setTxt('dl-badge-print', 'DL: ' + (o.dlPrint || '-'));
         setVal('pr-nama-order', `${o.nama} — ${o.namaOrder}`);
         if (o.mesin) setVal('pr-mesin', o.mesin);
-        // Cocokkan jenis kertas otomatis
         const prK = document.getElementById('pr-kertas');
         if (prK && o.kertas) {
           const match = Array.from(prK.options).find(opt => opt.value.toUpperCase().includes(o.kertas.toUpperCase()));
           if (match) prK.value = match.value;
         }
+        playDivStagger('div-panel-print');
       } else if (div === 'press') {
         setTxt('dl-badge-press', 'DL: ' + (o.dlPress || '-'));
         setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
+        playDivStagger('div-panel-press');
       } else if (div === 'cutting') {
         setTxt('dl-badge-cutting', 'DL: ' + (o.dlCut || '-'));
         setVal('ct-info', `${o.nama} — ${o.produksi}`);
+        playDivStagger('div-panel-cutting');
       } else if (div === 'qc') {
         setTxt('dl-badge-qc', 'DL: ' + (o.dlQc || '-'));
         setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
+        playDivStagger('div-panel-qc');
       } else if (div === 'accountant') {
         if (currentUser && !document.getElementById('acc-cs')?.value) {
           setVal('acc-cs', currentUser.nama || currentUser.username || '');
@@ -4861,29 +5004,31 @@ function filterAngkaKoma(el) {
           const rows = [];
           const hrgKertas = Number(o.hargaKertas) || 0;
           rows.push(`
-            <div class="acc-line">
+            <div class="acc-line stagger-item" style="animation-delay:0ms;">
               <span class="acc-name">${o.kertas || 'Kertas'}</span>
               <span class="acc-qty">${o.panjang || 0} M</span>
               <span class="acc-prc ${hrgKertas === 0 ? 'acc-zero' : ''}">${fmtRp(hrgKertas)}</span>
             </div>
           `);
 
+          let delay = 55;
           if (o.kainList && o.kainList.length > 0) {
             o.kainList.forEach(k => {
               const hrgKain = Number(k.harga) || 0;
               rows.push(`
-                <div class="acc-line">
+                <div class="acc-line stagger-item" style="animation-delay:${delay}ms;">
                   <span class="acc-name">${k.nama || 'Kain'}</span>
                   <span class="acc-qty">${k.berat || 0} KG</span>
                   <span class="acc-prc ${hrgKain === 0 ? 'acc-zero' : ''}">${fmtRp(hrgKain)}</span>
                 </div>
               `);
+              delay += 55;
             });
           }
 
           if (o.hargaCutting && o.hargaCutting > 0) {
             rows.push(`
-              <div class="acc-line">
+              <div class="acc-line stagger-item" style="animation-delay:${delay}ms;">
                 <span class="acc-name">HARGA CUTTING</span>
                 <span class="acc-qty">${o.panjang || 0} M</span>
                 <span class="acc-prc">${fmtRp(o.hargaCutting)}</span>
