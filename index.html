@@ -2706,13 +2706,13 @@
               <label for="pr-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
                 <input
-                  type="text"
-                  id="acc-po"
-                  placeholder="Ketik / Scan QR"
-                  oninput="onPoTyping('print', this.value)"
-                  onblur="lookupOrderForDiv('print', this.value, true)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                />
+  type="text"
+  id="pr-po"
+  placeholder="Ketik / Scan QR"
+  oninput="onPoTyping('print', this.value)"
+  onblur="lookupOrderForDiv('print', this.value, true)"
+  onkeydown="if(event.key==='Enter'){this.blur();}"
+/>
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
               </div>
             </div>
@@ -2764,13 +2764,13 @@
               <label for="hs-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
                 <input
-                  type="text"
-                  id="acc-po"
-                  placeholder="Ketik / Scan QR"
-                  oninput="onPoTyping('press', this.value)"
-                  onblur="lookupOrderForDiv('press', this.value, true)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                />
+  type="text"
+  id="hs-po"
+  placeholder="Ketik / Scan QR"
+  oninput="onPoTyping('press', this.value)"
+  onblur="lookupOrderForDiv('press', this.value, true)"
+  onkeydown="if(event.key==='Enter'){this.blur();}"
+/>
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
               </div>
             </div>
@@ -2836,13 +2836,13 @@
               <label for="ct-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
                 <input
-                  type="text"
-                  id="acc-po"
-                  placeholder="Ketik / Scan QR"
-                  oninput="onPoTyping('cutting', this.value)"
-                  onblur="lookupOrderForDiv('cutting', this.value, true)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                />
+  type="text"
+  id="ct-po"
+  placeholder="Ketik / Scan QR"
+  oninput="onPoTyping('cutting', this.value)"
+  onblur="lookupOrderForDiv('cutting', this.value, true)"
+  onkeydown="if(event.key==='Enter'){this.blur();}"
+/>
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
               </div>
             </div>
@@ -2869,13 +2869,13 @@
               <label for="qc-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
                 <input
-                  type="text"
-                  id="acc-po"
-                  placeholder="Ketik / Scan QR"
-                  oninput="onPoTyping('qc', this.value)"
-                  onblur="lookupOrderForDiv('qc', this.value, true)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                />
+  type="text"
+  id="qc-po"
+  placeholder="Ketik / Scan QR"
+  oninput="onPoTyping('qc', this.value)"
+  onblur="lookupOrderForDiv('qc', this.value, true)"
+  onkeydown="if(event.key==='Enter'){this.blur();}"
+/>
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
               </div>
             </div>
@@ -2932,13 +2932,13 @@
               <label for="acc-po">Nomor Order / PO</label>
               <div style="display:flex; gap:6px;">
                 <input
-                  type="text"
-                  id="acc-po"
-                  placeholder="Ketik / Scan QR"
-                  oninput="onPoTyping('accountant', this.value)"
-                  onblur="lookupOrderForDiv('accountant', this.value, true)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                />
+  type="text"
+  id="acc-po"
+  placeholder="Ketik / Scan QR"
+  oninput="onPoTyping('accountant', this.value)"
+  onblur="lookupOrderForDiv('accountant', this.value, true)"
+  onkeydown="if(event.key==='Enter'){this.blur();}"
+/>
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
               </div>
             </div>
@@ -4965,7 +4965,7 @@ function filterAngkaKoma(el) {
           }
         }
         if (showNotFound && (!PO_REGEX.test(po) || true)) {
-          showWarnModal('DATA TIDAK DITEMUKAN', `Nomor Order "${po}" tidak ditemukan pada tab ORDER kolom C.`);
+          showWarnModal('DATA TIDAK DITEMUKAN', `Nomor Order "${po}" tidak ada di Database.`);
         }
         return;
       }
