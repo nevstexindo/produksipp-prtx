@@ -2127,6 +2127,44 @@
       color: #f8fafc;
     }
 
+        .acc-total-card {
+      margin-top: 10px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+    }
+    .acc-total-card .lbl {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #a7f3d0;
+    }
+    .acc-total-card .val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #34d399;
+    }
+    .acc-status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .acc-status-row.has-extra {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    @media (max-width: 640px) {
+      .acc-status-row,
+      .acc-status-row.has-extra {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2768,7 +2806,7 @@
           <div id="qc-alert" class="alert"></div>
         </div>
 
-                <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
+        <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
         <div id="div-panel-accountant" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>💰 Accountant — Tagihan Customer</h3>
@@ -2791,32 +2829,54 @@
 
           <div class="grid-2">
             <div>
-              <label for="acc-customer">Nama Customer</label>
-              <input type="text" id="acc-customer" readonly placeholder="Otomatis dari PO" />
+              <label for="acc-invoice">Nomor Invoice</label>
+              <input type="text" id="acc-invoice" placeholder="Input Nomor Invoice" />
             </div>
             <div>
-              <label for="acc-nama-order">Nama Order (Tim)</label>
-              <input type="text" id="acc-nama-order" readonly placeholder="Otomatis dari PO" />
+              <label for="acc-cust-order">Customer / Order</label>
+              <input type="text" id="acc-cust-order" readonly placeholder="Otomatis dari PO" />
             </div>
           </div>
 
-          <!-- Kotak Rincian Tagihan -->
+          <!-- Kotak Rincian Item -->
           <div id="acc-detail-box" class="acc-detail-box">
             <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">
               Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.
             </div>
           </div>
 
-          <!-- Status Pembayaran & Status Pengambilan berdampingan -->
-          <div class="grid-2">
+          <!-- Kotak Terpisah Estimasi Total Tagihan -->
+          <div id="acc-total-card" class="acc-total-card">
+            <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
+            <span class="val" id="acc-total-val">Rp 0</span>
+          </div>
+
+          <!-- Baris Status Pembayaran + (DP / Metode Bayar sejajar) + Status Pengambilan -->
+          <div id="acc-status-row" class="acc-status-row">
             <div>
               <label for="acc-status-bayar">Status Pembayaran</label>
-              <select id="acc-status-bayar" onchange="document.getElementById('acc-metode-wrap').classList.toggle('hidden', this.value !== 'LUNAS')">
+              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()">
                 <option value="BELUM LUNAS">Belum Lunas</option>
                 <option value="DP">DP</option>
                 <option value="LUNAS">Lunas</option>
               </select>
             </div>
+
+            <!-- Muncul di samping Status Pembayaran jika LUNAS -->
+            <div id="acc-metode-wrap" class="hidden">
+              <label for="acc-metode">Metode Bayar</label>
+              <select id="acc-metode">
+                <option value="CASH">CASH</option>
+                <option value="TRANSFER">TRANSFER</option>
+              </select>
+            </div>
+
+            <!-- Muncul di samping Status Pembayaran jika DP -->
+            <div id="acc-dp-wrap" class="hidden">
+              <label for="acc-dp-nominal">Nominal DP (Rp)</label>
+              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" />
+            </div>
+
             <div>
               <label for="acc-status-ambil">Status Pengambilan</label>
               <select id="acc-status-ambil">
@@ -2824,14 +2884,6 @@
                 <option value="SUDAH DIAMBIL">Sudah Diambil</option>
               </select>
             </div>
-          </div>
-
-          <div id="acc-metode-wrap" class="hidden">
-            <label for="acc-metode">Metode Bayar (Jika Lunas)</label>
-            <select id="acc-metode">
-              <option value="CASH">Cash</option>
-              <option value="TF">Transfer (TF)</option>
-            </select>
           </div>
 
           <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
@@ -4744,8 +4796,8 @@ function filterAngkaKoma(el) {
         if (currentUser && !document.getElementById('acc-cs')?.value) {
           setVal('acc-cs', currentUser.nama || currentUser.username || '');
         }
-        setVal('acc-customer', o.nama || '-');
-        setVal('acc-nama-order', o.namaOrder || '-');
+        setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
+        setVal('acc-cust-order', `${o.nama || '-'} - ${o.namaOrder || '-'}`);
 
         const box = document.getElementById('acc-detail-box');
         if (box) {
@@ -4780,17 +4832,31 @@ function filterAngkaKoma(el) {
             `);
           }
 
-          rows.push(`
-            <div class="acc-line acc-total">
-              <span class="acc-name">ESTIMASI TOTAL TAGIHAN</span>
-              <span class="acc-qty"></span>
-              <span class="acc-prc">${fmtRp(o.totalTagihan || 0)}</span>
-            </div>
-          `);
-
           box.innerHTML = rows.join('');
         }
+
+        const totalEl = document.getElementById('acc-total-val');
+        if (totalEl) totalEl.textContent = fmtRp(o.totalTagihan || 0);
       }
+    }
+
+    function onChangeAccStatusBayar() {
+      const st = document.getElementById('acc-status-bayar')?.value || 'BELUM LUNAS';
+      const metodeWrap = document.getElementById('acc-metode-wrap');
+      const dpWrap = document.getElementById('acc-dp-wrap');
+      const row = document.getElementById('acc-status-row');
+
+      const isLunas = st === 'LUNAS';
+      const isDp = st === 'DP';
+
+      metodeWrap?.classList.toggle('hidden', !isLunas);
+      dpWrap?.classList.toggle('hidden', !isDp);
+      row?.classList.toggle('has-extra', isLunas || isDp);
+    }
+
+    function formatAccDpInput(el) {
+      const digits = String(el.value || '').replace(/\D/g, '');
+      el.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
     }
     
     function toggleNextKainPress() {
@@ -4926,12 +4992,19 @@ function filterAngkaKoma(el) {
     async function submitDivAccountant() {
       const po = document.getElementById('acc-po').value.trim();
       if (!po) return showAlert('acc-alert', 'Nomor PO wajib diisi.', false);
+
+      const statusBayar = document.getElementById('acc-status-bayar').value;
+      const dpRaw = document.getElementById('acc-dp-nominal')?.value || '0';
+      const dpNominal = Number(String(dpRaw).replace(/\D/g, '')) || 0;
+
       const res = await callApi({
         action: 'updateTagihan',
         noOrder: po,
         admin: document.getElementById('acc-cs').value.trim(),
-        statusBayar: document.getElementById('acc-status-bayar').value,
-        metodeBayar: document.getElementById('acc-metode').value,
+        invoice: document.getElementById('acc-invoice').value.trim(),
+        statusBayar: statusBayar,
+        metodeBayar: statusBayar === 'LUNAS' ? document.getElementById('acc-metode').value : '',
+        dpNominal: statusBayar === 'DP' ? dpNominal : 0,
         statusAmbil: document.getElementById('acc-status-ambil').value,
         operatorName: currentUser ? currentUser.nama : ''
       });
