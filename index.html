@@ -5448,30 +5448,45 @@ function filterAngkaKoma(el) {
       }
     }
 
-        // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
+    // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
     //    otomatis ikut gaya Customer Service (popup warning / tombol hijau DATA BERHASIL DISIMPAN)
     window.showAlert = function (alertId, msg, isOk) {
+      const alertEl = document.getElementById(alertId);
+      const panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null;
+      const btn = panel ? panel.querySelector('button.btn') : null;
+
+      if (btn && btn._saveTimeout) clearTimeout(btn._saveTimeout);
+
+      // Jika gagal / validasi kosong -> hentikan spinner, kembalikan tombol, tampilkan popup
       if (!isOk) {
+        if (btn && btn.classList.contains('btn-is-saving')) {
+          btn.classList.remove('btn-is-saving');
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+            delete btn.dataset.origHtml;
+          }
+        }
         if (typeof showWarnModal === 'function') {
           showWarnModal('Perhatian', msg || 'Terjadi kesalahan, periksa kembali data Anda.');
         }
         return;
       }
-      const alertEl = document.getElementById(alertId);
-      const panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null;
-      const btn = panel ? panel.querySelector('button.btn') : null;
+
+      // Jika berhasil -> ganti spinner jadi hijau ✅ DATA BERHASIL DISIMPAN
       if (btn && !btn.classList.contains('btn-save-success')) {
-        const defTxt = btn.dataset.origHtml || btn.textContent;
+        const defTxt = btn.dataset.origHtml || btn.innerHTML;
         btn.classList.remove('btn-is-saving');
         btn.disabled = true;
         btn.classList.add('btn-save-success');
         btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+
         setTimeout(() => {
           btn.classList.remove('btn-save-success');
           btn.disabled = false;
           btn.innerHTML = defTxt;
           delete btn.dataset.origHtml;
-          resetPanelUniversal(panel);
+          if (typeof resetPanelUniversal === 'function') resetPanelUniversal(panel);
         }, 3000);
       }
     };
@@ -5591,53 +5606,83 @@ function filterAngkaKoma(el) {
       });
     };
 
-        // ===== AUTO SPINNER "Sedang Menyimpan..." UNTUK SEMUA TOMBOL SIMPAN =====
+     // ===== SPINNER "Sedang Menyimpan..." LANGSUNG SAAT TOMBOL SIMPAN DIKLIK =====
     (function setupGlobalSaveSpinner() {
-      function setSavingState(btn) {
-        if (!btn || btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return;
+      function isSaveButton(btn) {
+        if (!btn || btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return false;
+        const txt = (btn.dataset.origHtml || btn.textContent || '').toLowerCase();
+        // Hanya terapkan ke tombol Simpan (bukan tombol Scan / Reset / Batal / Logout)
+        return txt.includes('simpan') || txt.includes('save') || btn.type === 'submit';
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.btn');
+        if (!isSaveButton(btn)) return;
         if (btn.classList.contains('btn-save-success') || btn.classList.contains('btn-is-saving')) return;
+
+        // Simpan teks/HTML asli tombol sebelum diubah
         if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+
+        // Langsung tampilkan Spinner + Sedang Menyimpan... tepat saat diklik
         btn.classList.add('btn-is-saving');
         btn.innerHTML = `<span class="btn-spinner"></span>Sedang Menyimpan...`;
+
+        // Pengaman: kalau ternyata validasi gagal & fungsi simpan tidak jadi jalan,
+        // kembalikan tombol ke semula jika showAlert tidak dipanggil dalam 12 detik
+        clearTimeout(btn._saveTimeout);
+        btn._saveTimeout = setTimeout(() => {
+          if (btn.classList.contains('btn-is-saving') && !btn.classList.contains('btn-save-success')) {
+            btn.classList.remove('btn-is-saving');
+            btn.disabled = false;
+            if (btn.dataset.origHtml) {
+              btn.innerHTML = btn.dataset.origHtml;
+              delete btn.dataset.origHtml;
+            }
+          }
+        }, 12000);
+      }, true); // true = capture phase, jalan PALING AWAL sebelum fungsi onclick apa pun
+    })();
+
+        // ===== AUTO STAGGER CASCADE: JALAN SAAT HALAMAN DIBUKA & SETIAP PINDAH TAB/DIVISI =====
+    (function setupAutoStaggerCascade() {
+      // 1. Jalankan otomatis pada panel yang sedang aktif saat halaman pertama kali dibuka
+      function runOnActivePanels() {
+        document.querySelectorAll('.tab-content.active, .div-panel.active').forEach(panel => {
+          if (panel.offsetParent !== null && typeof window.playDivStagger === 'function') {
+            window.playDivStagger(panel);
+          }
+        });
       }
 
-      function clearSavingState(btn) {
-        if (!btn || !btn.classList.contains('btn-is-saving')) return;
-        btn.classList.remove('btn-is-saving');
-        if (!btn.classList.contains('btn-save-success') && btn.dataset.origHtml) {
-          btn.innerHTML = btn.dataset.origHtml;
-          delete btn.dataset.origHtml;
-        }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(runOnActivePanels, 60));
+      } else {
+        setTimeout(runOnActivePanels, 60);
       }
 
-      // 1. Pantau perubahan atribut disabled pada SEMUA button.btn (termasuk yang baru muncul)
+      // 2. Pantau otomatis setiap kali class "active" atau style display berubah (pindah tab / divisi)
       const observer = new MutationObserver((mutations) => {
         mutations.forEach((m) => {
-          if (m.type === 'attributes' && m.attributeName === 'disabled') {
-            const btn = m.target;
-            if (btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return;
-            if (btn.classList.contains('btn-save-success')) return;
-            if (btn.disabled) setSavingState(btn);
-            else clearSavingState(btn);
+          if (m.type !== 'attributes') return;
+          const el = m.target;
+          if (!el.matches || !el.matches('.tab-content, .div-panel')) return;
+
+          const isVisible = el.classList.contains('active') ||
+            (el.style.display && el.style.display !== 'none');
+
+          if (isVisible && el.offsetParent !== null && typeof window.playDivStagger === 'function') {
+            // Cegah double-trigger dalam waktu berdekatan
+            if (el.dataset.staggerLast && Date.now() - Number(el.dataset.staggerLast) < 250) return;
+            el.dataset.staggerLast = String(Date.now());
+            window.playDivStagger(el);
           }
         });
       });
 
       observer.observe(document.body, {
         attributes: true,
-        attributeFilter: ['disabled'],
+        attributeFilter: ['class', 'style'],
         subtree: true
-      });
-
-      // 2. Fallback: saat tombol diklik & langsung berubah disabled dalam 0–50ms
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('button.btn');
-        if (!btn || btn.classList.contains('btn-save-success')) return;
-        setTimeout(() => {
-          if (btn.disabled && !btn.classList.contains('btn-save-success')) {
-            setSavingState(btn);
-          }
-        }, 10);
       });
     })();
 
