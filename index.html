@@ -5448,7 +5448,7 @@ function filterAngkaKoma(el) {
       }
     }
 
-    // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
+        // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
     //    otomatis ikut gaya Customer Service (popup warning / tombol hijau DATA BERHASIL DISIMPAN)
     window.showAlert = function (alertId, msg, isOk) {
       if (!isOk) {
@@ -5461,14 +5461,16 @@ function filterAngkaKoma(el) {
       const panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null;
       const btn = panel ? panel.querySelector('button.btn') : null;
       if (btn && !btn.classList.contains('btn-save-success')) {
-        const defTxt = btn.textContent;
+        const defTxt = btn.dataset.origHtml || btn.textContent;
+        btn.classList.remove('btn-is-saving');
         btn.disabled = true;
         btn.classList.add('btn-save-success');
         btn.textContent = '✅ DATA BERHASIL DISIMPAN';
         setTimeout(() => {
           btn.classList.remove('btn-save-success');
           btn.disabled = false;
-          btn.textContent = defTxt;
+          btn.innerHTML = defTxt;
+          delete btn.dataset.origHtml;
           resetPanelUniversal(panel);
         }, 3000);
       }
@@ -5589,35 +5591,53 @@ function filterAngkaKoma(el) {
       });
     };
 
-    // ===== 2. AUTO SPINNER "Sedang Menyimpan..." UNTUK SEMUA TOMBOL SIMPAN =====
+        // ===== AUTO SPINNER "Sedang Menyimpan..." UNTUK SEMUA TOMBOL SIMPAN =====
     (function setupGlobalSaveSpinner() {
+      function setSavingState(btn) {
+        if (!btn || btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return;
+        if (btn.classList.contains('btn-save-success') || btn.classList.contains('btn-is-saving')) return;
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.classList.add('btn-is-saving');
+        btn.innerHTML = `<span class="btn-spinner"></span>Sedang Menyimpan...`;
+      }
+
+      function clearSavingState(btn) {
+        if (!btn || !btn.classList.contains('btn-is-saving')) return;
+        btn.classList.remove('btn-is-saving');
+        if (!btn.classList.contains('btn-save-success') && btn.dataset.origHtml) {
+          btn.innerHTML = btn.dataset.origHtml;
+          delete btn.dataset.origHtml;
+        }
+      }
+
+      // 1. Pantau perubahan atribut disabled pada SEMUA button.btn (termasuk yang baru muncul)
       const observer = new MutationObserver((mutations) => {
         mutations.forEach((m) => {
           if (m.type === 'attributes' && m.attributeName === 'disabled') {
             const btn = m.target;
             if (btn.tagName !== 'BUTTON' || !btn.classList.contains('btn')) return;
-            // Jangan ganggu kalau sedang mode hijau sukses
             if (btn.classList.contains('btn-save-success')) return;
-
-            if (btn.disabled) {
-              if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-              btn.classList.add('btn-is-saving');
-              btn.innerHTML = `<span class="btn-spinner"></span>Sedang Menyimpan...`;
-            } else {
-              btn.classList.remove('btn-is-saving');
-              if (btn.dataset.origHtml) {
-                btn.innerHTML = btn.dataset.origHtml;
-                delete btn.dataset.origHtml;
-              }
-            }
+            if (btn.disabled) setSavingState(btn);
+            else clearSavingState(btn);
           }
         });
       });
 
-      document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('button.btn').forEach(btn => {
-          observer.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
-        });
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['disabled'],
+        subtree: true
+      });
+
+      // 2. Fallback: saat tombol diklik & langsung berubah disabled dalam 0–50ms
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.btn');
+        if (!btn || btn.classList.contains('btn-save-success')) return;
+        setTimeout(() => {
+          if (btn.disabled && !btn.classList.contains('btn-save-success')) {
+            setSavingState(btn);
+          }
+        }, 10);
       });
     })();
 
