@@ -2321,7 +2321,7 @@
       font-weight: 700;
     }
 
-    /* ===== 1 ANIMASI STAGGER CASCADE SERAGAM (TAB UTAMA & SEMUA DIVISI) ===== */
+        /* ===== 1 ANIMASI STAGGER CASCADE SERAGAM (AMAN & TIDAK PERNAH HILANG) ===== */
     @keyframes prtxCascade {
       from {
         opacity: 0;
@@ -2333,28 +2333,24 @@
       }
     }
 
-    /* Tab Utama (Home, Production, Inventory, Payment Bill, Report Summary) */
-    .tab-reveal .glass > *,
-    /* Semua Sub-Tab Divisi (CS, Accountant, Print, Heat Press, Cutting, QC) */
+    /* Jangan sembunyikan wadah .div-panel itu sendiri */
+    .tab-reveal .glass > *:not(.div-panel),
     .div-panel.active > *,
-    /* Replay saat selesai simpan / PO ditemukan */
     .stagger-replay {
-      opacity: 0;
       will-change: transform, opacity;
       animation: prtxCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .tab-reveal .glass > *:nth-child(1), .div-panel.active > *:nth-child(1) { animation-delay: 0ms; }
-    .tab-reveal .glass > *:nth-child(2), .div-panel.active > *:nth-child(2) { animation-delay: 45ms; }
-    .tab-reveal .glass > *:nth-child(3), .div-panel.active > *:nth-child(3) { animation-delay: 90ms; }
-    .tab-reveal .glass > *:nth-child(4), .div-panel.active > *:nth-child(4) { animation-delay: 135ms; }
-    .tab-reveal .glass > *:nth-child(5), .div-panel.active > *:nth-child(5) { animation-delay: 180ms; }
-    .tab-reveal .glass > *:nth-child(6), .div-panel.active > *:nth-child(6) { animation-delay: 225ms; }
-    .tab-reveal .glass > *:nth-child(7), .div-panel.active > *:nth-child(7) { animation-delay: 270ms; }
-    .tab-reveal .glass > *:nth-child(8), .div-panel.active > *:nth-child(8) { animation-delay: 315ms; }
-    .tab-reveal .glass > *:nth-child(9), .div-panel.active > *:nth-child(9) { animation-delay: 360ms; }
-    .tab-reveal .glass > *:nth-child(n+10), .div-panel.active > *:nth-child(n+10) { animation-delay: 405ms; }
-
+    .tab-reveal .glass > *:not(.div-panel):nth-child(1), .div-panel.active > *:nth-child(1) { animation-delay: 0ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(2), .div-panel.active > *:nth-child(2) { animation-delay: 45ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(3), .div-panel.active > *:nth-child(3) { animation-delay: 90ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(4), .div-panel.active > *:nth-child(4) { animation-delay: 135ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(5), .div-panel.active > *:nth-child(5) { animation-delay: 180ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(6), .div-panel.active > *:nth-child(6) { animation-delay: 225ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(7), .div-panel.active > *:nth-child(7) { animation-delay: 270ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(8), .div-panel.active > *:nth-child(8) { animation-delay: 315ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(9), .div-panel.active > *:nth-child(9) { animation-delay: 360ms; }
+    .tab-reveal .glass > *:not(.div-panel):nth-child(n+10), .div-panel.active > *:nth-child(n+10) { animation-delay: 405ms; }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
     @keyframes btnSpin {
@@ -2662,7 +2658,7 @@
         </div>
 
         <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
-        <div id="div-panel-cs" class="div-panel">
+          <div id="div-panel-cs" class="div-panel active">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Input Order — Customer Service</h3>
             <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
