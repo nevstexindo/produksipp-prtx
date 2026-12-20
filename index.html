@@ -4274,11 +4274,21 @@
       recalcCsSummary();
     }
 
-    function switchProdDiv(divKey, btnEl) {
+        function switchProdDiv(divKey, btnEl) {
       document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
-      document.querySelectorAll('#tab-produksi .div-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('div-panel-' + divKey)?.classList.remove('hidden');
+      document.querySelectorAll('#tab-produksi .div-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('active');
+      });
+      const targetPanel = document.getElementById('div-panel-' + divKey);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        targetPanel.classList.add('active');
+        if (typeof window.playDivStagger === 'function') {
+          window.playDivStagger(targetPanel);
+        }
+      }
       if (divKey === 'cs' && csMasterKertas.length === 0 && csMasterKain.length === 0) {
         loadCsFormInit();
       }
@@ -5588,29 +5598,30 @@ function filterAngkaKoma(el) {
 
     document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
-        // ===== STAGGER CASCADE PER DIVISI (BERURUTAN JELAS SATU PER SATU) =====
+            // ===== STAGGER CASCADE PER DIVISI (SESUAI CLASS HTML PRONTEX) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
-      // Ambil baris/elemen utama di dalam panel saja (hindari elemen bersarang ganda)
+      // Ambil elemen-elemen utama di dalam panel sesuai struktur HTML Anda
       const items = panel.querySelectorAll(
-        'h2, h3, .div-header, .grid > div, .form-group, .acc-detail-box, #acc-detail-box, .acc-total-box, .row, .btn'
+        '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
       );
 
-      // Reset dulu semuanya ke tersembunyi
+      // 1. Reset dulu semuanya
       items.forEach((el) => {
         el.classList.remove('stagger-replay');
         el.style.animationDelay = '';
       });
 
-      void panel.offsetWidth; // paksa browser reset frame
+      // 2. Paksa browser reset frame
+      void panel.offsetWidth;
 
-      // Jalankan berurutan dengan jeda 85ms per elemen agar terlihat jelas mengalir
+      // 3. Jalankan berurutan dari atas ke bawah (jeda 75ms per baris)
       items.forEach((el, idx) => {
-        el.style.animationDelay = (idx * 85) + 'ms';
+        el.style.animationDelay = (idx * 75) + 'ms';
         el.classList.add('stagger-replay');
       });
     };
