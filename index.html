@@ -2247,6 +2247,92 @@
       animation: csStaggerCascade 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+        /* Sembunyikan select asli jika sudah dibungkus custom dropdown */
+    select.cs-native-hidden {
+      display: none !important;
+    }
+
+    /* Style Custom Dropdown seragam (persis seperti Customer Service) untuk SEMUA divisi */
+    .cs-dd-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .cs-dd-trigger {
+      width: 100%;
+      padding: 11px 36px 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f1430;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .cs-dd-trigger:hover:not(:disabled) {
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+    .cs-dd-trigger.open {
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+    .cs-dd-trigger:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #0b0f24;
+    }
+    .cs-dd-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #22d3ee;
+      font-size: 0.72rem;
+      pointer-events: none;
+      transition: transform 0.2s;
+    }
+    .cs-dd-trigger.open + .cs-dd-arrow {
+      transform: translateY(-50%) rotate(180deg);
+    }
+    .cs-dd-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: #0b1028;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      padding: 6px 0;
+      z-index: 9999;
+      display: none;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .cs-dd-menu.open {
+      display: block;
+      animation: csStaggerCascade 0.18s ease-out;
+    }
+    .cs-dd-opt {
+      padding: 10px 14px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .cs-dd-opt:hover {
+      background: rgba(34, 211, 238, 0.14);
+      color: #22d3ee;
+    }
+    .cs-dd-opt.selected {
+      background: rgba(34, 211, 238, 0.2);
+      color: #22d3ee;
+      font-weight: 700;
+    }
+
   </style>
 </head>
 <body>
@@ -2418,7 +2504,7 @@
     <!-- HEADER KANAN -->
     <div class="header">
       <div class="brand">
-        <h1 id="company-title">CV. PRONTEX SURABAYA</h1>
+        <h1 id="company-title">CV. PRONTEX SURABAYA - Print & Press Sublim</h1>
         <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
         <p id="user-greeting">Halo, Operator</p>
       </div>
@@ -4903,7 +4989,26 @@ function filterAngkaKoma(el) {
         setVal('acc-invoice', '');
         setVal('acc-cust-order', '');
         setTxt('acc-total-val', 'Rp 0');
+        const sb = document.getElementById('acc-status-bayar');
+        const mt = document.getElementById('acc-metode');
+        const dp = document.getElementById('acc-dp-nominal');
+        const sa = document.getElementById('acc-status-ambil');
+        if (sb) { sb.value = 'BELUM LUNAS'; syncCustomDropdown(sb); }
+        if (mt) { mt.value = 'CASH'; syncCustomDropdown(mt); }
+        if (dp) { dp.value = ''; }
+        if (sa) { sa.value = 'BELUM DIAMBIL'; sa.disabled = true; syncCustomDropdown(sa); }
+        if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
       }
+    }
+
+    function resetDivAccountant() {
+      document.getElementById('acc-po').value = '';
+      clearDivData('accountant');
+      const box = document.getElementById('acc-detail-box');
+      if (box) {
+        box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`;
+      }
+      if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
     }
 
     // Tampilkan Loading Skeleton di kotak rincian Accountant
@@ -4992,12 +5097,22 @@ function filterAngkaKoma(el) {
         setTxt('dl-badge-qc', 'DL: ' + (o.dlQc || '-'));
         setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
         playDivStagger('div-panel-qc');
-      } else if (div === 'accountant') {
+            } else if (div === 'accountant') {
         if (currentUser && !document.getElementById('acc-cs')?.value) {
           setVal('acc-cs', currentUser.nama || currentUser.username || '');
         }
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama || '-'} - ${o.namaOrder || '-'}`);
+
+        // Kunci Status Pengambilan kecuali PROGRESS di tab ORDER kolom B = "SELESAI"
+        const progressOrder = String(o.status || o.progress || '').trim().toUpperCase();
+        const isSelesai = progressOrder === 'SELESAI';
+        const saEl = document.getElementById('acc-status-ambil');
+        if (saEl) {
+          saEl.disabled = !isSelesai;
+          if (!isSelesai) saEl.value = 'BELUM DIAMBIL';
+          syncCustomDropdown(saEl);
+        }
 
         const box = document.getElementById('acc-detail-box');
         if (box) {
@@ -5241,6 +5356,47 @@ function filterAngkaKoma(el) {
       }
     });
 
+        // Helper universal: reset & kosongkan SEMUA input/select/preview di panel mana pun
+    function resetPanelUniversal(panel) {
+      if (!panel) return;
+
+      // 1. Jika ada fungsi reset khusus divisi, jalankan dulu
+      if (panel.id === 'div-panel-print' && typeof resetDivPrint === 'function') {
+        resetDivPrint();
+      } else if (panel.id === 'div-panel-press' && typeof resetDivPress === 'function') {
+        resetDivPress();
+      } else if (panel.id === 'div-panel-cutting' && typeof resetDivCutting === 'function') {
+        resetDivCutting();
+      } else if (panel.id === 'div-panel-qc' && typeof resetDivQc === 'function') {
+        resetDivQc();
+      } else if (panel.id === 'div-panel-accountant' && typeof resetDivAccountant === 'function') {
+        resetDivAccountant();
+      } else {
+        // 2. Fallback otomatis untuk panel / form lain mana pun di seluruh aplikasi
+        panel.querySelectorAll('input, textarea').forEach(el => {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = false;
+          } else {
+            el.value = '';
+          }
+        });
+        panel.querySelectorAll('select').forEach(sel => {
+          sel.selectedIndex = 0;
+          if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
+        });
+      }
+
+      // 3. Sinkronkan ulang semua custom dropdown di panel tersebut
+      if (typeof initAllCustomDropdowns === 'function') {
+        initAllCustomDropdowns(panel);
+      }
+
+      // 4. Putar ulang animasi STAGGER CASCADE di panel tersebut
+      if (panel.id && typeof playDivStagger === 'function') {
+        playDivStagger(panel.id);
+      }
+    }
+
     // 2) Override showAlert global agar SEMUA halaman/divisi yang masih memanggil showAlert
     //    otomatis ikut gaya Customer Service (popup warning / tombol hijau DATA BERHASIL DISIMPAN)
     window.showAlert = function (alertId, msg, isOk) {
@@ -5262,9 +5418,106 @@ function filterAngkaKoma(el) {
           btn.classList.remove('btn-save-success');
           btn.disabled = false;
           btn.textContent = defTxt;
+          resetPanelUniversal(panel);
         }, 3000);
       }
     };
+
+        // ===== 1. AUTO CUSTOM DROPDOWN UNTUK SEMUA <select> DI SELURUH APLIKASI =====
+    function syncCustomDropdown(sel) {
+      if (!sel || !sel.dataset.csddInit) return;
+      const wrap = sel.previousElementSibling;
+      if (!wrap || !wrap.classList.contains('cs-dd-wrap')) return;
+      const trigger = wrap.querySelector('.cs-dd-trigger');
+      const label = wrap.querySelector('.cs-dd-label');
+      const menu = wrap.querySelector('.cs-dd-menu');
+      const opt = sel.options[sel.selectedIndex];
+
+      if (label) label.textContent = opt ? opt.text : '';
+      if (trigger) trigger.disabled = sel.disabled;
+      if (menu) {
+        menu.querySelectorAll('.cs-dd-opt').forEach((item, idx) => {
+          item.classList.toggle('selected', idx === sel.selectedIndex);
+        });
+      }
+    }
+
+    function initAllCustomDropdowns(root = document) {
+      root.querySelectorAll('select').forEach(sel => {
+        if (sel.dataset.csddInit) {
+          syncCustomDropdown(sel);
+          return;
+        }
+        sel.dataset.csddInit = '1';
+        sel.classList.add('cs-native-hidden');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'cs-dd-wrap';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'cs-dd-trigger';
+        trigger.disabled = sel.disabled;
+
+        const label = document.createElement('span');
+        label.className = 'cs-dd-label';
+        label.textContent = sel.options[sel.selectedIndex]?.text || '';
+        trigger.appendChild(label);
+
+        const arrow = document.createElement('span');
+        arrow.className = 'cs-dd-arrow';
+        arrow.textContent = '▲';
+
+        const menu = document.createElement('div');
+        menu.className = 'cs-dd-menu';
+
+        const buildOptions = () => {
+          menu.innerHTML = '';
+          Array.from(sel.options).forEach((o, i) => {
+            const item = document.createElement('div');
+            item.className = 'cs-dd-opt' + (i === sel.selectedIndex ? ' selected' : '');
+            item.textContent = o.text;
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              sel.selectedIndex = i;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              syncCustomDropdown(sel);
+              trigger.classList.remove('open');
+              menu.classList.remove('open');
+            });
+            menu.appendChild(item);
+          });
+        };
+        buildOptions();
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (sel.disabled) return;
+          // Tutup dropdown lain yang sedang terbuka
+          document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
+            if (m !== menu) {
+              m.classList.remove('open');
+              m.parentElement.querySelector('.cs-dd-trigger')?.classList.remove('open');
+            }
+          });
+          trigger.classList.toggle('open');
+          menu.classList.toggle('open');
+        });
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(arrow);
+        wrap.appendChild(menu);
+        sel.parentNode.insertBefore(wrap, sel);
+      });
+    }
+
+    // Tutup semua dropdown saat klik di luar
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.cs-dd-menu.open').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.cs-dd-trigger.open').forEach(t => t.classList.remove('open'));
+    });
+
+    document.addEventListener('DOMContentLoaded', () => initAllCustomDropdowns());
 
   </script>
   
