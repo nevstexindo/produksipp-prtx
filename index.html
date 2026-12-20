@@ -8,6 +8,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Library Export langsung ke file PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Library Scanner QR Code (Kamera) -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
   <style>
     :root {
       --bg-dark: #07091a;
@@ -2834,6 +2837,8 @@
           <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
           <div id="acc-alert" class="alert"></div>
         </div>
+      </div>
+    </div>
 
     <!-- TAB 3: INVENTORY (LOG STOK) -->
     <div id="tab-gudang" class="tab-content hidden">
@@ -3519,10 +3524,6 @@
       document.getElementById('lkp-modal')?.classList.remove('show');
     }
 
-    function closeLembarKerja() {
-      document.getElementById('lkp-modal')?.classList.remove('show');
-    }
-
     function switchTab(tabName, btnEl) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
@@ -3899,21 +3900,6 @@
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     const formatItemHtml = (kode, nama, harga) =>
       `<span class="item-main">${kode} / ${nama}</span> <span style="color:#94a3b8;">~</span> <span class="item-price">${fmtRp(harga)}</span>`;
-
-    // Popup Warning (hanya untuk error / larangan)
-    function showWarnModal(title, actionHint) {
-      const overlay = document.getElementById('warn-modal');
-      if (!overlay) return;
-      document.getElementById('warn-modal-title').textContent = title || 'Perhatian!';
-      document.getElementById('warn-modal-desc').textContent =
-        actionHint || 'Silakan periksa kembali data Anda lalu coba lagi.';
-      overlay.classList.add('show');
-    }
-
-    function closeWarnModal() {
-      const overlay = document.getElementById('warn-modal');
-      if (overlay) overlay.classList.remove('show');
-    }
 
     // Custom Dropdown Helper
     function toggleGSelect(wrapId, e) {
@@ -4805,7 +4791,8 @@ function filterAngkaKoma(el) {
           box.innerHTML = rows.join('');
         }
       }
-
+    }
+    
     function toggleNextKainPress() {
       const b1 = parseFloat(String(document.getElementById('hs-berat-1')?.value || '0').replace(',', '.')) || 0;
       const b2 = parseFloat(String(document.getElementById('hs-berat-2')?.value || '0').replace(',', '.')) || 0;
@@ -4978,6 +4965,9 @@ function filterAngkaKoma(el) {
       </div>
     </div>
   </div>
+
+  <!-- Wadah Kamera Scanner QR Code -->
+<div id="qr-reader"></div>
 
 </body>
 </html>
