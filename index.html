@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CV. PRONTEX SURABAYA - Print & Press Sublim</title>
-  <!-- Library Scanner QR/Barcode Ringan -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Library Generator QR Code untuk Lembar Kerja Produksi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-dark: #07091a;
@@ -1741,6 +1741,218 @@
       background: rgba(232, 121, 249, 0.16);
     }
 
+        /* ===== KARTU ORDER BISA DIKLIK ===== */
+    .ord-v2 {
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ord-v2:hover {
+      transform: translateY(-2px);
+      border-color: rgba(103, 232, 249, 0.55);
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.18);
+    }
+
+    /* ===== MODAL LEMBAR KERJA PRODUKSI (LKP) ===== */
+    .lkp-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .lkp-overlay.show { display: flex; }
+
+    .lkp-wrapper {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #0f1430;
+      border: 1px solid rgba(138, 180, 255, 0.35);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .lkp-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .lkp-toolbar-title { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
+    .lkp-toolbar-actions { display: flex; gap: 8px; }
+    .lkp-btn-print {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lkp-btn-close {
+      padding: 7px 12px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lkp-scroll {
+      overflow-y: auto;
+      padding: 20px;
+      background: #1e293b;
+    }
+
+    /* Lembar Kertas A4 Putih Bersih (Siap Cetak) */
+    .lkp-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .lkp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 16px;
+    }
+    .lkp-head-left h2 { font-size: 1.25rem; font-weight: 800; color: #0f172a; letter-spacing: 0.4px; }
+    .lkp-head-left p { font-size: 0.72rem; color: #475569; margin-top: 2px; line-height: 1.35; }
+    .lkp-doc-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-radius: 4px;
+    }
+    .lkp-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      min-width: 112px;
+    }
+    .lkp-qr-box span {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .lkp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+    .lkp-field {
+      display: flex;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 4px;
+    }
+    .lkp-field-lbl { width: 120px; color: #475569; font-weight: 600; flex-shrink: 0; }
+    .lkp-field-val { color: #0f172a; font-weight: 700; }
+
+    .lkp-sec-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 5px 10px;
+      border-left: 4px solid #0f172a;
+      margin: 12px 0 8px;
+    }
+
+    .lkp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .lkp-table th, .lkp-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 9px;
+      text-align: left;
+    }
+    .lkp-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .lkp-sign-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .lkp-sign-box {
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 6px 6px 38px;
+    }
+    .lkp-sign-box strong { display: block; color: #0f172a; margin-bottom: 2px; }
+    .lkp-sign-box span { color: #64748b; font-size: 0.66rem; }
+
+    /* ===== MODE CETAK (HANYA TAMPILKAN LEMBAR KERJA A4) ===== */
+    @media print {
+      body * { visibility: hidden !important; }
+      #lkp-modal, #lkp-modal .lkp-sheet, #lkp-modal .lkp-sheet * {
+        visibility: visible !important;
+      }
+      #lkp-modal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #lkp-modal .lkp-wrapper {
+        max-width: none !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+      #lkp-modal .lkp-toolbar { display: none !important; }
+      #lkp-modal .lkp-scroll { padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      #lkp-modal .lkp-sheet { box-shadow: none !important; padding: 12mm !important; border-radius: 0 !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2691,7 +2903,7 @@
         }).join('');
 
         return `
-          <div class="ord-v2 ${cardCls}">
+          <div class="ord-v2 ${cardCls}" onclick="openLembarKerja('${o.noOrder}')" title="Buka Lembar Kerja Produksi">
             <div class="ord-v2-top">
               <div>
                 <div class="ord-v2-name">${o.nama || '-'}</div>
@@ -2708,6 +2920,116 @@
           </div>
         `;
       }).join('');
+    }
+
+        // ===== LEMBAR KERJA PRODUKSI (LKP) + QR CODE =====
+    function openLembarKerja(noOrder) {
+      const o = allOrders.find(item => String(item.noOrder) === String(noOrder));
+      if (!o) return;
+
+      const sheet = document.getElementById('lkp-sheet-content');
+      if (!sheet) return;
+
+      const kainRows = (o.kainList && o.kainList.length > 0)
+        ? o.kainList.map((k, idx) => `
+            <tr>
+              <td>Kain ${idx + 1}</td>
+              <td>${k.nama || '-'}</td>
+              <td style="text-align:center;"><strong>${k.berat || 0} KG</strong></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" style="text-align:center; color:#64748b;">Tidak ada kain / Khusus Print</td></tr>`;
+
+      sheet.innerHTML = `
+        <div class="lkp-head">
+          <div class="lkp-head-left">
+            <h2>CV. PRONTEX SURABAYA</h2>
+            <p>Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
+            <span class="lkp-doc-badge">LEMBAR KERJA PRODUKSI (LKP)</span>
+          </div>
+          <div class="lkp-qr-box">
+            <div id="lkp-qr-canvas"></div>
+            <span>${o.noOrder || '-'}</span>
+          </div>
+        </div>
+
+        <div class="lkp-grid">
+          <div class="lkp-field"><span class="lkp-field-lbl">No. Order / PO</span><span class="lkp-field-val">${o.noOrder || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Tanggal Order</span><span class="lkp-field-val">${o.tglOrder || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Customer</span><span class="lkp-field-val">${o.nama || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Deadline QC</span><span class="lkp-field-val" style="color:#b91c1c;">${o.deadline || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Nama Order / Tim</span><span class="lkp-field-val">${o.namaOrder || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">No. Invoice</span><span class="lkp-field-val">${o.invoice || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Jenis Produksi</span><span class="lkp-field-val">${o.produksi || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Prioritas / Mesin</span><span class="lkp-field-val">${o.keterangan || '-'} • ${o.mesin || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Admin / CS</span><span class="lkp-field-val">${o.admin || '-'}</span></div>
+          <div class="lkp-field"><span class="lkp-field-lbl">Estimasi Hari</span><span class="lkp-field-val">${o.waktuHari || '-'} Hari Kerja</span></div>
+        </div>
+
+        <div class="lkp-sec-title">Spesifikasi Bahan &amp; Target</div>
+        <table class="lkp-table">
+          <thead>
+            <tr>
+              <th style="width:110px;">Kategori</th>
+              <th>Nama Bahan</th>
+              <th style="width:140px; text-align:center;">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Kertas Sublim</td>
+              <td>${o.kertas || '-'}</td>
+              <td style="text-align:center;"><strong>${o.panjang || 0} M</strong></td>
+            </tr>
+            ${kainRows}
+          </tbody>
+        </table>
+
+        <div class="lkp-sec-title">Jadwal &amp; Checkpoint Divisi (Scan QR Saat Mulai/Selesai)</div>
+        <table class="lkp-table">
+          <thead>
+            <tr>
+              <th>Divisi</th>
+              <th style="width:130px; text-align:center;">Target Selesai</th>
+              <th style="width:120px; text-align:center;">Hasil Aktual</th>
+              <th>Catatan / Kendala</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. PRINT</strong></td><td style="text-align:center;">${o.dlPrint || '-'}</td><td></td><td></td></tr>
+            <tr><td><strong>2. HEAT PRESS</strong></td><td style="text-align:center;">${o.dlPress || '-'}</td><td></td><td></td></tr>
+            <tr><td><strong>3. CUTTING LASER</strong></td><td style="text-align:center;">${o.dlCut || '-'}</td><td></td><td></td></tr>
+            <tr><td><strong>4. QC / PACKING</strong></td><td style="text-align:center;">${o.dlQc || '-'}</td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="lkp-sign-row">
+          <div class="lkp-sign-box"><strong>Operator Print</strong><span>Paraf &amp; Tgl</span></div>
+          <div class="lkp-sign-box"><strong>Operator Press</strong><span>Paraf &amp; Tgl</span></div>
+          <div class="lkp-sign-box"><strong>Operator Cutting</strong><span>Paraf &amp; Tgl</span></div>
+          <div class="lkp-sign-box"><strong>Quality Control</strong><span>Paraf &amp; Tgl</span></div>
+        </div>
+      `;
+
+      // Generate QR Code unik dari Nomor Order
+      const qrEl = document.getElementById('lkp-qr-canvas');
+      if (qrEl && typeof QRCode !== 'undefined') {
+        qrEl.innerHTML = '';
+        new QRCode(qrEl, {
+          text: String(o.noOrder || ''),
+          width: 96,
+          height: 96,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      document.getElementById('lkp-modal').classList.add('show');
+    }
+
+    function closeLembarKerja() {
+      document.getElementById('lkp-modal')?.classList.remove('show');
     }
 
     function switchTab(tabName, btnEl) {
@@ -3899,6 +4221,22 @@ function filterAngkaKoma(el) {
       <div class="warn-title" id="warn-modal-title">Perhatian!</div>
       <div class="warn-desc" id="warn-modal-desc">Terjadi kesalahan.</div>
       <button type="button" class="warn-btn" onclick="closeWarnModal()">Mengerti</button>
+    </div>
+  </div>
+
+    <!-- MODAL LEMBAR KERJA PRODUKSI (LKP) -->
+  <div id="lkp-modal" class="lkp-overlay" onclick="if(event.target===this) closeLembarKerja()">
+    <div class="lkp-wrapper">
+      <div class="lkp-toolbar">
+        <div class="lkp-toolbar-title">🖨️ Lembar Kerja Produksi</div>
+        <div class="lkp-toolbar-actions">
+          <button type="button" class="lkp-btn-print" onclick="window.print()">🖨️ Cetak / Print</button>
+          <button type="button" class="lkp-btn-close" onclick="closeLembarKerja()">✕ Tutup</button>
+        </div>
+      </div>
+      <div class="lkp-scroll">
+        <div class="lkp-sheet" id="lkp-sheet-content"></div>
+      </div>
     </div>
   </div>
 
