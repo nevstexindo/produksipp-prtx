@@ -2384,6 +2384,31 @@
       justify-content: center;
     }
 
+        @keyframes divSlideUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .div-panel.active > * {
+      opacity: 0;
+      animation: divSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .div-panel.active > *:nth-child(1) { animation-delay: 0ms; }
+    .div-panel.active > *:nth-child(2) { animation-delay: 40ms; }
+    .div-panel.active > *:nth-child(3) { animation-delay: 80ms; }
+    .div-panel.active > *:nth-child(4) { animation-delay: 120ms; }
+    .div-panel.active > *:nth-child(5) { animation-delay: 160ms; }
+    .div-panel.active > *:nth-child(6) { animation-delay: 200ms; }
+    .div-panel.active > *:nth-child(7) { animation-delay: 240ms; }
+    .div-panel.active > *:nth-child(8) { animation-delay: 280ms; }
+
   </style>
 </head>
 <body>
@@ -4274,27 +4299,19 @@
       recalcCsSummary();
     }
 
-    function switchProdDiv(divKey, btnEl) {
+        function switchProdDiv(divKey, btnEl) {
       document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
 
       document.querySelectorAll('#tab-produksi .div-panel').forEach(p => {
         p.classList.add('hidden');
         p.classList.remove('active');
-        // Bersihkan class animasi lama saat tab ditutup agar tidak berkedip/jeda saat dibuka lagi
-        p.querySelectorAll('.stagger-replay').forEach(el => {
-          el.classList.remove('stagger-replay');
-          el.style.animationDelay = '';
-        });
       });
 
       const targetPanel = document.getElementById('div-panel-' + divKey);
       if (targetPanel) {
         targetPanel.classList.remove('hidden');
         targetPanel.classList.add('active');
-        if (typeof window.playDivStagger === 'function') {
-          window.playDivStagger(targetPanel);
-        }
       }
       if (divKey === 'cs' && csMasterKertas.length === 0 && csMasterKain.length === 0) {
         loadCsFormInit();
