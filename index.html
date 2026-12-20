@@ -2333,6 +2333,16 @@
       font-weight: 700;
     }
 
+      /* Gradasi ungu ke cyan persis seperti gambar untuk teks "Print & Press Sublim" */
+    .brand-grad-sub {
+      background: linear-gradient(90deg, #c084fc 0%, #818cf8 48%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      font-weight: 700;
+    }
+
   </style>
 </head>
 <body>
@@ -2504,7 +2514,7 @@
     <!-- HEADER KANAN -->
     <div class="header">
       <div class="brand">
-        <h1 id="company-title">CV. PRONTEX SURABAYA - Print & Press Sublim</h1>
+        <h1 id="company-title">CV. PRONTEX SURABAYA <span class="brand-grad-sub"> - Print &amp; Press Sublim</span></h1>
         <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
         <p id="user-greeting">Halo, Operator</p>
       </div>
@@ -3298,7 +3308,8 @@
       try {
         const res = await callApi({ action: 'init' });
         if (res.ok) {
-          document.getElementById('company-title').textContent = res.company;
+          const nama = res.company || 'CV. PRONTEX SURABAYA';
+          document.getElementById('company-title').innerHTML = `${nama} <span class="brand-grad-sub">- Print &amp; Press Sublim</span>`;
           maxFotoLimit = res.maxFoto || 3;
           document.querySelectorAll('.max-foto-lbl').forEach(el => el.textContent = maxFotoLimit);
         }
