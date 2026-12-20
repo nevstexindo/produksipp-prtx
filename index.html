@@ -2130,7 +2130,7 @@
       color: #f8fafc;
     }
 
-        .acc-total-card {
+    .acc-total-card {
       margin-top: 10px;
       padding: 13px 16px;
       border-radius: 12px;
@@ -2147,25 +2147,34 @@
       letter-spacing: 0.5px;
       color: #a7f3d0;
     }
+    /* Nominal ESTIMASI TOTAL TAGIHAN -> CYAN tema (tulisan label tetap #a7f3d0) */
     .acc-total-card .val {
       font-size: 1.18rem;
       font-weight: 800;
-      color: #34d399;
+      color: #22d3ee; /* Cyan tema */
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
     }
+    /* Nominal harga Rp 0 -> Merah tema */
+    .acc-prc.acc-zero {
+      color: #f87171 !important; /* Merah tema */
+    }
+    /* Warna tulisan isian kolom INVOICE -> Pink tema */
+    #acc-invoice {
+      color: #f472b6 !important; /* Pink tema */
+      font-weight: 600;
+    }
+    /* Kunci baris status tetap 1 baris (tidak turun ke baris 2) */
     .acc-status-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
     }
-    .acc-status-row.has-extra {
-      grid-template-columns: 1fr 1fr 1fr;
+    .acc-status-row.has-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    @media (max-width: 640px) {
-      .acc-status-row,
-      .acc-status-row.has-extra {
-        grid-template-columns: 1fr;
-      }
+    .acc-status-row.has-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
   </style>
@@ -4805,21 +4814,23 @@ function filterAngkaKoma(el) {
         const box = document.getElementById('acc-detail-box');
         if (box) {
           const rows = [];
+          const hrgKertas = Number(o.hargaKertas) || 0;
           rows.push(`
             <div class="acc-line">
               <span class="acc-name">${o.kertas || 'Kertas'}</span>
               <span class="acc-qty">${o.panjang || 0} M</span>
-              <span class="acc-prc">${fmtRp(o.hargaKertas || 0)}</span>
+              <span class="acc-prc ${hrgKertas === 0 ? 'acc-zero' : ''}">${fmtRp(hrgKertas)}</span>
             </div>
           `);
 
           if (o.kainList && o.kainList.length > 0) {
             o.kainList.forEach(k => {
+              const hrgKain = Number(k.harga) || 0;
               rows.push(`
                 <div class="acc-line">
                   <span class="acc-name">${k.nama || 'Kain'}</span>
                   <span class="acc-qty">${k.berat || 0} KG</span>
-                  <span class="acc-prc">${fmtRp(k.harga || 0)}</span>
+                  <span class="acc-prc ${hrgKain === 0 ? 'acc-zero' : ''}">${fmtRp(hrgKain)}</span>
                 </div>
               `);
             });
@@ -4843,7 +4854,7 @@ function filterAngkaKoma(el) {
       }
     }
 
-        function onChangeAccStatusBayar() {
+    function onChangeAccStatusBayar() {
       const st = document.getElementById('acc-status-bayar')?.value || 'BELUM LUNAS';
       const metodeWrap = document.getElementById('acc-metode-wrap');
       const dpWrap = document.getElementById('acc-dp-wrap');
@@ -4856,8 +4867,11 @@ function filterAngkaKoma(el) {
       metodeWrap?.classList.toggle('hidden', !(isLunas || isDp));
       // Nominal DP hanya muncul saat DP
       dpWrap?.classList.toggle('hidden', !isDp);
-      // Grid menyesuaikan (1fr 1fr 1fr saat LUNAS, atau auto wrap saat DP)
-      row?.classList.toggle('has-extra', isLunas || isDp);
+
+      // Kunci tetap 1 baris: 4 kolom saat DP, 3 kolom saat LUNAS, 2 kolom saat BELUM LUNAS
+      row?.classList.remove('has-extra', 'has-3', 'has-4');
+      if (isDp) row?.classList.add('has-4');
+      else if (isLunas) row?.classList.add('has-3');
     }
 
     function formatAccDpInput(el) {
