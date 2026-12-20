@@ -4274,13 +4274,20 @@
       recalcCsSummary();
     }
 
-        function switchProdDiv(divKey, btnEl) {
+    function switchProdDiv(divKey, btnEl) {
       document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
+
       document.querySelectorAll('#tab-produksi .div-panel').forEach(p => {
         p.classList.add('hidden');
         p.classList.remove('active');
+        // Bersihkan class animasi lama saat tab ditutup agar tidak berkedip/jeda saat dibuka lagi
+        p.querySelectorAll('.stagger-replay').forEach(el => {
+          el.classList.remove('stagger-replay');
+          el.style.animationDelay = '';
+        });
       });
+
       const targetPanel = document.getElementById('div-panel-' + divKey);
       if (targetPanel) {
         targetPanel.classList.remove('hidden');
