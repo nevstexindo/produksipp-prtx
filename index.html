@@ -1639,6 +1639,28 @@
       cursor: not-allowed !important;
     }
 
+    @keyframes csStaggerCascade {
+      0% {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .div-panel.stagger-in .grid-2,
+    .div-panel.stagger-in .cs-kain-row,
+    .div-panel.stagger-in .mp-header,
+    .div-panel.stagger-in .acc-detail-box,
+    .div-panel.stagger-in .acc-total-card,
+    .div-panel.stagger-in .acc-status-row,
+    .div-panel.stagger-in .btn {
+      opacity: 0;
+      animation: csStaggerCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
       /* ===== KOTAK UPLOAD GAMBAR LAYOUT (DRAG & DROP / KLIK) ===== */
     .cs-dropzone {
       border: 1.5px dashed rgba(103, 232, 249, 0.45);
@@ -2221,8 +2243,8 @@
     }
     /* Animasi stagger cascade khusus baris rincian saat PO ditemukan */
     #acc-detail-box .acc-line.stagger-item {
-     opacity: 0;
-     animation: prtxCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      opacity: 0;
+      animation: csStaggerCascade 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
         /* Sembunyikan select asli jika sudah dibungkus custom dropdown */
@@ -2292,7 +2314,7 @@
     }
     .cs-dd-menu.open {
       display: block;
-      animation: prtxCascade 0.18s ease-out;
+      animation: csStaggerCascade 0.18s ease-out;
     }
     .cs-dd-opt {
       padding: 10px 14px;
@@ -2321,36 +2343,21 @@
       font-weight: 700;
     }
 
-            /* ===== 1 ANIMASI STAGGER CASCADE SERAGAM (AMAN & TIDAK PERNAH HILANG) ===== */
-    @keyframes prtxCascade {
-      from {
+          /* ===== ANIMASI STAGGER CASCADE (JELAS BERURUTAN & HALUS) ===== */
+    @keyframes csStaggerCascade {
+      0% {
         opacity: 0;
-        transform: translate3d(0, 12px, 0);
+        transform: translate3d(0, 22px, 0);
       }
-      to {
+      100% {
         opacity: 1;
         transform: translate3d(0, 0, 0);
       }
     }
-
-    /* Jangan sembunyikan wadah .div-panel itu sendiri */
-    .tab-reveal .glass > *:not(.div-panel),
-    .div-panel.active > *,
     .stagger-replay {
+      opacity: 0;
       will-change: transform, opacity;
-      animation: prtxCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .tab-reveal .glass > *:not(.div-panel):nth-child(1), .div-panel.active > *:nth-child(1) { animation-delay: 0ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(2), .div-panel.active > *:nth-child(2) { animation-delay: 45ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(3), .div-panel.active > *:nth-child(3) { animation-delay: 90ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(4), .div-panel.active > *:nth-child(4) { animation-delay: 135ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(5), .div-panel.active > *:nth-child(5) { animation-delay: 180ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(6), .div-panel.active > *:nth-child(6) { animation-delay: 225ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(7), .div-panel.active > *:nth-child(7) { animation-delay: 270ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(8), .div-panel.active > *:nth-child(8) { animation-delay: 315ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(9), .div-panel.active > *:nth-child(9) { animation-delay: 360ms; }
-    .tab-reveal .glass > *:not(.div-panel):nth-child(n+10), .div-panel.active > *:nth-child(n+10) { animation-delay: 405ms;
+      animation: csStaggerCascade 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* ===== 2. SPINNER & ANIMASI TITIK UNTUK TOMBOL "Sedang Menyimpan..." ===== */
@@ -2375,6 +2382,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+        @keyframes divSlideUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     .div-panel.active > * {
@@ -2659,7 +2677,7 @@
         </div>
 
         <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
-          <div id="div-panel-cs" class="div-panel active">
+        <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Input Order — Customer Service</h3>
             <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
@@ -5639,25 +5657,28 @@ function filterAngkaKoma(el) {
       }, true); // true = capture phase, jalan PALING AWAL sebelum fungsi onclick apa pun
     })();
 
-          // ===== STAGGER CASCADE PER DIVISI (SELARAS 45ms) =====
+          // ===== STAGGER CASCADE PER DIVISI (HALUS TANPA JEDA) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
         : panelOrId;
       if (!panel) return;
 
+      // Ambil hanya elemen yang benar-benar terlihat (abaikan .hidden / display:none)
       const items = Array.from(panel.querySelectorAll(
         '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
       )).filter(el => !el.classList.contains('hidden') && el.offsetParent !== null);
 
+      // 1. Reset animasi sebelumnya
       items.forEach((el) => {
         el.classList.remove('stagger-replay');
         el.style.animationDelay = '';
       });
 
+      // 2. Jalankan di frame berikutnya tanpa forced reflow (cegah jeda di tab Accountant)
       requestAnimationFrame(() => {
         items.forEach((el, idx) => {
-          el.style.animationDelay = (idx * 45) + 'ms';
+          el.style.animationDelay = (idx * 85) + 'ms';
           el.classList.add('stagger-replay');
         });
       });
