@@ -3910,7 +3910,7 @@ textarea::placeholder {
         const namaOrd = String(o.namaOrder || '-').toUpperCase();
 
         return `
-          <div class="ord-v2 ${cardCls}" onclick="openLembarKerja('${safeNoOrder}')" title="Buka Lembar Kerja Produksi">
+          <div class="ord-v2 ${cardCls}" data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
             <div class="ord-v2-top">
               <div>
                 <div class="ord-v2-name">${namaCust} — ${namaOrd}</div>
@@ -4056,6 +4056,7 @@ function openLembarKerja(noOrder) {
     `<div class="sign-box"><div class="div-name">QC</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlQc || o.deadline)}</div></div>`
   ].filter(Boolean);
 
+  const invoiceVal = (!o.invoice || String(o.invoice).trim() === '-') ? '' : String(o.invoice).trim().toUpperCase();
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(String(o.noOrder || ''))}`;
   const catatanText = String(o.catatan || '').toUpperCase();
   const deadlineText = fmtDeadlineLkp(o.deadline);
@@ -4211,11 +4212,12 @@ function openLembarKerja(noOrder) {
 </html>`;
 
   const win = window.open('', '_blank');
-  if (win) {
-    win.document.open();
-    win.document.write(htmlDoc);
-    win.document.close();
+  if (!win) {
+    return showWarnModal('Popup Diblokir', 'Izinkan popup/tab baru di browser atau aplikasi untuk membuka Lembar Kerja Produksi.');
   }
+  win.document.open();
+  win.document.write(htmlDoc);
+  win.document.close();
 }
 
 function saveLkpToPdf() {
