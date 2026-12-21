@@ -4007,7 +4007,7 @@ function openLembarKerja(noOrder) {
   let layoutHtml = `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
   if (layoutUrls.length > 0) {
     layoutHtml = layoutUrls.map(u =>
-      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:380px; object-fit:contain; border-radius:4px; margin:2px 0;">`
+      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:410px; object-fit:contain; border-radius:4px; margin:2px 0;">`
     ).join('');
   }
 
@@ -4031,10 +4031,15 @@ function openLembarKerja(noOrder) {
       align-items: center;
     }
 
-    /* Reset body saat mode Save PDF agar benar-benar rata tengah di kertas A4 */
+    /* Reset html & body saat Save PDF agar pas 100% di kertas A4 tanpa geser/terpotong */
+    html.is-exporting-pdf,
     body.is-exporting-pdf {
+      width: 210mm !important;
+      height: 296mm !important;
+      margin: 0 !important;
       padding: 0 !important;
       background: #ffffff !important;
+      overflow: hidden !important;
       display: block !important;
     }
     body.is-exporting-pdf .lkp-toolbar {
@@ -4078,7 +4083,7 @@ function openLembarKerja(noOrder) {
       flex-direction: column;
     }
 
-    /* HEADER (Lebih rapi, logo & judul diperbesar) */
+    /* HEADER */
     .lkp-header {
       background: #0d1333;
       padding: 14px 20px;
@@ -4092,7 +4097,7 @@ function openLembarKerja(noOrder) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .lkp-brand-row {
       display: flex;
@@ -4100,7 +4105,7 @@ function openLembarKerja(noOrder) {
       gap: 16px;
     }
     .lkp-logo {
-      height: 54px; /* Diperbesar */
+      height: 54px;
       width: auto;
       object-fit: contain;
       filter: brightness(0) invert(1);
@@ -4120,7 +4125,7 @@ function openLembarKerja(noOrder) {
       background: transparent;
     }
     .lkp-badge-txt {
-      font-size: 15px; /* Diperbesar */
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.9px;
       background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
@@ -4129,6 +4134,7 @@ function openLembarKerja(noOrder) {
       color: transparent;
     }
 
+    /* 3 kotak atas ditarik sedikit lebih tinggi */
     .lkp-meta-cards {
       display: grid;
       grid-template-columns: 1.1fr 1.6fr 0.9fr;
@@ -4137,7 +4143,11 @@ function openLembarKerja(noOrder) {
     .meta-card {
       background: transparent;
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 10px 12px;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       color: #ffffff;
     }
     .meta-card .lbl {
@@ -4191,7 +4201,7 @@ function openLembarKerja(noOrder) {
       background: #ffffff !important;
     }
     .lkp-page.pdf-mode .lkp-logo {
-      filter: brightness(0) !important;
+      filter: none !important; /* Warna hitam sudah diterapkan langsung via canvas */
     }
     .lkp-page.pdf-mode .lkp-divider {
       background: #cbd5e1 !important;
@@ -4213,7 +4223,7 @@ function openLembarKerja(noOrder) {
       -webkit-background-clip: initial !important;
       background-clip: initial !important;
       color: #0f172a !important;
-      font-size: 19px !important; /* Lebih besar saat PDF */
+      font-size: 19px !important;
     }
     .lkp-page.pdf-mode .lkp-qr-box {
       border: 1.5px solid #cbd5e1 !important;
@@ -4288,9 +4298,9 @@ function openLembarKerja(noOrder) {
       border-left: 1px solid rgba(255,255,255,0.2);
     }
 
-    /* Footer TTD & Total (Dilebarkan ke atas sedikit) */
+    /* Footer TTD & Total (tetap pas seperti sebelumnya) */
     .lkp-footer {
-      padding: 10px 20px 10px;
+      padding: 10px 20px 8px;
       display: flex;
       justify-content: space-between;
       align-items: stretch;
@@ -4311,7 +4321,7 @@ function openLembarKerja(noOrder) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 70px; /* Lebih tinggi */
+      min-height: 70px;
     }
     .sign-box .div-name { font-size: 9.5px; font-weight: 800; color: #0f172a; }
     .sign-box .div-dl { font-size: 8.5px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 3px; }
@@ -4331,25 +4341,25 @@ function openLembarKerja(noOrder) {
     .total-box .t-lbl { font-size: 8.5px; font-weight: 800; color: #15803d; letter-spacing: 0.4px; }
     .total-box .t-val { font-size: 19px; font-weight: 900; color: #0f766e; margin-top: 3px; }
 
-    /* Kotak Catatan (Dilebarkan ke atas sedikit) */
+    /* Kotak Catatan (dikembalikan ramping) */
     .lkp-catatan-wrap {
-      padding: 0 20px 14px;
+      padding: 0 20px 12px;
     }
     .lkp-catatan-box {
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      padding: 8px 14px;
-      min-height: 76px; /* Lebih tinggi */
+      padding: 6px 12px;
+      min-height: 48px;
       background: #ffffff;
     }
     .lkp-catatan-lbl {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #dc2626;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .lkp-catatan-val {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       color: #0f172a;
       white-space: pre-wrap;
@@ -4454,38 +4464,58 @@ function openLembarKerja(noOrder) {
   </div>
 
   <script>
-        function saveLkpAsPdf() {
+    function saveLkpAsPdf() {
       const el = document.getElementById('lkp-page-content');
       if (!el) return;
 
+      const logoImg = el.querySelector('.lkp-logo');
+      const originalLogoSrc = logoImg ? logoImg.src : '';
+
+      // Ubah logo putih menjadi hitam langsung via piksel canvas
+      const turnLogoBlack = () => new Promise((resolve) => {
+        if (!logoImg || !logoImg.complete || logoImg.naturalWidth === 0) return resolve();
+        try {
+          const c = document.createElement('canvas');
+          c.width = logoImg.naturalWidth;
+          c.height = logoImg.naturalHeight;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(logoImg, 0, 0);
+          ctx.globalCompositeOperation = 'source-in';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, c.width, c.height);
+          logoImg.src = c.toDataURL('image/png');
+        } catch (e) {}
+        resolve();
+      });
+
+      document.documentElement.classList.add('is-exporting-pdf');
       document.body.classList.add('is-exporting-pdf');
       el.classList.add('pdf-mode');
       window.scrollTo(0, 0);
 
-      const opt = {
-        margin:       0,
-        filename:     'LKP-${String(o.noOrder || 'PRONTEX').toUpperCase()}.pdf',
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#ffffff',
-          scrollX: 0,
-          scrollY: 0,
-          x: 0,
-          y: 0
-        },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak:    { mode: 'avoid-all' }
-      };
+      turnLogoBlack().then(() => {
+        const opt = {
+          margin:       0,
+          filename:     'LKP-${String(o.noOrder || 'PRONTEX').toUpperCase()}.pdf',
+          image:        { type: 'jpeg', quality: 0.98 },
+          html2canvas:  {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff'
+          },
+          jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak:    { mode: 'avoid-all' }
+        };
 
-      html2pdf().set(opt).from(el).save().then(() => {
+        return html2pdf().set(opt).from(el).save();
+      }).finally(() => {
+        if (logoImg && originalLogoSrc) logoImg.src = originalLogoSrc;
         el.classList.remove('pdf-mode');
         document.body.classList.remove('is-exporting-pdf');
+        document.documentElement.classList.remove('is-exporting-pdf');
       });
     }
-
   <\/script>
 </body>
 </html>`;
@@ -4498,48 +4528,48 @@ function openLembarKerja(noOrder) {
   }
 }
 
-    function saveLkpToPdf() {
-      const element = document.getElementById('lkp-sheet-content');
-      const btn = document.getElementById('btn-lkp-save-pdf');
-      if (!element || typeof html2pdf === 'undefined') {
-        return showWarnModal('Library PDF Belum Siap', 'Pastikan koneksi internet aktif untuk memuat fitur Save to PDF.');
-      }
+function saveLkpToPdf() {
+  const element = document.getElementById('lkp-sheet-content');
+  const btn = document.getElementById('btn-lkp-save-pdf');
+  if (!element || typeof html2pdf === 'undefined') {
+    return showWarnModal('Library PDF Belum Siap', 'Pastikan koneksi internet aktif untuk memuat fitur Save to PDF.');
+  }
 
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ Menyimpan PDF...';
-      }
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Menyimpan PDF...';
+  }
 
-      // Aktifkan banner putih polos sementara untuk hasil PDF
-      element.classList.add('pdf-mode');
+  // Aktifkan banner putih polos sementara untuk hasil PDF
+  element.classList.add('pdf-mode');
 
-      const opt = {
-        margin: [6, 6, 6, 6],
-        filename: `LKP_${currentLkpNoOrder}.pdf`,
-        image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
+  const opt = {
+    margin: [6, 6, 6, 6],
+    filename: `LKP_${currentLkpNoOrder}.pdf`,
+    image: { type: 'jpeg', quality: 0.96 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
 
-      html2pdf().set(opt).from(element).save().then(() => {
-        element.classList.remove('pdf-mode');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '📄 Save to PDF';
-        }
-      }).catch(() => {
-        element.classList.remove('pdf-mode');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '📄 Save to PDF';
-        }
-        showWarnModal('Gagal Export PDF', 'Terjadi kendala saat membuat file PDF. Pastikan gambar layout sudah termuat.');
-      });
+  html2pdf().set(opt).from(element).save().then(() => {
+    element.classList.remove('pdf-mode');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '📄 Save to PDF';
     }
-
-    function closeLembarKerja() {
-      document.getElementById('lkp-modal')?.classList.remove('show');
+  }).catch(() => {
+    element.classList.remove('pdf-mode');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '📄 Save to PDF';
     }
+    showWarnModal('Gagal Export PDF', 'Terjadi kendala saat membuat file PDF. Pastikan gambar layout sudah termuat.');
+  });
+}
+
+function closeLembarKerja() {
+  document.getElementById('lkp-modal')?.classList.remove('show');
+}
 
     function switchTab(tabName, btnEl) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
