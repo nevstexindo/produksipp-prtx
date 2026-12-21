@@ -4332,6 +4332,9 @@
         const poVal = (document.getElementById('acc-po')?.value || '').trim();
         if (!poVal) clearDivData('accountant');
       }
+      if (typeof playDivStagger === 'function' && targetPanel) {
+        playDivStagger(targetPanel);
+      }
     }
 
     async function loadCsFormInit() {
@@ -5216,8 +5219,7 @@ function filterAngkaKoma(el) {
         if (sbEl) { sbEl.disabled = false; syncCustomDropdown(sbEl); }
         if (mtEl) { mtEl.disabled = false; syncCustomDropdown(mtEl); }
         if (dpEl) { dpEl.disabled = false; }
-        if (btnAcc) { btnAcc.disabled = false; 
-        }
+        if (btnAcc) { btnAcc.disabled = false; }
         
         const box = document.getElementById('acc-detail-box');
         if (box) {
@@ -5261,6 +5263,7 @@ function filterAngkaKoma(el) {
 
         const totalEl = document.getElementById('acc-total-val');
         if (totalEl) totalEl.textContent = fmtRp(o.totalTagihan || 0);
+        playDivStagger('div-panel-accountant');
       }
     }
 
@@ -5682,7 +5685,7 @@ function filterAngkaKoma(el) {
       }, true); // true = capture phase, jalan PALING AWAL sebelum fungsi onclick apa pun
     })();
 
-          // ===== STAGGER CASCADE PER DIVISI (HALUS TANPA JEDA) =====
+    // ===== STAGGER CASCADE PER DIVISI (HALUS TANPA JEDA) =====
     window.playDivStagger = function (panelOrId) {
       const panel = typeof panelOrId === 'string'
         ? document.getElementById(panelOrId)
