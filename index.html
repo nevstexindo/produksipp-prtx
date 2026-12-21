@@ -1323,6 +1323,30 @@
       color: #fff;
     }
 
+    #prod-div-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-shrink: 0 !important;
+  min-height: 42px;
+  padding: 2px 2px 10px 2px !important;
+  margin-bottom: 14px !important;
+  scrollbar-width: none;
+}
+#prod-div-tabs::-webkit-scrollbar {
+  display: none;
+}
+#prod-div-tabs .div-tab-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+  line-height: 1.2;
+}
+
     /* Ukuran font label lebih kecil dari isi input */
     #div-panel-cs label {
       font-size: 0.76rem;
@@ -2857,25 +2881,7 @@ textarea::placeholder {
         <!-- TAB 2: PRODUCTION (DIVISI BERDASARKAN ROLE) -->
     <div id="tab-produksi" class="tab-content hidden">
       <div class="glass">
-        <style>
-          #prod-div-tabs {
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            overflow-x: auto !important;
-            gap: 6px !important;
-            padding-bottom: 4px !important;
-            scrollbar-width: none !important;
-          }
-          #prod-div-tabs::-webkit-scrollbar {
-            display: none !important;
-          }
-          #prod-div-tabs .div-tab-btn {
-            white-space: nowrap !important;
-            flex-shrink: 0 !important;
-            padding: 7px 12px !important;
-            font-size: 11px !important;
-          }
-        </style>
+        
         <!-- Sub-Tab Divisi (Muncul semua untuk IAN / TEAM LEADER, terkunci sesuai role untuk karyawan) -->
         <div id="prod-div-tabs" class="div-tabs">
           <button type="button" class="div-tab-btn active" data-div="cs" onclick="switchProdDiv('cs', this)">Customer Service</button>
