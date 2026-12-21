@@ -4454,7 +4454,7 @@ function openLembarKerja(noOrder) {
   </div>
 
   <script>
-    function saveLkpAsPdf() {
+        function saveLkpAsPdf() {
       const el = document.getElementById('lkp-page-content');
       if (!el) return;
 
@@ -4473,7 +4473,8 @@ function openLembarKerja(noOrder) {
           backgroundColor: '#ffffff',
           scrollX: 0,
           scrollY: 0,
-          windowWidth: el.offsetWidth
+          x: 0,
+          y: 0
         },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: 'avoid-all' }
@@ -4484,6 +4485,7 @@ function openLembarKerja(noOrder) {
         document.body.classList.remove('is-exporting-pdf');
       });
     }
+
   <\/script>
 </body>
 </html>`;
