@@ -3939,7 +3939,7 @@ function openLembarKerja(noOrder) {
     return `<span style="color:${color};">Rp ${val.toLocaleString('id-ID')}</span>`;
   };
 
-  // Build Baris Tabel Spesifikasi Item
+  // Build Baris Tabel Spesifikasi Item (Isi: Spesifikasi Kiri, QTY Kanan, Harga Kanan)
   let itemsHtml = '';
 
   if (o.kertas && o.kertas !== '-') {
@@ -3948,10 +3948,10 @@ function openLembarKerja(noOrder) {
     const satuanKertas = qtyKertas > 0 ? Math.round(totalKertas / qtyKertas) : 0;
     itemsHtml += `
       <tr>
-        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; color:#0f172a; font-weight:600;">
+        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:left; color:#0f172a; font-weight:600;">
           ${o.kertas} <span style="font-weight:600;">~ ${fmtRpColored(satuanKertas, '#64748b')}</span>
         </td>
-        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:center; color:#0f172a; font-weight:700;">${qtyKertas} M</td>
+        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; color:#0f172a; font-weight:700;">${qtyKertas} M</td>
         <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; font-weight:700;">${fmtRpColored(totalKertas)}</td>
       </tr>`;
   }
@@ -3963,10 +3963,10 @@ function openLembarKerja(noOrder) {
       const satuanKain = qtyKain > 0 ? Math.round(totalKain / qtyKain) : 0;
       itemsHtml += `
         <tr>
-          <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; color:#0f172a; font-weight:600;">
+          <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:left; color:#0f172a; font-weight:600;">
             ${k.nama || '-'} <span style="font-weight:600;">~ ${fmtRpColored(satuanKain, '#64748b')}</span>
           </td>
-          <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:center; color:#0f172a; font-weight:700;">${qtyKain} KG</td>
+          <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; color:#0f172a; font-weight:700;">${qtyKain} KG</td>
           <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; font-weight:700;">${fmtRpColored(totalKain)}</td>
         </tr>`;
     });
@@ -3981,10 +3981,10 @@ function openLembarKerja(noOrder) {
       : (satuanCut > 0 ? Math.round((totalCut / satuanCut) * 100) / 100 : Number(o.panjang || 0));
     itemsHtml += `
       <tr>
-        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; color:#0f172a; font-weight:600;">
+        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:left; color:#0f172a; font-weight:600;">
           CUTTING LASER <span style="font-weight:600;">~ ${fmtRpColored(satuanCut, '#64748b')}</span>
         </td>
-        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:center; color:#0f172a; font-weight:700;">${qtyCut} M</td>
+        <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; color:#0f172a; font-weight:700;">${qtyCut} M</td>
         <td style="padding:5px 10px; border-bottom:1px solid #e2e8f0; font-size:10.5px; text-align:right; font-weight:700;">${fmtRpColored(totalCut)}</td>
       </tr>`;
   }
@@ -4000,12 +4000,12 @@ function openLembarKerja(noOrder) {
       : url;
   };
 
-  // Gambar Layout dengan crossorigin agar ikut ter-render di PDF
+  // TANPA crossorigin="anonymous" agar gambar Google Drive tidak diblokir
   const layoutUrls = Array.isArray(o.gambarLinks) ? o.gambarLinks : [];
   let layoutHtml = `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
   if (layoutUrls.length > 0) {
     layoutHtml = layoutUrls.map(u =>
-      `<img src="${toDirectImg(u)}" crossorigin="anonymous" alt="Gambar Layout" style="max-width:100%; max-height:420px; object-fit:contain; border-radius:4px; margin:2px 0;">`
+      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:420px; object-fit:contain; border-radius:4px; margin:2px 0;">`
     ).join('');
   }
 
@@ -4048,10 +4048,11 @@ function openLembarKerja(noOrder) {
     .btn-close { background: #ef4444; color: #ffffff; }
     .btn-close:hover { background: #dc2626; }
 
-    /* Pas 1 Halaman A4 (296mm agar tidak meluber ke page 2) */
+    /* Pas 1 Halaman A4 & Rata Tengah */
     .lkp-page {
       width: 210mm;
       height: 296mm;
+      margin: 0 auto;
       background: #ffffff;
       box-shadow: 0 4px 18px rgba(0,0,0,0.15);
       overflow: hidden;
@@ -4059,19 +4060,20 @@ function openLembarKerja(noOrder) {
       flex-direction: column;
     }
 
-    /* HEADER (Tampilan Layar Aplikasi: Gelap, Logo Putih) */
+    /* HEADER (Tampilan Aplikasi: Gelap, Logo Putih) */
     .lkp-header {
       background: #0d1333;
       padding: 12px 18px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: stretch; /* Agar kiri & QR sejajar bawah */
       gap: 14px;
     }
     .lkp-header-left {
       flex: 1;
       display: flex;
       flex-direction: column;
+      justify-content: space-between; /* Dorong 3 kotak ke paling bawah sejajar QR */
       gap: 10px;
     }
     .lkp-brand-row {
@@ -4083,7 +4085,7 @@ function openLembarKerja(noOrder) {
       height: 44px;
       width: auto;
       object-fit: contain;
-      filter: brightness(0) invert(1); /* PUTIH di tampilan aplikasi */
+      filter: brightness(0) invert(1); /* PUTIH di aplikasi */
     }
     .lkp-divider {
       width: 1.5px;
@@ -4147,6 +4149,9 @@ function openLembarKerja(noOrder) {
       border-radius: 8px;
       flex-shrink: 0;
       border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .lkp-qr-box img {
       width: 125px;
@@ -4154,7 +4159,7 @@ function openLembarKerja(noOrder) {
       display: block;
     }
 
-    /* Garis Pemisah Gradasi (seperti tulisan PRINT & PRESS SUBLIM) */
+    /* Garis Pemisah Gradasi */
     .lkp-grad-line {
       height: 3.5px;
       width: 100%;
@@ -4164,10 +4169,10 @@ function openLembarKerja(noOrder) {
 
     /* === MODE KHUSUS SAAT SAVE TO PDF === */
     .lkp-page.pdf-mode .lkp-header {
-      background: #ffffff !important; /* Hilangkan background gelap header */
+      background: #ffffff !important;
     }
     .lkp-page.pdf-mode .lkp-logo {
-      filter: brightness(0) !important; /* Ubah logo jadi HITAM saat Save PDF */
+      filter: brightness(0) !important; /* Logo HITAM */
     }
     .lkp-page.pdf-mode .lkp-divider {
       background: #cbd5e1 !important;
@@ -4178,16 +4183,23 @@ function openLembarKerja(noOrder) {
     .lkp-page.pdf-mode .meta-card .val {
       color: #0f172a !important;
     }
-    /* Cegah bug kotak blok gradasi di html2canvas saat Save PDF */
+    /* PDF: Hilangkan kotak badge & buat teks hitam lebih besar */
     .lkp-page.pdf-mode .lkp-badge {
-      background: #ffffff !important;
-      border: 1.5px solid #60a5fa !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 0 !important;
     }
     .lkp-page.pdf-mode .lkp-badge-txt {
       background: none !important;
       -webkit-background-clip: initial !important;
       background-clip: initial !important;
-      color: #3b82f6 !important;
+      color: #0f172a !important;
+      font-size: 16px !important;
+    }
+    /* PDF: Beri kotak border pada QR Code */
+    .lkp-page.pdf-mode .lkp-qr-box {
+      border: 1.5px solid #cbd5e1 !important;
     }
 
     /* BODY */
@@ -4253,7 +4265,7 @@ function openLembarKerja(noOrder) {
       font-size: 9.5px;
       font-weight: 700;
       padding: 6px 10px;
-      text-align: left;
+      text-align: center; /* Semua judul rata tengah */
       letter-spacing: 0.4px;
     }
 
@@ -4285,19 +4297,21 @@ function openLembarKerja(noOrder) {
     .sign-box .div-name { font-size: 9px; font-weight: 800; color: #0f172a; }
     .sign-box .div-dl { font-size: 8px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 2px; }
 
+    /* Kotak Estimasi Total Biaya Rata Tengah & Nominal Lebih Besar */
     .total-box {
       border: 1.5px solid #16a34a;
       background: #f0fdf4;
       border-radius: 8px;
       padding: 6px 14px;
-      min-width: 165px;
+      min-width: 175px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: flex-end;
+      align-items: center;
+      text-align: center;
     }
     .total-box .t-lbl { font-size: 8.5px; font-weight: 800; color: #15803d; letter-spacing: 0.4px; }
-    .total-box .t-val { font-size: 15px; font-weight: 900; color: #0f766e; margin-top: 2px; }
+    .total-box .t-val { font-size: 19px; font-weight: 900; color: #0f766e; margin-top: 2px; }
 
     /* Kotak Catatan Paling Bawah */
     .lkp-catatan-wrap {
@@ -4334,7 +4348,7 @@ function openLembarKerja(noOrder) {
     <div class="lkp-header">
       <div class="lkp-header-left">
         <div class="lkp-brand-row">
-          <img class="lkp-logo" src="${logoUrl}" crossorigin="anonymous" onerror="this.onerror=null;this.src='${logoFallback}';" alt="PRONTEX">
+          <img class="lkp-logo" src="${logoUrl}" onerror="this.onerror=null;this.src='${logoFallback}';" alt="PRONTEX">
           <div class="lkp-divider"></div>
           <div class="lkp-badge"><span class="lkp-badge-txt">LEMBAR KERJA PRODUKSI</span></div>
         </div>
@@ -4354,7 +4368,7 @@ function openLembarKerja(noOrder) {
         </div>
       </div>
       <div class="lkp-qr-box">
-        <img src="${qrImgUrl}" crossorigin="anonymous" alt="QR">
+        <img src="${qrImgUrl}" alt="QR">
       </div>
     </div>
 
@@ -4379,8 +4393,8 @@ function openLembarKerja(noOrder) {
         <thead>
           <tr>
             <th>SPESIFIKASI ITEM</th>
-            <th style="width:70px; text-align:center;">QTY</th>
-            <th style="width:120px; text-align:right;">HARGA</th>
+            <th style="width:80px;">QTY</th>
+            <th style="width:125px;">HARGA</th>
           </tr>
         </thead>
         <tbody>
@@ -4427,14 +4441,13 @@ function openLembarKerja(noOrder) {
       const el = document.getElementById('lkp-page-content');
       if (!el) return;
 
-      // Aktifkan mode PDF: background header hilang, logo jadi hitam, teks badge tidak ngeblok
       el.classList.add('pdf-mode');
 
       const opt = {
         margin:       0,
         filename:     'LKP-${String(o.noOrder || 'PRONTEX').toUpperCase()}.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
+        html2canvas:  { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: 'avoid-all' }
       };
