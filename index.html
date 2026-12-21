@@ -2778,6 +2778,62 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+    /* Fix permanen popup kalender #cal-popover agar solid & selalu di atas */
+#cal-popover,
+#cal-popover.show {
+  background: #0b1224 !important;
+  background-color: #0b1224 !important;
+  opacity: 1 !important;
+  z-index: 999999 !important;
+  isolation: isolate !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Jika header/tombol kalender berada di dalam wrapper yang punya z-index rendah */
+.mp-header,
+.cal-wrap,
+.cal-popover-wrap {
+  position: relative;
+  z-index: 9999 !important;
+}
+
+    /* =========================================================
+   FIX TAB PRODUKSI: ANGKAT FIELD YANG SEDANG DIBUKA KE ATAS
+   ========================================================= */
+/* Angkat wrapper/kolom mana pun yang di dalamnya ada dropdown sedang terbuka */
+div:has(> .g-select.open),
+.form-group:has(.g-select.open),
+.cs-field:has(.g-select.open),
+.field:has(.g-select.open) {
+  position: relative !important;
+  z-index: 99999 !important;
+  transform: none !important; /* Lepas kunci stacking context dari animasi cascade */
+  isolation: isolate !important;
+}
+
+/* Pastikan dropdown dan seluruh isinya selalu solid di atas label/field bawahnya */
+.g-select.open {
+  position: relative !important;
+  z-index: 999999 !important;
+}
+
+.g-select.open > div:last-child,
+.g-select.open .g-select-menu,
+.g-select.open .g-select-list,
+.g-select.open .g-select-options {
+  position: absolute !important;
+  background: #0b1224 !important;
+  background-color: #0b1224 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 999999 !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.92) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
   </style>
 </head>
 <body>
@@ -3876,8 +3932,24 @@ function renderCustomCalendar() {
     }
 
     if (!rekapDl[ymdDl]) rekapDl[ymdDl] = { m: 0, kg: 0 };
-    rekapDl[ymdDl].m += parseFloat(String(o.kertas || o.KERTAS || 0).replace(',', '.')) || 0;
-    rekapDl[ymdDl].kg += parseFloat(String(o.kain || o.KAIN || 0).replace(',', '.')) || 0;
+
+    // Cek variasi nama properti kertas (M) dan kain (KG) dari data orderan
+    const mVal =
+      o.kertas ?? o.KERTAS ??
+      o.panjangKertas ?? o.panjang_kertas ??
+      o.kertasM ?? o.kertas_m ??
+      o.jumlahKertas ?? o.jumlah_kertas ??
+      o.meter ?? o.m ?? 0;
+
+    const kgVal =
+      o.kain ?? o.KAIN ??
+      o.beratKain ?? o.berat_kain ??
+      o.kainKg ?? o.kain_kg ??
+      o.jumlahKain ?? o.jumlah_kain ??
+      o.kg ?? 0;
+
+    rekapDl[ymdDl].m += parseFloat(String(mVal).replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+    rekapDl[ymdDl].kg += parseFloat(String(kgVal).replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
   });
 
   const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
@@ -3917,53 +3989,53 @@ function renderCustomCalendar() {
   grid.innerHTML = html;
 }
 
-    function pickCalDate(ymd) {
-      onDateFilterChange(ymd);
-      document.getElementById('cal-popover')?.classList.remove('show');
-    }
+function pickCalDate(ymd) {
+  onDateFilterChange(ymd);
+  document.getElementById('cal-popover')?.classList.remove('show');
+}
 
-    function pickCalPrev(d) {
-      changeCalMonth(-1);
-      pickCalDate(toYMD(calViewYear, calViewMonth, d));
-    }
+function pickCalPrev(d) {
+  changeCalMonth(-1);
+  pickCalDate(toYMD(calViewYear, calViewMonth, d));
+}
 
-    function pickCalNext(d) {
-      changeCalMonth(1);
-      pickCalDate(toYMD(calViewYear, calViewMonth, d));
-    }
+function pickCalNext(d) {
+  changeCalMonth(1);
+  pickCalDate(toYMD(calViewYear, calViewMonth, d));
+}
 
-    function pickCalToday() {
-      const now = new Date();
-      pickCalDate(toYMD(now.getFullYear(), now.getMonth(), now.getDate()));
-    }
+function pickCalToday() {
+  const now = new Date();
+  pickCalDate(toYMD(now.getFullYear(), now.getMonth(), now.getDate()));
+}
 
-    function clearCalFilter() {
-      onDateFilterChange('');
-      document.getElementById('cal-popover')?.classList.remove('show');
-    }
+function clearCalFilter() {
+  onDateFilterChange('');
+  document.getElementById('cal-popover')?.classList.remove('show');
+}
 
-    document.addEventListener('click', (e) => {
-      const wrap = document.getElementById('cal-wrap');
-      const pop = document.getElementById('cal-popover');
-      if (wrap && pop && !wrap.contains(e.target)) {
-        pop.classList.remove('show');
-      }
-    });
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('cal-wrap');
+  const pop = document.getElementById('cal-popover');
+  if (wrap && pop && !wrap.contains(e.target)) {
+    pop.classList.remove('show');
+  }
+});
 
-    function onDateFilterChange(val) {
-      selectedFilterDate = val || '';
-      const btn = document.getElementById('btn-cal-label');
-      if (btn) {
-        if (selectedFilterDate) {
-          btn.textContent = `📅 ${formatYMDtoDMY(selectedFilterDate)}`;
-          btn.classList.add('active');
-        } else {
-          btn.textContent = '📅 Kalender';
-          btn.classList.remove('active');
-        }
-      }
-      renderOrderList();
+function onDateFilterChange(val) {
+  selectedFilterDate = val || '';
+  const btn = document.getElementById('btn-cal-label');
+  if (btn) {
+    if (selectedFilterDate) {
+      btn.textContent = `📅 ${formatYMDtoDMY(selectedFilterDate)}`;
+      btn.classList.add('active');
+    } else {
+      btn.textContent = '📅 Kalender';
+      btn.classList.remove('active');
     }
+  }
+  renderOrderList();
+}
 
     // Klik REFRESH: reset filter kalender kembali ke hari ini & ambil data terbaru
     function resetAndRefreshOrders() {
