@@ -1127,6 +1127,37 @@
           inset 0 1px 0 rgba(255, 255, 255, 0.35);
       }
 
+          .ord-v2-specs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ord-pay-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .ord-pay-badge.lunas {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .ord-pay-badge.dp {
+      background: rgba(168, 85, 247, 0.22);
+      color: #d8b4fe;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+    }
+    .ord-pay-badge.belum {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
       .sidebar-footer {
         padding-right: 14px;
         margin-top: 20px;
@@ -3651,6 +3682,17 @@
           return `<div class="step-node ${nodeCls}"><span class="step-dot"></span><span>${s}</span></div>${lineHtml}`;
         }).join('');
 
+        const stBayar = String(o.statusBayar || '').toUpperCase().trim();
+        let payBadgeHtml = '';
+        if (stBayar.includes('LUNAS') && !stBayar.includes('BELUM')) {
+          payBadgeHtml = `<span class="ord-pay-badge lunas">LUNAS</span>`;
+        } else if (stBayar === 'DP') {
+          const dpRp = o.dpNominal ? 'Rp ' + Number(o.dpNominal).toLocaleString('id-ID') : 'Rp 0';
+          payBadgeHtml = `<span class="ord-pay-badge dp">DP ${dpRp}</span>`;
+        } else {
+          payBadgeHtml = `<span class="ord-pay-badge belum">BELUM LUNAS</span>`;
+        }
+
         return `
           <div class="ord-v2 ${cardCls}" onclick="openLembarKerja('${o.noOrder}')" title="Buka Lembar Kerja Produksi">
             <div class="ord-v2-top">
@@ -3660,10 +3702,13 @@
               </div>
               <span class="ord-v2-badge ${badgeCls}">${badgeTxt}</span>
             </div>
-            <div class="ord-v2-specs">
-              <span>Kertas: <strong>${o.panjang || 0} M</strong></span>
-              <span>Kain: <strong>${o.berat || 0} KG</strong></span>
-              <span class="ord-v2-dl">Deadline: ${o.deadline || '-'}</span>
+            <div class="ord-v2-specs-row">
+              <div class="ord-v2-specs">
+                <span>Kertas: <strong>${o.panjang || 0} M</strong></span>
+                <span>Kain: <strong>${o.berat || 0} KG</strong></span>
+                <span class="ord-v2-dl">Deadline: ${o.deadline || '-'}</span>
+              </div>
+              ${payBadgeHtml}
             </div>
             <div class="stepper">${stepperHtml}</div>
           </div>
