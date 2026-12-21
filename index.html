@@ -2163,18 +2163,31 @@
       color: #f472b6 !important; /* Pink tema */
       font-weight: 600;
     }
-    /* Kunci baris status tetap 1 baris (tidak turun ke baris 2) */
+      /* Fix stacking context agar dropdown Status Pembayaran & Pengambilan selalu di ATAS tombol Simpan */
     .acc-status-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
+      position: relative;
+      z-index: 40;
     }
     .acc-status-row.has-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .acc-status-row.has-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #div-panel-accountant .cs-dd-wrap {
+      position: relative;
+      z-index: 45;
+    }
+    #div-panel-accountant .cs-dd-menu.open {
+      z-index: 99999 !important;
+    }
+    #btn-save-acc {
+      position: relative;
+      z-index: 1;
     }
 
         /* Matikan background putih autofill browser di SEMUA input & textarea */
@@ -4298,7 +4311,7 @@
       recalcCsSummary();
     }
 
-        function switchProdDiv(divKey, btnEl) {
+    function switchProdDiv(divKey, btnEl) {
       document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
 
@@ -4314,6 +4327,10 @@
       }
       if (divKey === 'cs' && csMasterKertas.length === 0 && csMasterKain.length === 0) {
         loadCsFormInit();
+      }
+      if (divKey === 'accountant') {
+        const poVal = (document.getElementById('acc-po')?.value || '').trim();
+        if (!poVal) clearDivData('accountant');
       }
     }
 
@@ -5070,22 +5087,25 @@ function filterAngkaKoma(el) {
       } else if (div === 'qc') {
         setTxt('dl-badge-qc', 'DL: -');
         setVal('qc-info', '');
-      } else if (div === 'accountant') {
-        setVal('acc-cs', '');
-        setVal('acc-invoice', '');
-        setVal('acc-cust-order', '');
-        setTxt('acc-total-val', 'Rp 0');
-        const sb = document.getElementById('acc-status-bayar');
-        const mt = document.getElementById('acc-metode');
-        const dp = document.getElementById('acc-dp-nominal');
-        const sa = document.getElementById('acc-status-ambil');
-        if (sb) { sb.value = 'BELUM LUNAS'; syncCustomDropdown(sb); }
-        if (mt) { mt.value = 'CASH'; syncCustomDropdown(mt); }
-        if (dp) { dp.value = ''; }
-        if (sa) { sa.value = 'BELUM DIAMBIL'; sa.disabled = true; syncCustomDropdown(sa); }
-        if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
-      }
+          // Di dalam clearDivData(div) — ganti blok } else if (div === 'accountant') { ... }
+    } else if (div === 'accountant') {
+      setVal('acc-cs', '');
+      setVal('acc-invoice', '');
+      setVal('acc-cust-order', '');
+      setTxt('acc-total-val', 'Rp 0');
+      const sb = document.getElementById('acc-status-bayar');
+      const mt = document.getElementById('acc-metode');
+      const dp = document.getElementById('acc-dp-nominal');
+      const sa = document.getElementById('acc-status-ambil');
+      const btnAcc = document.getElementById('btn-save-acc');
+      if (sb) { sb.value = 'BELUM LUNAS'; sb.disabled = true; syncCustomDropdown(sb); }
+      if (mt) { mt.value = 'CASH'; mt.disabled = true; syncCustomDropdown(mt); }
+      if (dp) { dp.value = ''; dp.disabled = true; }
+      if (sa) { sa.value = 'BELUM DIAMBIL'; sa.disabled = true; syncCustomDropdown(sa); }
+      if (btnAcc) { btnAcc.disabled = true; }
+      if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
     }
+  }
 
     function resetDivAccountant() {
       document.getElementById('acc-po').value = '';
@@ -5188,16 +5208,17 @@ function filterAngkaKoma(el) {
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama || '-'} - ${o.namaOrder || '-'}`);
 
-        // Kunci Status Pengambilan kecuali PROGRESS di tab ORDER kolom B = "SELESAI"
-        const progressOrder = String(o.status || o.progress || '').trim().toUpperCase();
-        const isSelesai = progressOrder === 'SELESAI';
-        const saEl = document.getElementById('acc-status-ambil');
-        if (saEl) {
-          saEl.disabled = !isSelesai;
-          if (!isSelesai) saEl.value = 'BELUM DIAMBIL';
-          syncCustomDropdown(saEl);
+        // Aktifkan kontrol karena data PO ditemukan
+        const sbEl = document.getElementById('acc-status-bayar');
+        const mtEl = document.getElementById('acc-metode');
+        const dpEl = document.getElementById('acc-dp-nominal');
+        const btnAcc = document.getElementById('btn-save-acc');
+        if (sbEl) { sbEl.disabled = false; syncCustomDropdown(sbEl); }
+        if (mtEl) { mtEl.disabled = false; syncCustomDropdown(mtEl); }
+        if (dpEl) { dpEl.disabled = false; }
+        if (btnAcc) { btnAcc.disabled = false; 
         }
-
+        
         const box = document.getElementById('acc-detail-box');
         if (box) {
           const rows = [];
@@ -5405,6 +5426,10 @@ function filterAngkaKoma(el) {
       const statusBayar = document.getElementById('acc-status-bayar').value;
       const dpRaw = document.getElementById('acc-dp-nominal')?.value || '0';
       const dpNominal = Number(String(dpRaw).replace(/\D/g, '')) || 0;
+
+      if (statusBayar === 'DP' && dpNominal <= 0) {
+        return showAlert('acc-alert', 'Nominal DP wajib diisi lebih dari Rp 0.', false);
+      }
 
       const res = await callApi({
         action: 'updateTagihan',
