@@ -2591,6 +2591,8 @@ textarea::placeholder {
 
 /* Class khusus untuk teks biasa (alamat, sapaan, pesan kosong, loading, info) */
 .text-normal,
+.company-address,
+#order-list-container > div,
 .mp-empty,
 .upload-hint,
 .alert,
@@ -4071,20 +4073,20 @@ function openLembarKerja(noOrder) {
     .btn-close { background: #ef4444; color: #fff; }
     .lkp-page { width: 210mm; height: 296mm; margin: 0 auto; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,0.15); overflow: hidden; display: flex; flex-direction: column; }
     .lkp-header { background: #0d1333; padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; }
-    .lkp-header-left { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .lkp-header-left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
     .lkp-brand-row { display: flex; align-items: center; gap: 16px; }
     .lkp-logo { height: 54px; width: auto; object-fit: contain; filter: brightness(0) invert(1); }
     .lkp-divider { width: 1.5px; height: 40px; background: rgba(255,255,255,0.45); }
     .lkp-badge { display: inline-block; padding: 6px 20px; border-radius: 999px; border: 1.5px solid #60a5fa; }
     .lkp-badge-txt { font-size: 15px; font-weight: 800; letter-spacing: 0.9px; background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .lkp-meta-cards { display: grid; grid-template-columns: 1.1fr 1.6fr 0.9fr; gap: 10px; }
-    .meta-card { border-radius: 8px; padding: 8px 12px; min-height: 50px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+    .lkp-meta-cards { display: grid; grid-template-columns: 1.05fr minmax(0, 1.5fr) 0.95fr; gap: 10px; width: 100%; }
+    .meta-card { min-width: 0; border-radius: 8px; padding: 8px 12px; min-height: 50px; display: flex; flex-direction: column; justify-content: center; color: #fff; overflow: hidden; }
     .meta-card .lbl { font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.75); margin-bottom: 2px; }
-    .meta-card .val { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-card .val { font-size: 11.5px; font-weight: 800; white-space: normal; word-break: break-word; overflow-wrap: anywhere; line-height: 1.25; }
     .card-blue { border: 1.5px solid #3b82f6; border-left: 5px solid #3b82f6; }
     .card-green { border: 1.5px solid #22c55e; border-left: 5px solid #22c55e; }
     .card-red { border: 1.5px solid #ef4444; border-left: 5px solid #ef4444; }
-    .lkp-qr-box { background: #fff; padding: 4px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; }
+    .lkp-qr-box { flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; }
     .lkp-qr-box img { width: 125px; height: 125px; display: block; }
     .lkp-grad-line { height: 3.5px; width: 100%; background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%); }
     .lkp-page.pdf-mode { box-shadow: none !important; margin: 0 !important; padding: 8mm !important; }
@@ -4112,10 +4114,6 @@ function openLembarKerja(noOrder) {
     .total-box { border: 1.5px solid #16a34a; background: #f0fdf4; border-radius: 8px; padding: 8px 14px; min-width: 175px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
     .total-box .t-lbl { font-size: 8.5px; font-weight: 800; color: #15803d; }
     .total-box .t-val { font-size: 19px; font-weight: 900; color: #0f766e; margin-top: 3px; }
-    .lkp-catatan-wrap { padding: 0 20px 12px; }
-    .lkp-catatan-box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; }
-    .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
-    .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
     .lkp-page.pdf-mode .lkp-divider { background: #cbd5e1 !important; width: 1.5px !important; height: 40px !important; display: block !important; }
     .lkp-kain-strip { display: grid; gap: 8px; margin-bottom: 2px; }
     .lkp-kain-card { border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
@@ -4125,11 +4123,11 @@ function openLembarKerja(noOrder) {
     .lkp-fill-dots { flex: 1; min-width: 24px; border-bottom: 1.2px dotted #64748b; transform: translateY(-2px); }
     .lkp-fill-unit { font-size: 8.5px; font-weight: 800; color: #64748b; white-space: nowrap; }
 
-    .lkp-catatan-wrap { padding: 0 20px 12px; display: flex; gap: 10px; align-items: stretch; }
-    .lkp-catatan-box { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; }
+    .lkp-catatan-wrap { padding: 0 20px 12px; display: flex; gap: 10px; align-items: stretch; width: 100%; overflow: hidden; }
+    .lkp-catatan-box { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; overflow: hidden; }
     .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
-    .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
-    .lkp-kertas-box { width: 175px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: center; gap: 6px; }
+    .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+    .lkp-kertas-box { width: 175px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: center; gap: 6px; }
     .lkp-kertas-lbl { font-size: 9px; font-weight: 900; color: #0f172a; white-space: nowrap; }
 
   </style>
