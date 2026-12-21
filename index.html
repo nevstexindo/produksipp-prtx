@@ -4050,10 +4050,10 @@ function openLembarKerja(noOrder) {
   const showPress = prodNorm.includes('PRESS');
   const showCut = prodNorm.includes('CUT');
   const signCards = [
-    `<div class="sign-box"><div class="div-name">PRINT</div><div class="div-dl">DL: ${fmtDeadlineLkp(o.dlPrint || o.deadline)}</div></div>`,
-    showPress ? `<div class="sign-box"><div class="div-name">PRESS</div><div class="div-dl">DL: ${fmtDeadlineLkp(o.dlPress || o.deadline)}</div></div>` : '',
-    showCut ? `<div class="sign-box"><div class="div-name">CUTTING</div><div class="div-dl">DL: ${fmtDeadlineLkp(o.dlCut || o.deadline)}</div></div>` : '',
-    `<div class="sign-box"><div class="div-name">QC</div><div class="div-dl">DL: ${fmtDeadlineLkp(o.dlQc || o.deadline)}</div></div>`
+    `<div class="sign-box"><div class="div-name">PRINT</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlPrint || o.deadline)}</div></div>`,
+    showPress ? `<div class="sign-box"><div class="div-name">PRESS</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlPress || o.deadline)}</div></div>` : '',
+    showCut ? `<div class="sign-box"><div class="div-name">CUTTING</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlCut || o.deadline)}</div></div>` : '',
+    `<div class="sign-box"><div class="div-name">QC</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlQc || o.deadline)}</div></div>`
   ].filter(Boolean);
 
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(String(o.noOrder || ''))}`;
@@ -4085,7 +4085,7 @@ function openLembarKerja(noOrder) {
     .lkp-badge { display: inline-block; padding: 6px 20px; border-radius: 999px; border: 1.5px solid #60a5fa; }
     .lkp-badge-txt { font-size: 15px; font-weight: 800; letter-spacing: 0.9px; background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .lkp-meta-cards { display: grid; grid-template-columns: 1.1fr 1.6fr 0.9fr; gap: 10px; }
-    .meta-card { border-radius: 8px; padding: 10px 12px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+    .meta-card { border-radius: 8px; padding: 8px 12px; min-height: 50px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
     .meta-card .lbl { font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.75); margin-bottom: 2px; }
     .meta-card .val { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-blue { border: 1.5px solid #3b82f6; border-left: 5px solid #3b82f6; }
@@ -4108,14 +4108,14 @@ function openLembarKerja(noOrder) {
     .info-lbl { color: #64748b; font-weight: 700; }
     .info-val { color: #0f172a; font-weight: 800; }
     .layout-box { border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 5mm; background: #fff; flex: 1; min-height: 260px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .layout-box img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+    .layout-box img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
     .spec-table { width: 100%; border-collapse: collapse; border: 1px solid #cbd5e1; }
     .spec-table th { background: #0d1333; color: #fff; font-size: 9.5px; font-weight: 700; padding: 7px 10px; }
     .lkp-footer { padding: 10px 20px 8px; display: flex; gap: 10px; border-top: 1px solid #e2e8f0; }
     .sign-boxes { display: grid; grid-template-columns: repeat(${signCards.length}, minmax(0, 1fr)); gap: 8px; flex: 1; }
     .sign-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 70px; }
     .sign-box .div-name { font-size: 9.5px; font-weight: 800; color: #0f172a; }
-    .sign-box .div-dl { font-size: 8.5px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 3px; }
+    .sign-box .div-dl { font-size: 8.5px; font-style: italic; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 3px; }
     .total-box { border: 1.5px solid #16a34a; background: #f0fdf4; border-radius: 8px; padding: 8px 14px; min-width: 175px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
     .total-box .t-lbl { font-size: 8.5px; font-weight: 800; color: #15803d; }
     .total-box .t-val { font-size: 19px; font-weight: 900; color: #0f766e; margin-top: 3px; }
@@ -4123,6 +4123,8 @@ function openLembarKerja(noOrder) {
     .lkp-catatan-box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; }
     .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
     .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
+    .lkp-page.pdf-mode .lkp-divider { background: #cbd5e1 !important; width: 1.5px !important; height: 40px !important; display: block !important; }
+
   </style>
 </head>
 <body>
@@ -4151,7 +4153,7 @@ function openLembarKerja(noOrder) {
       <div class="info-grid">
         <div class="info-row"><span class="info-lbl">ADMIN / CS</span><span class="info-val">${String(o.admin || '-').toUpperCase()}</span></div>
         <div class="info-row"><span class="info-lbl">JENIS PRODUKSI</span><span class="info-val">${String(o.produksi || '-').toUpperCase()}</span></div>
-        <div class="info-row"><span class="info-lbl">NO. INVOICE</span><span class="info-val">${String(o.invoice || '-').toUpperCase()}</span></div>
+        <div class="info-row"><span class="info-lbl">NO. INVOICE</span><span class="info-val">${invoiceVal}</span></div>
         <div class="info-row"><span class="info-lbl">JENIS MESIN</span><span class="info-val">${mesinHtml}</span></div>
         <div class="info-row"><span class="info-lbl">PRIORITAS</span><span class="info-val">${prioritasHtml}</span></div>
         <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder || '-').toUpperCase()}</span></div>
