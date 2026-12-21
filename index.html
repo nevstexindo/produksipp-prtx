@@ -4012,6 +4012,17 @@ function openLembarKerja(noOrder) {
   }
 
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(String(o.noOrder || ''))}`;
+    const fmtDeadlineLkp = (val) => {
+    const raw = String(val || '').trim();
+    if (!raw || raw === '-') return '-';
+    const m = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (!m) return raw.toUpperCase();
+    const d = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    if (isNaN(d.getTime())) return raw.toUpperCase();
+    const hari = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+    const bulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+    return `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+  };
   const catatanText = String(o.catatan || '').toUpperCase();
 
   const htmlDoc = `<!DOCTYPE html>
@@ -4196,7 +4207,7 @@ function openLembarKerja(noOrder) {
     .lkp-page.pdf-mode {
     box-shadow: none !important;
      margin: 0 !important;
-     padding: 10mm !important; /* <-- JARAK 1 CM KANAN KIRI ATAS BAWAH */
+     padding: 13mm !important; /* <-- JARAK 1,3 CM KANAN KIRI ATAS BAWAH */
     }
     .lkp-page.pdf-mode .lkp-header {
       background: #ffffff !important;
@@ -4394,7 +4405,7 @@ function openLembarKerja(noOrder) {
         </div>
         <div class="lkp-meta-cards">
           <div class="meta-card card-blue">
-            <div class="lbl">NO. PREORDER / PO</div>
+            <div class="lbl">NO. ORDER</div>
             <div class="val">${String(o.noOrder || '-').toUpperCase()}</div>
           </div>
           <div class="meta-card card-green">
@@ -4402,7 +4413,7 @@ function openLembarKerja(noOrder) {
             <div class="val">${String(o.nama || '-').toUpperCase()} — ${String(o.namaOrder || '-').toUpperCase()}</div>
           </div>
           <div class="meta-card card-red">
-            <div class="lbl">DEADLINE QC</div>
+            <div class="lbl">DEADLINE</div>
             <div class="val">${String(o.deadline || '-').toUpperCase()}</div>
           </div>
         </div>
