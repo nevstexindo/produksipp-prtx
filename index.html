@@ -4057,24 +4057,7 @@
       }
     }
 
-      // Generate QR Code unik dari Nomor Order
-      const qrEl = document.getElementById('lkp-qr-canvas');
-      if (qrEl && typeof QRCode !== 'undefined') {
-        qrEl.innerHTML = '';
-        new QRCode(qrEl, {
-          text: String(o.noOrder || ''),
-          width: 82,
-          height: 82,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      }
-
-      document.getElementById('lkp-modal').classList.add('show');
-    }
-
-        function saveLkpToPdf() {
+    function saveLkpToPdf() {
       const element = document.getElementById('lkp-sheet-content');
       const btn = document.getElementById('btn-lkp-save-pdf');
       if (!element || typeof html2pdf === 'undefined') {
