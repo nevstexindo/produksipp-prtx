@@ -1739,17 +1739,6 @@
       cursor: not-allowed !important;
     }
 
-    @keyframes csStaggerCascade {
-      0% {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
     .div-panel.stagger-in .grid-2,
     .div-panel.stagger-in .cs-kain-row,
     .div-panel.stagger-in .mp-header,
@@ -2608,22 +2597,6 @@ textarea::placeholder {
 .acc-empty-box {
   text-transform: none !important;
 }
-
-    .btn-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #ffffff;
-  border-radius: 50%;
-  animation: btnSpin 0.7s linear infinite;
-  vertical-align: middle;
-  margin-right: 6px;
-}
-@keyframes btnSpin {
-  to { transform: rotate(360deg); }
-}
-
 
   </style>
 </head>
@@ -4070,10 +4043,6 @@ function openLembarKerja(noOrder) {
     .map(k => String(k?.nama || '').trim().toUpperCase())
     .filter(Boolean)
     .slice(0, 3);
-  const kainItems = (Array.isArray(o.kainList) ? o.kainList : [])
-    .map(k => String(k?.nama || '').trim().toUpperCase())
-    .filter(Boolean)
-    .slice(0, 3);
 
   const kainStripHtml = kainItems.length > 0
     ? `<div class="lkp-kain-strip" style="grid-template-columns: repeat(${kainItems.length}, minmax(0, 1fr));">` +
@@ -4215,6 +4184,7 @@ function openLembarKerja(noOrder) {
         <span class="lkp-fill-unit">M</span>
       </div>
     </div>
+  </div>
 
   <script>
     function saveLkpAsPdf() {
@@ -4705,7 +4675,7 @@ function closeLembarKerja() {
       }
     }
 
-    function pickGSelect(wrapId, hiddenId, val, labelHtml) {
+        function pickGSelect(wrapId, hiddenId, val, labelHtml, ev) {
       const wrap = document.getElementById(wrapId);
       const trigger = wrap?.querySelector('.g-select-trigger');
       const hidden = document.getElementById(hiddenId);
@@ -4715,8 +4685,10 @@ function closeLembarKerja() {
       }
       if (hidden) hidden.value = val;
       wrap?.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
-      if (typeof event !== 'undefined' && event && event.currentTarget) {
-        event.currentTarget.classList.add('selected');
+      const e = ev || window.event;
+      const target = e ? e.currentTarget : null;
+      if (target) {
+        target.classList.add('selected');
       }
       wrap?.classList.remove('open');
       const p = wrap?.closest('.grid-2 > div');
@@ -5624,7 +5596,7 @@ function filterAngkaKoma(el) {
             box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`;
           }
         }
-        if (showNotFound && (!PO_REGEX.test(po) || true)) {
+        if (showNotFound) {
           showWarnModal('DATA TIDAK DITEMUKAN', `Nomor Order "${po}" tidak ada di Database.`);
         }
         return;
@@ -6260,9 +6232,9 @@ function resetGenericTabForm(containerId, btnEl, tabType = '') {
 <div id="qr-reader"></div>
 
   <script>
-  document.addEventListener('input', function (e) {
+    document.addEventListener('input', function (e) {
     const el = e.target;
-    if (!el) return;
+    if (!el || el.id === 'login-user') return;
     const isTextField =
       el.tagName === 'TEXTAREA' ||
       (el.tagName === 'INPUT' && ['text', 'search', 'tel', 'url', ''].includes((el.type || '').toLowerCase()));
