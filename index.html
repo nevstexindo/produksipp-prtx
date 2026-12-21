@@ -3008,7 +3008,10 @@ input[type="password"] {
               <div class="cs-sum-val total" id="cs-sum-total">Rp 0</div>
             </div>
           </div>
-          
+          <div class="form-group">
+           <label for="cs-catatan">CATATAN</label>
+           <textarea id="cs-catatan" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
+          </div>
           <button class="btn" id="btn-save-cs-order" onclick="submitOrderCs()">💾 Simpan Order Baru</button>
           <div id="cs-alert" class="alert"></div>
         </div>
@@ -5503,6 +5506,7 @@ function openLembarKerja(noOrder) {
       document.getElementById('cs-customer').value = '';
       document.getElementById('cs-nama-order').value = '';
       document.getElementById('cs-waktu').value = 1;
+      if (document.getElementById('cs-catatan')) document.getElementById('cs-catatan').value = ''; // <-- TAMBAHAN
 
       // Reset dropdown ke placeholder awal
       ['gs-produksi', 'gs-keterangan', 'gs-mesin'].forEach(id => {
@@ -5546,151 +5550,153 @@ function openLembarKerja(noOrder) {
       onChangeJenisProduksi(); // <-- Sembunyikan kembali Jenis Kain & Cutting Laser
     }
 
-    async function submitOrderCs() {
-      const customer = document.getElementById('cs-customer').value.trim();
-      const namaOrder = document.getElementById('cs-nama-order').value.trim();
-      const produksi = document.getElementById('cs-produksi').value;
-      const keterangan = document.getElementById('cs-keterangan').value;
-      const jenisMesin = document.getElementById('cs-mesin').value;
+async function submitOrderCs() {
+  const customer = document.getElementById('cs-customer').value.trim();
+  const namaOrder = document.getElementById('cs-nama-order').value.trim();
+  const produksi = document.getElementById('cs-produksi').value;
+  const keterangan = document.getElementById('cs-keterangan').value;
+  const jenisMesin = document.getElementById('cs-mesin').value;
+  const catatan = (document.getElementById('cs-catatan')?.value || '').trim().toUpperCase(); // BARU (opsional)
 
-      const prodUpper = String(produksi || '').toUpperCase();
-      const showKain = prodUpper.includes('PRESS') || prodUpper.includes('CUT');
-      const isCut = prodUpper.includes('CUT');
+  const prodUpper = String(produksi || '').toUpperCase();
+  const showKain = prodUpper.includes('PRESS') || prodUpper.includes('CUT');
+  const isCut = prodUpper.includes('CUT');
 
-      if (!customer) {
-        return showWarnModal(
-          'Nama Customer Wajib Diisi',
-          'Silakan masukkan nama customer terlebih dahulu sebelum menyimpan order.'
-        );
-      }
-      if (!namaOrder) {
-        return showWarnModal(
-          'Nama Order Wajib Diisi',
-          'Silakan masukkan nama order atau nama tim terlebih dahulu.'
-        );
-      }
-      if (!produksi) {
-        return showWarnModal(
-          'Produksi Wajib Dipilih',
-          'Silakan pilih jenis produksi terlebih dahulu.'
-        );
-      }
-      if (!keterangan) {
-        return showWarnModal(
-          'Keterangan Wajib Dipilih',
-          'Silakan pilih keterangan order terlebih dahulu.'
-        );
-      }
-      if (!jenisMesin) {
-        return showWarnModal(
-          'Jenis Mesin Wajib Dipilih',
-          'Silakan pilih jenis mesin terlebih dahulu.'
-        );
-      }
-      if (!csSelectedKertas) {
-        return showWarnModal(
-          'Jenis Kertas Wajib Dipilih',
-          'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.'
-        );
-      }
-      if (showKain && csSelectedKain.length === 0) {
-        return showWarnModal(
-          'Jenis Kain Wajib Dipilih',
-          'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.'
-        );
-      }
-      if (csLayoutPhotos.length === 0) {
-        return showWarnModal(
-          'Gambar Layout Wajib Diupload',
-          'Silakan upload minimal 1 gambar layout terlebih dahulu sebelum menyimpan order.'
-        );
-      }
+  if (!customer) {
+    return showWarnModal(
+      'Nama Customer Wajib Diisi',
+      'Silakan masukkan nama customer terlebih dahulu sebelum menyimpan order.'
+    );
+  }
+  if (!namaOrder) {
+    return showWarnModal(
+      'Nama Order Wajib Diisi',
+      'Silakan masukkan nama order atau nama tim terlebih dahulu.'
+    );
+  }
+  if (!produksi) {
+    return showWarnModal(
+      'Produksi Wajib Dipilih',
+      'Silakan pilih jenis produksi terlebih dahulu.'
+    );
+  }
+  if (!keterangan) {
+    return showWarnModal(
+      'Keterangan Wajib Dipilih',
+      'Silakan pilih keterangan order terlebih dahulu.'
+    );
+  }
+  if (!jenisMesin) {
+    return showWarnModal(
+      'Jenis Mesin Wajib Dipilih',
+      'Silakan pilih jenis mesin terlebih dahulu.'
+    );
+  }
+  if (!csSelectedKertas) {
+    return showWarnModal(
+      'Jenis Kertas Wajib Dipilih',
+      'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.'
+    );
+  }
+  if (showKain && csSelectedKain.length === 0) {
+    return showWarnModal(
+      'Jenis Kain Wajib Dipilih',
+      'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.'
+    );
+  }
+  if (csLayoutPhotos.length === 0) {
+    return showWarnModal(
+      'Gambar Layout Wajib Diupload',
+      'Silakan upload minimal 1 gambar layout terlebih dahulu sebelum menyimpan order.'
+    );
+  }
 
-      const kertasLabel = csSelectedKertas.label || '';
-      const panjang = parseFloat(String(csSelectedKertas.panjang || '0').replace(',', '.')) || 0;
-      const totalKertas = panjang * (Number(csSelectedKertas.harga) || 0);
-      const totalKain = csSelectedKain.reduce((acc, it) => {
-        const b = parseFloat(String(it.berat || '0').replace(',', '.')) || 0;
-        return acc + (b * (Number(it.harga) || 0));
-      }, 0);
+  const kertasLabel = csSelectedKertas.label || '';
+  const panjang = parseFloat(String(csSelectedKertas.panjang || '0').replace(',', '.')) || 0;
+  const totalKertas = panjang * (Number(csSelectedKertas.harga) || 0);
+  const totalKain = csSelectedKain.reduce((acc, it) => {
+    const b = parseFloat(String(it.berat || '0').replace(',', '.')) || 0;
+    return acc + (b * (Number(it.harga) || 0));
+  }, 0);
 
-      // Hitung Harga Cutting (khusus PRINT/PRESS/CUT)
-      const cuttingPerM = Number(csHargaCuttingPerM) || 0;
-      const totalCutting = isCut ? (panjang * cuttingPerM) : 0;
+  // Hitung Harga Cutting (khusus PRINT/PRESS/CUT)
+  const cuttingPerM = Number(csHargaCuttingPerM) || 0;
+  const totalCutting = isCut ? (panjang * cuttingPerM) : 0;
 
-      const btn = document.getElementById('btn-save-cs-order');
-      btn.disabled = true; btn.textContent = 'Menyimpan Order...';
-      try {
-        const res = await callApi({
-          action: 'saveOrderCs',
-          noUrut: document.getElementById('cs-no').value,
-          nomorOrder: document.getElementById('cs-nomor-order').value,
-          invoice: document.getElementById('cs-invoice').value.trim(),
-          customer,
-          admin: document.getElementById('cs-admin').value,
-          namaOrder,
-          produksi,
-          waktu: Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu').value || '1', 10) || 1)),
-          keterangan,
-          jenisMesin,
-          jenisKertasLabel: kertasLabel,
-          panjangKertas: panjang,
-          kainItems: csSelectedKain,
-          layoutPhotos: csLayoutPhotos,
-          deadline: document.getElementById('cs-sum-deadline').textContent,
-          hargaCutting: totalCutting,
-          totalTagihan: totalKertas + totalKain + totalCutting
-        });
+  const btn = document.getElementById('btn-save-cs-order');
+  let isSavedSuccess = false;
+  btn.disabled = true; btn.textContent = 'Menyimpan Order...';
+  try {
+    const res = await callApi({
+      action: 'saveOrderCs',
+      noUrut: document.getElementById('cs-no').value,
+      nomorOrder: document.getElementById('cs-nomor-order').value,
+      invoice: document.getElementById('cs-invoice').value.trim(),
+      customer,
+      admin: document.getElementById('cs-admin').value,
+      namaOrder,
+      produksi,
+      waktu: Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu').value || '1', 10) || 1)),
+      keterangan,
+      jenisMesin,
+      jenisKertasLabel: kertasLabel,
+      panjangKertas: panjang,
+      kainItems: csSelectedKain,
+      layoutPhotos: csLayoutPhotos,
+      deadline: document.getElementById('cs-sum-deadline').textContent,
+      hargaCutting: totalCutting,
+      totalTagihan: totalKertas + totalKain + totalCutting,
+      catatan // BARU: terkirim ke kolom AJ (CATATAN)
+    });
 
-        let isSavedSuccess = false;
-        if (res.ok) {
-          isSavedSuccess = true;
-          btn.disabled = true;
-          btn.classList.add('btn-save-success');
-          btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+    if (res.ok) {
+      isSavedSuccess = true;
+      btn.disabled = true;
+      btn.classList.add('btn-save-success');
+      btn.textContent = '✅ DATA BERHASIL DISIMPAN';
 
-          // Tunggu 3 detik, lalu reset tombol + reset form + putar ulang animasi stagger cascade
-          setTimeout(() => {
-            btn.classList.remove('btn-save-success');
-            btn.disabled = false;
-            btn.textContent = '💾 Simpan Order Baru';
+      // Tunggu 3 detik, lalu reset tombol + reset form + putar ulang animasi stagger cascade
+      setTimeout(() => {
+        btn.classList.remove('btn-save-success');
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Order Baru';
 
-            resetCsForm(true);
-            loadMonitoringOrders();
+        resetCsForm(true);
+        loadMonitoringOrders();
 
-            // Panggil ulang animasi stagger cascade pada panel form CS
-            const panel = document.getElementById('div-panel-cs');
-            if (panel) {
-              panel.classList.remove('active', 'stagger-in');
-              void panel.offsetWidth; // trigger reflow agar animasi ulang dari awal
-              panel.classList.add('active', 'stagger-in');
-              const items = panel.querySelectorAll('.grid-2, .cs-kain-row, .mp-header, #btn-save-cs-order');
-              items.forEach((el, i) => {
-                el.style.animation = 'none';
-                void el.offsetWidth;
-                el.style.animation = '';
-                el.style.animationDelay = (i * 45) + 'ms';
-              });
-            }
-          }, 3000);
-        } else {
-          showWarnModal(
-            'Gagal Menyimpan Order',
-            res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.'
-          );
+        // Panggil ulang animasi stagger cascade pada panel form CS
+        const panel = document.getElementById('div-panel-cs');
+        if (panel) {
+          panel.classList.remove('active', 'stagger-in');
+          void panel.offsetWidth; // trigger reflow agar animasi ulang dari awal
+          panel.classList.add('active', 'stagger-in');
+          const items = panel.querySelectorAll('.grid-2, .cs-kain-row, .mp-header, #btn-save-cs-order');
+          items.forEach((el, i) => {
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = '';
+            el.style.animationDelay = (i * 45) + 'ms';
+          });
         }
-      } catch (e) {
-        showWarnModal(
-          'Koneksi Gagal',
-          'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.'
-        );
-      } finally {
-        if (!isSavedSuccess) {
-          btn.disabled = false;
-          btn.textContent = '💾 Simpan Order Baru';
-        }
-      }
+      }, 3000);
+    } else {
+      showWarnModal(
+        'Gagal Menyimpan Order',
+        res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.'
+      );
     }
+  } catch (e) {
+    showWarnModal(
+      'Koneksi Gagal',
+      'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.'
+    );
+  } finally {
+    if (!isSavedSuccess) {
+      btn.disabled = false;
+      btn.textContent = '💾 Simpan Order Baru';
+    }
+  }
+}
 
       // ===== FUNGSI POPUP WARNING (HANYA UNTUK ERROR / LARANGAN) =====
     function showWarnModal(title, actionHint) {
