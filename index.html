@@ -1327,13 +1327,13 @@
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center;
-  gap: 6px !important;
+  gap: 4px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
   flex-shrink: 0 !important;
-  min-height: 42px;
-  padding: 2px 2px 10px 2px !important;
-  margin-bottom: 14px !important;
+  min-height: 40px;
+  padding: 2px 2px 8px 2px !important;
+  margin-bottom: 12px !important;
   scrollbar-width: none;
 }
 #prod-div-tabs::-webkit-scrollbar {
@@ -1341,10 +1341,10 @@
 }
 #prod-div-tabs .div-tab-btn {
   white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  padding: 7px 12px !important;
-  font-size: 11px !important;
-  line-height: 1.2;
+  flex-shrink: 1 !important;
+  padding: 6px 8px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1px;
 }
 
     /* Ukuran font label lebih kecil dari isi input */
@@ -4066,9 +4066,21 @@ function openLembarKerja(noOrder) {
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(String(o.noOrder || ''))}`;
   const catatanText = String(o.catatan || '').toUpperCase();
   const deadlineText = fmtDeadlineLkp(o.deadline);
-
+  const kainItems = (Array.isArray(o.kainList) ? o.kainList : [])
+    .map(k => String(k?.nama || '').trim().toUpperCase())
+    .filter(Boolean)
+    .slice(0, 3);
+  const kainStripHtml = kainItems.length > 0
+    ? `<div class="lkp-kain-strip" style="grid-template-columns: repeat(${kainItems.length}, minmax(0, 1fr));">` +
+      kainItems.map((namaKain, idx) =>
+        `<div class="lkp-kain-card"><div class="lkp-kain-meta"><div class="lkp-kain-lbl">KAIN ${idx + 1}</div><div class="lkp-kain-name">${namaKain}</div></div><div class="lkp-kain-kg-box">KG</div></div>`
+      ).join('') +
+      `</div>`
+    : '';
+  
   const htmlDoc = `<!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <title>LKP - ${o.noOrder}</title>
@@ -4131,6 +4143,12 @@ function openLembarKerja(noOrder) {
     .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
     .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
     .lkp-page.pdf-mode .lkp-divider { background: #cbd5e1 !important; width: 1.5px !important; height: 40px !important; display: block !important; }
+    .lkp-kain-strip { display: grid; gap: 8px; margin-bottom: 2px; }
+    .lkp-kain-card { border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 7px; background: #f8fafc; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lkp-kain-meta { min-width: 0; }
+    .lkp-kain-lbl { font-size: 7.5px; font-weight: 800; color: #64748b; letter-spacing: 0.5px; }
+    .lkp-kain-name { font-size: 10.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lkp-kain-kg-box { border: 1px dashed #64748b; border-radius: 5px; background: #fff; min-width: 68px; height: 26px; padding: 0 6px; display: flex; align-items: center; justify-content: flex-end; font-size: 8.5px; font-weight: 800; color: #64748b; flex-shrink: 0; }
 
   </style>
 </head>
@@ -4165,6 +4183,7 @@ function openLembarKerja(noOrder) {
         <div class="info-row"><span class="info-lbl">PRIORITAS</span><span class="info-val">${prioritasHtml}</span></div>
         <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder || '-').toUpperCase()}</span></div>
       </div>
+      ${kainStripHtml}
       <div class="layout-box">${layoutHtml}</div>
       <table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table>
     </div>
@@ -4174,6 +4193,7 @@ function openLembarKerja(noOrder) {
     </div>
     <div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${catatanText}</div></div></div>
   </div>
+
   <script>
     function saveLkpAsPdf() {
       const el = document.getElementById('lkp-page-content');
