@@ -3839,16 +3839,25 @@
   // Build Baris Tabel Spesifikasi Item dari o.kertas, o.kainList, dan o.hargaCutting
   let itemsHtml = '';
 
+  // Helper warna: jika nominal 0 jadi merah (#dc2626), selain itu warna normal
+  const fmtRpColored = (num, normalColor = '#0f172a') => {
+    const val = Number(num || 0);
+    const color = val === 0 ? '#dc2626' : normalColor;
+    return `<span style="color:${color};">Rp ${val.toLocaleString('id-ID')}</span>`;
+  };
+
   // 1. Kertas Print
   if (o.kertas && o.kertas !== '-') {
     const qtyKertas = Number(o.panjang || 0);
-    const totalKertas = Number(o.hargaKertas || 0) * qtyKertas;
+    const totalKertas = Number(o.hargaKertas || 0);
+    const satuanKertas = qtyKertas > 0 ? Math.round(totalKertas / qtyKertas) : 0;
     itemsHtml += `
       <tr>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">${o.kertas}</td>
+        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+          ${o.kertas} <span style="font-weight:600;">~ ${fmtRpColored(satuanKertas, '#64748b')}</span>
+        </td>
         <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKertas} M</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#475569;">${fmtRp(o.hargaKertas)}</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#0f172a; font-weight:700;">${fmtRp(totalKertas)}</td>
+        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKertas)}</td>
       </tr>`;
   }
 
@@ -3856,35 +3865,39 @@
   if (Array.isArray(o.kainList) && o.kainList.length > 0) {
     o.kainList.forEach(k => {
       const qtyKain = Number(k.berat || 0);
-      const hargaSatuanKain = Number(k.harga || 0);
-      const totalKain = hargaSatuanKain * qtyKain;
+      const totalKain = Number(k.harga || 0);
+      const satuanKain = qtyKain > 0 ? Math.round(totalKain / qtyKain) : 0;
       itemsHtml += `
         <tr>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">${k.nama || '-'}</td>
+          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+            ${k.nama || '-'} <span style="font-weight:600;">~ ${fmtRpColored(satuanKain, '#64748b')}</span>
+          </td>
           <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKain} KG</td>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#475569;">${fmtRp(hargaSatuanKain)}</td>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#0f172a; font-weight:700;">${fmtRp(totalKain)}</td>
+          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKain)}</td>
         </tr>`;
     });
   }
 
-  // 3. Cutting Laser (muncul jika produksi mengandung CUT atau hargaCutting > 0)
+  // 3. Cutting Laser (default satuan Rp 5.000/m)
   const prodUpper = String(o.produksi || '').toUpperCase();
-  const hrgCut = Number(o.hargaCutting || 0);
-  if (prodUpper.includes('CUT') || hrgCut > 0) {
-    const qtyCut = Number(o.panjang || 0);
-    const totalCut = hrgCut * qtyCut;
+  const totalCut = Number(o.hargaCutting || 0);
+  if (prodUpper.includes('CUT') || totalCut > 0) {
+    const satuanCut = Number(o.hargaSatuanCut || 5000);
+    const qtyCut = o.panjangCut !== undefined
+      ? Number(o.panjangCut)
+      : (satuanCut > 0 ? Math.round((totalCut / satuanCut) * 100) / 100 : Number(o.panjang || 0));
     itemsHtml += `
       <tr>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">CUTTING LASER</td>
+        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+          CUTTING LASER <span style="font-weight:600;">~ ${fmtRpColored(satuanCut, '#64748b')}</span>
+        </td>
         <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyCut} M</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#475569;">${fmtRp(hrgCut)}</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; color:#0f172a; font-weight:700;">${fmtRp(totalCut)}</td>
+        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalCut)}</td>
       </tr>`;
   }
 
   if (!itemsHtml) {
-    itemsHtml = `<tr><td colspan="4" style="padding:10px; text-align:center; color:#94a3b8; font-size:11px;">Tidak ada rincian item</td></tr>`;
+    itemsHtml = `<tr><td colspan="3" style="padding:10px; text-align:center; color:#94a3b8; font-size:11px;">Tidak ada rincian item</td></tr>`;
   }
 
   // Helper konversi link Google Drive agar gambar selalu bisa tampil di tag <img>
@@ -4245,12 +4258,13 @@
           <div class="div-dl">DL: ${o.dlQc || '-'}</div>
         </div>
       </div>
-      <div class="total-box">
+        <div class="total-box">
         <div class="t-lbl">ESTIMASI TOTAL BIAYA</div>
-        <div class="t-val">RP ${Number(o.totalTagihan || 0).toLocaleString('id-ID')}</div>
+        <div class="t-val" style="color:${Number(o.totalTagihan || 0) === 0 ? '#dc2626' : '#0f766e'};">
+          RP ${Number(o.totalTagihan || 0).toLocaleString('id-ID')}
+        </div>
       </div>
     </div>
-  </div>
 
 </body>
 </html>`;
