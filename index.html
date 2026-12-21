@@ -873,6 +873,51 @@
     }
     .step-line.done { background: #10b981; }
 
+        /* ===== WARNA STEPPER PER DIVISI (ACUAN LKP) ===== */
+    /* PRINT = BIRU */
+    .step-node.st-print.active,
+    .step-node.st-print.done { color: #7dd3fc; }
+    .step-node.st-print.active .step-dot,
+    .step-node.st-print.done .step-dot {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+    }
+    .step-line.st-print.done { background: #38bdf8; }
+
+    /* PRESS = HIJAU */
+    .step-node.st-press.active,
+    .step-node.st-press.done { color: #6ee7b7; }
+    .step-node.st-press.active .step-dot,
+    .step-node.st-press.done .step-dot {
+      background: #10b981;
+      border-color: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+    }
+    .step-line.st-press.done { background: #34d399; }
+
+    /* CUT = UNGU */
+    .step-node.st-cut.active,
+    .step-node.st-cut.done { color: #d8b4fe; }
+    .step-node.st-cut.active .step-dot,
+    .step-node.st-cut.done .step-dot {
+      background: #a855f7;
+      border-color: #c084fc;
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.75);
+    }
+    .step-line.st-cut.done { background: #c084fc; }
+
+    /* QC = MERAH */
+    .step-node.st-qc.active,
+    .step-node.st-qc.done { color: #fca5a5; }
+    .step-node.st-qc.active .step-dot,
+    .step-node.st-qc.done .step-dot {
+      background: #ef4444;
+      border-color: #f87171;
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.75);
+    }
+    .step-line.st-qc.done { background: #f87171; }
+
     /* Responsif Layar HP */
     @media (max-width: 520px) {
       .mp-strip { padding: 12px; }
@@ -3664,22 +3709,42 @@
         return;
       }
 
-      const stages = ['PRINT', 'PRESS', 'QC'];
       box.innerHTML = filtered.map(o => {
-        const st = (o.status || '').toUpperCase();
-        const stIdx = stages.indexOf(st);
+        const prodType = String(o.produksi || '').toUpperCase().replace(/\s+/g, '');
+        let stages = ['PRINT', 'PRESS', 'QC'];
+        if (prodType.includes('CUT')) {
+          stages = ['PRINT', 'PRESS', 'CUT', 'QC'];
+        } else if (prodType === 'PRINT') {
+          stages = ['PRINT', 'QC'];
+        } else if (prodType.includes('PRESS')) {
+          stages = ['PRINT', 'PRESS', 'QC'];
+        }
+
+        const st = String(o.status || '').toUpperCase().trim();
+        let stIdx = stages.findIndex(s => st.includes(s));
+        if (stIdx === -1 && st.includes('CUTTING')) stIdx = stages.indexOf('CUT');
+        if (stIdx === -1 && !o.isSelesai) stIdx = 0;
+
         const cardCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : '');
         const badgeCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : 'proc');
         const badgeTxt = o.isSelesai ? 'SELESAI' : (o.isTelat ? 'TERLAMBAT' : (st || 'PROSES'));
 
+        const stageClassMap = {
+          PRINT: 'st-print',
+          PRESS: 'st-press',
+          CUT: 'st-cut',
+          QC: 'st-qc'
+        };
+
         const stepperHtml = stages.map((s, idx) => {
           const isDone = o.isSelesai || idx < stIdx;
           const isActive = !o.isSelesai && idx === stIdx;
-          const nodeCls = isDone ? 'done' : (isActive ? 'active' : '');
+          const stateCls = isDone ? 'done' : (isActive ? 'active' : '');
+          const colorCls = stageClassMap[s] || '';
           const lineHtml = idx < stages.length - 1
-            ? `<div class="step-line ${isDone ? 'done' : ''}"></div>`
+            ? `<div class="step-line ${colorCls} ${isDone ? 'done' : ''}"></div>`
             : '';
-          return `<div class="step-node ${nodeCls}"><span class="step-dot"></span><span>${s}</span></div>${lineHtml}`;
+          return `<div class="step-node ${colorCls} ${stateCls}"><span class="step-dot"></span><span>${s}</span></div>${lineHtml}`;
         }).join('');
 
         const stBayar = String(o.statusBayar || '').toUpperCase().trim();
