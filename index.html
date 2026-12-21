@@ -2751,6 +2751,32 @@ textarea::placeholder {
   display: block !important;
 }
 
+/* Tampilan badge total M | KG di bawah angka tanggal kalender */
+.cal-day {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px !important;
+}
+
+.cal-day-num {
+  line-height: 1.1;
+}
+
+.cal-dl-badge {
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #22d3ee;
+  background: rgba(14, 58, 76, 0.9);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 4px;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
 
   </style>
 </head>
@@ -3826,43 +3852,70 @@ textarea::placeholder {
       return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
 
-    function renderCustomCalendar() {
-      const title = document.getElementById('cal-month-year');
-      const grid = document.getElementById('cal-days-grid');
-      if (!title || !grid) return;
+function renderCustomCalendar() {
+  const title = document.getElementById('cal-month-year');
+  const grid = document.getElementById('cal-days-grid');
+  if (!title || !grid) return;
 
-      title.textContent = `${CAL_MONTHS_ID[calViewMonth]} ${calViewYear}`;
+  title.textContent = `${CAL_MONTHS_ID[calViewMonth]} ${calViewYear}`;
 
-      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+  // Hitung total M (Kertas) dan KG (Kain) per tanggal DEADLINE (format YYYY-MM-DD)
+  const rekapDl = {};
+  const daftarOrder = (typeof allOrders !== 'undefined' && Array.isArray(allOrders)) ? allOrders : [];
+  daftarOrder.forEach(o => {
+    const rawDl = String(o.deadline || o.DEADLINE || '').trim();
+    if (!rawDl) return;
 
-      const now = new Date();
-      const todayYMD = toYMD(now.getFullYear(), now.getMonth(), now.getDate());
-
-      let html = '';
-
-      for (let i = firstDay - 1; i >= 0; i--) {
-        const d = prevMonthDays - i;
-        html += `<button type="button" class="cal-day muted" onclick="pickCalPrev(${d})">${d}</button>`;
+    // Normalisasi format deadline ke YYYY-MM-DD agar cocok dengan `ymd`
+    let ymdDl = rawDl;
+    if (rawDl.includes('/')) {
+      const p = rawDl.split('/');
+      if (p.length === 3) {
+        ymdDl = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
       }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = toYMD(calViewYear, calViewMonth, d);
-        let cls = 'cal-day';
-        if (ymd === todayYMD) cls += ' today';
-        if (ymd === selectedFilterDate) cls += ' selected';
-        html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')">${d}</button>`;
-      }
-
-      const totalCells = firstDay + daysInMonth;
-      const remain = (7 - (totalCells % 7)) % 7;
-      for (let d = 1; d <= remain; d++) {
-        html += `<button type="button" class="cal-day muted" onclick="pickCalNext(${d})">${d}</button>`;
-      }
-
-      grid.innerHTML = html;
     }
+
+    if (!rekapDl[ymdDl]) rekapDl[ymdDl] = { m: 0, kg: 0 };
+    rekapDl[ymdDl].m += parseFloat(String(o.kertas || o.KERTAS || 0).replace(',', '.')) || 0;
+    rekapDl[ymdDl].kg += parseFloat(String(o.kain || o.KAIN || 0).replace(',', '.')) || 0;
+  });
+
+  const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+  const now = new Date();
+  const todayYMD = toYMD(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let html = '';
+
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    html += `<button type="button" class="cal-day muted" onclick="pickCalPrev(${d})">${d}</button>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ymd = toYMD(calViewYear, calViewMonth, d);
+    let cls = 'cal-day';
+    if (ymd === todayYMD) cls += ' today';
+    if (ymd === selectedFilterDate) cls += ' selected';
+
+    const info = rekapDl[ymd];
+    const badgeHtml = info
+      ? `<span class="cal-dl-badge">${Math.round(info.m)} | ${Math.round(info.kg)}</span>`
+      : '';
+
+    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${badgeHtml}</button>`;
+  }
+
+  const totalCells = firstDay + daysInMonth;
+  const remain = (7 - (totalCells % 7)) % 7;
+  for (let d = 1; d <= remain; d++) {
+    html += `<button type="button" class="cal-day muted" onclick="pickCalNext(${d})">${d}</button>`;
+  }
+
+  grid.innerHTML = html;
+}
 
     function pickCalDate(ymd) {
       onDateFilterChange(ymd);
