@@ -3914,12 +3914,12 @@ textarea::placeholder {
       });
 
       const fmt = n => Number(n.toFixed(2));
-      document.getElementById('kpi-proses-jml').textContent = `${pJml} Order`;
-      document.getElementById('kpi-proses-detail').textContent = `${fmt(pM)} M | ${fmt(pKg)} KG`;
-      document.getElementById('kpi-selesai-jml').textContent = `${sJml} Order`;
-      document.getElementById('kpi-selesai-detail').textContent = `${fmt(sM)} M | ${fmt(sKg)} KG`;
-      document.getElementById('kpi-telat-jml').textContent = `${tJml} Order`;
-      document.getElementById('kpi-telat-detail').textContent = `${fmt(tM)} M | ${fmt(tKg)} KG`;
+      document.getElementById('kpi-proses-jml').textContent = `${pJml}  Orderan`;
+      document.getElementById('kpi-proses-detail').textContent = `${fmt(pM)}  M | ${fmt(pKg)}  KG`;
+      document.getElementById('kpi-selesai-jml').textContent = `${sJml}  Orderan`;
+      document.getElementById('kpi-selesai-detail').textContent = `${fmt(sM)}  M | ${fmt(sKg)}  KG`;
+      document.getElementById('kpi-telat-jml').textContent = `${tJml}  Orderan`;
+      document.getElementById('kpi-telat-detail').textContent = `${fmt(tM)}  M | ${fmt(tKg)}  KG`;
 
       const totalBar = (pJml + sJml + tJml) || 1;
       document.getElementById('bar-proses').style.width = `${(pJml / totalBar) * 100}%`;
