@@ -2554,6 +2554,17 @@
   100% { opacity: 1; transform: scale(1); }
 }
 
+    /* Paksa semua tampilan & inputan menjadi HURUF KAPITAL */
+body, body *,
+input, textarea, select, option, button {
+  text-transform: uppercase !important;
+}
+
+/* Pengecualian kecil untuk input password & email jika perlu agar tidak membingungkan */
+input[type="password"] {
+  text-transform: none !important;
+}
+
   </style>
 </head>
 <body>
@@ -3775,6 +3786,7 @@
         const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
         const matchQ = !q ||
           (o.nama || '').toLowerCase().includes(q) ||
+          (o.namaOrder || '').toLowerCase().includes(q) ||
           (o.noOrder || '').toLowerCase().includes(q);
         return matchTab && matchQ;
       });
@@ -3835,19 +3847,23 @@
           payBadgeHtml = `<span class="ord-pay-badge belum">BELUM LUNAS</span>`;
         }
 
+        const safeNoOrder = String(o.noOrder || '').trim();
+        const namaCust = String(o.nama || o.namaCustomer || '-').toUpperCase();
+        const namaOrd = String(o.namaOrder || '-').toUpperCase();
+
         return `
-          <div class="ord-v2 ${cardCls}" onclick="openLembarKerja('${o.noOrder}')" title="Buka Lembar Kerja Produksi">
+          <div class="ord-v2 ${cardCls}" onclick="openLembarKerja('${safeNoOrder}')" title="Buka Lembar Kerja Produksi">
             <div class="ord-v2-top">
               <div>
-                <div class="ord-v2-name">${o.nama || '-'}</div>
-                <div class="ord-v2-po">PO: ${o.noOrder || '-'} ${o.tglOrder ? '• ' + o.tglOrder : ''}</div>
+                <div class="ord-v2-name">${namaCust} — ${namaOrd}</div>
+                <div class="ord-v2-po">PO: ${safeNoOrder || '-'} ${o.tglOrder ? '• ' + o.tglOrder : ''}</div>
               </div>
             </div>
             <div class="ord-v2-specs-row">
               <div class="ord-v2-specs">
                 <span>Kertas: <strong>${o.panjang || 0} M</strong></span>
                 <span>Kain: <strong>${o.berat || 0} KG</strong></span>
-                <span class="ord-v2-dl">Deadline: ${o.deadline || '-'}</span>
+                <span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f472b6;">Deadline: ${o.deadline || '-'}</span>
               </div>
               ${payBadgeHtml}
             </div>
@@ -3882,7 +3898,12 @@
     }
 
     function openLembarKerja(noOrder) {
-  const o = (window.prontexOrders || []).find(item => String(item.noOrder) === String(noOrder));
+  const target = String(noOrder || '').trim().toUpperCase();
+  const list = (typeof allOrders !== 'undefined' && Array.isArray(allOrders) && allOrders.length > 0)
+    ? allOrders
+    : (Array.isArray(window.prontexOrders) ? window.prontexOrders : []);
+
+  const o = list.find(item => String(item.noOrder || '').trim().toUpperCase() === target);
   if (!o) {
     return showWarnModal('Data Tidak Ditemukan', 'Nomor order tidak ditemukan dalam sistem.');
   }
@@ -6342,6 +6363,29 @@ function resetGenericTabForm(containerId, btnEl, tabType = '') {
 
   <!-- Wadah Kamera Scanner QR Code -->
 <div id="qr-reader"></div>
+
+  <script>
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    if (!el) return;
+    const isTextField =
+      el.tagName === 'TEXTAREA' ||
+      (el.tagName === 'INPUT' && ['text', 'search', 'tel', 'url', ''].includes((el.type || '').toLowerCase()));
+
+    if (isTextField) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const upper = el.value.toUpperCase();
+      if (el.value !== upper) {
+        el.value = upper;
+        // Jaga posisi kursor agar tidak loncat ke paling belakang saat edit di tengah
+        if (typeof start === 'number' && typeof end === 'number') {
+          el.setSelectionRange(start, end);
+        }
+      }
+    }
+  });
+</script>
 
 </body>
 </html>
