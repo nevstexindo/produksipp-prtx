@@ -4115,20 +4115,20 @@ function openLembarKerja(noOrder) {
     .total-box .t-lbl { font-size: 8.5px; font-weight: 800; color: #15803d; }
     .total-box .t-val { font-size: 19px; font-weight: 900; color: #0f766e; margin-top: 3px; }
     .lkp-page.pdf-mode .lkp-divider { background: #cbd5e1 !important; width: 1.5px !important; height: 40px !important; display: block !important; }
-    .lkp-kain-strip { display: grid; gap: 8px; margin-bottom: 2px; }
-    .lkp-kain-card { border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .lkp-kain-strip { display: grid; gap: 8px; margin-bottom: 2px; width: 100%; }
+    .lkp-kain-card { min-width: 0; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
     .lkp-kain-lbl { font-size: 7.5px; font-weight: 800; font-style: italic; color: #64748b; letter-spacing: 0.4px; }
-    .lkp-kain-line { display: flex; align-items: baseline; gap: 5px; }
-    .lkp-kain-name { font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap; }
-    .lkp-fill-dots { flex: 1; min-width: 24px; border-bottom: 1.2px dotted #64748b; transform: translateY(-2px); }
-    .lkp-fill-unit { font-size: 8.5px; font-weight: 800; color: #64748b; white-space: nowrap; }
+    .lkp-kain-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; width: 100%; }
+    .lkp-kain-name { font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+    .lkp-fill-dots { flex: 1 0 18px; border-bottom: 1.2px dotted #cbd5e1; transform: none; }
+    .lkp-fill-unit { font-size: 8.5px; font-weight: 800; color: #64748b; white-space: nowrap; flex-shrink: 0; }
 
     .lkp-catatan-wrap { padding: 0 20px 12px; display: flex; gap: 10px; align-items: stretch; width: 100%; overflow: hidden; }
     .lkp-catatan-box { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; overflow: hidden; }
     .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
     .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
-    .lkp-kertas-box { width: 175px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: center; gap: 6px; }
-    .lkp-kertas-lbl { font-size: 9px; font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .lkp-kertas-box { width: 175px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: baseline; justify-content: center; gap: 5px; }
+    .lkp-kertas-lbl { font-size: 9px; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0; }
 
   </style>
 </head>
