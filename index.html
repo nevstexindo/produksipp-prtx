@@ -2600,6 +2600,113 @@ textarea::placeholder {
   text-transform: none !important;
 }
 
+    /* =========================================================
+   PAKSA SEMUA DROPDOWN .g-select JADI SOLID & SERAGAM
+   (Otomatis memperbaiki CS, Print, Inventory, dll.)
+   ========================================================= */
+.g-select {
+  position: relative !important;
+  z-index: 20 !important;
+}
+
+.g-select.open {
+  z-index: 9999 !important;
+}
+
+/* Kotak daftar pilihan - SOLID GELAP, TIDAK TEMBUS */
+.g-select .g-select-menu,
+.g-select .g-select-list,
+.g-select .g-select-options,
+.g-select > div:last-child {
+  background: #0b1224 !important;
+  background-color: #0b1224 !important;
+  border: 1px solid #1e3a5f !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78) !important;
+  z-index: 9999 !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+    /* Kotak Jam Sidebar */
+.sidebar-clock-card {
+  background: #0b1220;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clock-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #22c55e;
+  text-transform: uppercase;
+}
+
+/* Ikon LED Berkedip Pelan */
+.clock-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e, 0 0 14px rgba(34, 197, 94, 0.65);
+  animation: ledPulseSlow 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ledPulseSlow {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px #22c55e, 0 0 16px rgba(34, 197, 94, 0.85);
+  }
+  50% {
+    opacity: 0.25;
+    box-shadow: 0 0 2px #22c55e;
+  }
+}
+
+/* Tampilan Jam */
+.clock-time-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.1;
+}
+
+.clock-time {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #22c55e;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-tz {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #4ade80;
+  opacity: 0.9;
+}
+
+/* Hari & Tanggal Lengkap */
+.clock-date {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  letter-spacing: 0.02em;
+}
+
   </style>
 </head>
 <body>
@@ -2755,14 +2862,26 @@ textarea::placeholder {
         </button>
       </nav>
 
+      <div class="sidebar-clock-card">
+  <div class="clock-header">
+    <span class="clock-led"></span>
+    <span>JAM SAAT INI</span>
+  </div>
+  <div class="clock-time-row">
+    <span id="sidebar-clock-time" class="clock-time">00:00:00</span>
+    <span class="clock-tz">WIB</span>
+  </div>
+  <div id="sidebar-clock-date" class="clock-date">-</div>
+</div>
+
       <div class="sidebar-footer">
         <div class="sidebar-greeting">
-          <div class="hi">Hai,</div>
+          <div style="text-transform: none !important;">Hai,</div>
           <div class="name-row">
             <span class="uname" id="sb-user-name">IAN</span>
             <span class="urole" id="sb-user-role">as PJ</span>
           </div>
-          <div class="work">selamat bekerja...</div>
+          <div style="text-transform: none !important;">selamat bekerja...</div>
         </div>
         <button class="btn-logout-sidebar" onclick="handleLogout()">Keluar</button>
       </div>
@@ -2784,9 +2903,9 @@ textarea::placeholder {
         <div class="mp-header">
           <h3>🏭 Monitoring Produksi</h3>
           <div class="mp-header-actions">
-            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ Segarkan</button>
+            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ REFRESH</button>
             <div class="mp-cal-wrap" id="cal-wrap">
-              <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="toggleCustomCalendar(event)">📅 Kalender</button>
+              <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="toggleCustomCalendar(event)">📅 CALENDAR</button>
               <div class="cal-popover" id="cal-popover">
                 <div class="cal-head">
                   <span class="cal-title" id="cal-month-year">-</span>
@@ -2818,18 +2937,18 @@ textarea::placeholder {
           <div class="mp-metrics">
             <div class="mp-metric-item blue">
               <span class="mp-metric-lbl">Dikerjakan</span>
-              <span class="mp-metric-val" id="kpi-proses-jml">0 Order</span>
-              <span class="mp-metric-sub" id="kpi-proses-detail">0 M | 0 KG</span>
+              <span class="mp-metric-val" id="kpi-proses-jml">0  Orderan</span>
+              <span class="mp-metric-sub" id="kpi-proses-detail">0  M | 0  KG</span>
             </div>
             <div class="mp-metric-item green">
-              <span class="mp-metric-lbl">Selesai Bln Ini</span>
-              <span class="mp-metric-val" id="kpi-selesai-jml">0 Order</span>
-              <span class="mp-metric-sub" id="kpi-selesai-detail">0 M | 0 KG</span>
+              <span class="mp-metric-lbl">Selesai Bulan Ini</span>
+              <span class="mp-metric-val" id="kpi-selesai-jml">0  Orderan</span>
+              <span class="mp-metric-sub" id="kpi-selesai-detail">0  M | 0  KG</span>
             </div>
             <div class="mp-metric-item red">
               <span class="mp-metric-lbl">Terlambat</span>
-              <span class="mp-metric-val" id="kpi-telat-jml">0 Order</span>
-              <span class="mp-metric-sub" id="kpi-telat-detail">0 M | 0 KG</span>
+              <span class="mp-metric-val" id="kpi-telat-jml">0  Orderan</span>
+              <span class="mp-metric-sub" id="kpi-telat-detail">0  M | 0  KG</span>
             </div>
           </div>
         </div>
@@ -2841,8 +2960,8 @@ textarea::placeholder {
             <input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" />
           </div>
           <div class="mp-toggle">
-            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">Berjalan</button>
-            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">Selesai</button>
+            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">IN PROGRESS</button>
+            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">COMPLETED</button>
           </div>
         </div>
 
@@ -2858,20 +2977,20 @@ textarea::placeholder {
       <div class="glass">
         
         <!-- Sub-Tab Divisi (Muncul semua untuk IAN / TEAM LEADER, terkunci sesuai role untuk karyawan) -->
-        <div id="prod-div-tabs" class="div-tabs">
-          <button type="button" class="div-tab-btn active" data-div="cs" onclick="switchProdDiv('cs', this)">Customer Service</button>
-          <button type="button" class="div-tab-btn" data-div="accountant" onclick="switchProdDiv('accountant', this)">Accountant</button>
-          <button type="button" class="div-tab-btn" data-div="print" onclick="switchProdDiv('print', this)">Print Operator</button>
-          <button type="button" class="div-tab-btn" data-div="press" onclick="switchProdDiv('press', this)">Heat Press Operator</button>
-          <button type="button" class="div-tab-btn" data-div="cutting" onclick="switchProdDiv('cutting', this)">Cutting Operator</button>
-          <button type="button" class="div-tab-btn" data-div="qc" onclick="switchProdDiv('qc', this)">Quality Control</button>
-          <button type="button" class="div-tab-btn" data-div="dtf" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
+        <div id="prod-div-tabs" class="div-tabs" style="display:flex; width:100%; gap:8px;">
+          <button type="button" class="div-tab-btn active" data-div="cs" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('cs', this)">Customer Service</button>
+          <button type="button" class="div-tab-btn" data-div="accountant" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('accountant', this)">Accountant</button>
+          <button type="button" class="div-tab-btn" data-div="print" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('print', this)">Print Operator</button>
+          <button type="button" class="div-tab-btn" data-div="press" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('press', this)">Heat Press Operator</button>
+          <button type="button" class="div-tab-btn" data-div="cutting" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('cutting', this)">Cutting Operator</button>
+          <button type="button" class="div-tab-btn" data-div="qc" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('qc', this)">Quality Control</button>
+          <button type="button" class="div-tab-btn" data-div="dtf" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
         </div>
 
         <!-- ===== DIVISI 1: CUSTOMER SERVICE (INPUT ORDER) ===== -->
         <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
-            <h3>📝 Input Order — Customer Service</h3>
+            <h3>📝 Customer Service — Input Order</h3>
             <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
           </div>
 
@@ -2889,11 +3008,11 @@ textarea::placeholder {
           <div class="grid-2">
             <div>
               <label for="cs-invoice">Invoice</label>
-              <input type="text" id="cs-invoice" placeholder="Nomor Invoice (Opsional)" />
+              <input type="text" id="cs-invoice" placeholder="Masukkan Nomor Invoice" />
             </div>
             <div>
               <label for="cs-customer">Customer <span style="color:#f87171;">*</span></label>
-              <input type="text" id="cs-customer" placeholder="Nama Customer" />
+              <input type="text" id="cs-customer" placeholder="Nama Pemesan" />
             </div>
           </div>
 
@@ -3012,10 +3131,10 @@ textarea::placeholder {
                ondragover="handleCsDragOver(event)"
                ondragleave="handleCsDragLeave(event)"
                ondrop="handleCsDrop(event)">
-            <div id="cs-dropzone-empty">
+            <div id="cs-dropzone-empty" style="text-transform: none !important;">
               <div class="cs-dropzone-icon">🖼️</div>
-              <div>Klik untuk pilih upload gambar</div>
-              <div class="cs-dropzone-sub">atau <strong>drag & drop</strong> ke sini</div>
+              <div>klik untuk pilih upload gambar</div>
+              <div class="cs-dropzone-sub">atau <strong>drag & drop</strong> ke sini...!</div>
             </div>
             <div id="cs-gambar-preview" class="cs-preview-wrap"></div>
             <input type="file" id="cs-gambar-input" accept="image/*" multiple style="display:none;" onchange="handleCsFiles(this.files)" />
@@ -3100,7 +3219,7 @@ textarea::placeholder {
           <div class="grid-2">
             <div>
               <label for="pr-nama-order">Info Order / Customer</label>
-              <input type="text" id="pr-nama-order" readonly placeholder="Otomatis dari PO" />
+              <input type="text" id="pr-nama-order" readonly placeholder="Otomatis terisi.." />
             </div>
             <div>
               <label>Operator / Login</label>
@@ -3118,7 +3237,7 @@ textarea::placeholder {
         <!-- ===== DIVISI 3: HEAT PRESS OPERATOR ===== -->
 <div id="div-panel-press" class="div-panel hidden">
   <div class="mp-header" style="margin-bottom:8px;">
-    <h3>🔥 Heat Press Operator</h3>
+    <h3>👕 Heat Press Operator</h3>
     <div style="display:flex; align-items:center; gap:8px;">
       <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
       <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')">
@@ -3143,7 +3262,7 @@ textarea::placeholder {
             </div>
             <div>
               <label for="hs-info">Info Order / Customer</label>
-              <input type="text" id="hs-info" readonly placeholder="Otomatis dari PO" />
+              <input type="text" id="hs-info" readonly placeholder="Otomatis Terisi.." />
             </div>
           </div>
 
@@ -3220,7 +3339,7 @@ textarea::placeholder {
             </div>
             <div>
               <label for="ct-info">Info Order / Jenis Produksi</label>
-              <input type="text" id="ct-info" readonly placeholder="Otomatis dari PO" />
+              <input type="text" id="ct-info" readonly placeholder="Otomatis Terisi.." />
             </div>
           </div>
           <label for="ct-note">Catatan Cutting / Status</label>
@@ -3233,7 +3352,7 @@ textarea::placeholder {
         <!-- ===== DIVISI 5: QUALITY CONTROL (QC) ===== -->
 <div id="div-panel-qc" class="div-panel hidden">
   <div class="mp-header" style="margin-bottom:8px;">
-    <h3>✅ Quality Control (QC)</h3>
+    <h3>🫟 Quality Control (QC)</h3>
     <div style="display:flex; align-items:center; gap:8px;">
       <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
       <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')">
@@ -3258,7 +3377,7 @@ textarea::placeholder {
             </div>
             <div>
               <label for="qc-info">Info Order / Customer</label>
-              <input type="text" id="qc-info" readonly placeholder="Otomatis dari PO" />
+              <input type="text" id="qc-info" readonly placeholder="Otomatis Terisi.." />
             </div>
           </div>
           <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
@@ -3296,7 +3415,7 @@ textarea::placeholder {
         <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
 <div id="div-panel-accountant" class="div-panel hidden">
   <div class="mp-header" style="margin-bottom:8px;">
-    <h3>💰 Accountant — Tagihan Customer</h3>
+    <h3>💵 Accountant — Tagihan Customer</h3>
     <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')">
       <span class="reset-icon">↻</span> Reset Data
     </button>
@@ -3304,7 +3423,7 @@ textarea::placeholder {
           <div class="grid-2">
             <div>
                <label for="acc-cs">Customer Service</label>
-               <input type="text" id="acc-cs" readonly placeholder="Otomatis dari PO" />
+               <input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." />
              </div>
             <div>
               <label for="acc-po">Nomor Order / PO</label>
@@ -3325,18 +3444,18 @@ textarea::placeholder {
           <div class="grid-2">
             <div>
               <label for="acc-invoice">Nomor Invoice</label>
-              <input type="text" id="acc-invoice" placeholder="Input Nomor Invoice" />
+              <input type="text" id="acc-invoice" placeholder="Masukkan Nomor Invoice" />
             </div>
             <div>
               <label for="acc-cust-order">Customer / Order</label>
-              <input type="text" id="acc-cust-order" readonly placeholder="Otomatis dari PO" />
+              <input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." />
             </div>
           </div>
 
           <!-- Kotak Rincian Item -->
           <div id="acc-detail-box" class="acc-detail-box">
             <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">
-              Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.
+              Input / Scan Nomor Order untuk melihat rincian tagihan LKP.
             </div>
           </div>
 
@@ -3441,10 +3560,10 @@ textarea::placeholder {
       <div class="glass">
         <div class="mp-header">
           <h3>💰 Payment Bill</h3>
-          <button type="button" class="mp-refresh-btn" onclick="loadTagihanList()">↻ Segarkan</button>
+          <button type="button" class="mp-refresh-btn" onclick="loadTagihanList()">↻ REFRESH</button>
         </div>
         <div id="tagihan-list-container" class="order-list">
-          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Klik Segarkan untuk memuat daftar tagihan.</div>
+          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Klik REFRESH untuk memuat daftar tagihan.</div>
         </div>
       </div>
     </div>
@@ -3748,7 +3867,7 @@ textarea::placeholder {
       renderOrderList();
     }
 
-    // Klik Segarkan: reset filter kalender kembali ke hari ini & ambil data terbaru
+    // Klik REFRESH: reset filter kalender kembali ke hari ini & ambil data terbaru
     function resetAndRefreshOrders() {
       selectedFilterDate = '';
       const input = document.getElementById('filter-date');
@@ -3761,16 +3880,26 @@ textarea::placeholder {
       loadMonitoringOrders();
     }
 
-    function updateKpiDisplay(list) {
+        function updateKpiDisplay(list) {
       let pJml = 0, pM = 0, pKg = 0;
       let sJml = 0, sM = 0, sKg = 0;
       let tJml = 0, tM = 0, tKg = 0;
+
+      // Ambil bulan berjalan (YYYY-MM), atau bulan dari filter tanggal kalender jika dipilih
+      const now = new Date();
+      const targetYM = selectedFilterDate
+        ? selectedFilterDate.slice(0, 7)
+        : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
       list.forEach(o => {
         const m = parseFloat(o.panjang || 0);
         const kg = parseFloat(o.berat || 0);
         if (o.isSelesai) {
-          sJml++; sM += m; sKg += kg;
+          // Gunakan tglSelesai jika ada, fallback ke tglOrder
+          const ymd = normalizeDateToYMD(o.tglSelesai || o.tglOrder);
+          if (ymd && ymd.slice(0, 7) === targetYM) {
+            sJml++; sM += m; sKg += kg;
+          }
         } else if (o.isTelat) {
           tJml++; tM += m; tKg += kg;
         } else {
@@ -4127,7 +4256,7 @@ function openLembarKerja(noOrder) {
     .lkp-catatan-box { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; overflow: hidden; }
     .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
     .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
-    .lkp-kertas-box { width: 175px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .lkp-kertas-box { width: 175px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: flex-end; justify-content: center; gap: 5px; }
     .lkp-kertas-lbl { font-size: 9px; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0; }
 
   </style>
@@ -4160,7 +4289,7 @@ function openLembarKerja(noOrder) {
         <div class="info-row"><span class="info-lbl">JENIS PRODUKSI</span><span class="info-val">${String(o.produksi || '-').toUpperCase()}</span></div>
         <div class="info-row"><span class="info-lbl">NO. INVOICE</span><span class="info-val">${invoiceVal}</span></div>
         <div class="info-row"><span class="info-lbl">JENIS MESIN</span><span class="info-val">${mesinHtml}</span></div>
-        <div class="info-row"><span class="info-lbl">PRIORITAS</span><span class="info-val">${prioritasHtml}</span></div>
+        <div class="info-row"><span class="info-lbl">WAKTU PENGERJAAN</span><span class="info-val">${prioritasHtml}</span></div>
         <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder || '-').toUpperCase()}</span></div>
       </div>
       ${kainStripHtml}
@@ -4459,7 +4588,7 @@ function closeLembarKerja() {
       }
     }
 
-    // Placeholder loader agar tombol Segarkan di Tab Payment Bill tidak error sebelum kita isi penuh
+    // Placeholder loader agar tombol REFRESH di Tab Payment Bill tidak error sebelum kita isi penuh
     async function loadTagihanList() {
       const box = document.getElementById('tagihan-list-container');
       if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data tagihan...</div>';
@@ -4656,20 +4785,26 @@ function closeLembarKerja() {
     const formatItemHtml = (kode, nama, harga) =>
       `<span class="item-main">${kode} / ${nama}</span> <span style="color:#94a3b8;">~</span> <span class="item-price">${fmtRp(harga)}</span>`;
 
-    // Custom Dropdown Helper
+        // Custom Dropdown Helper
     function toggleGSelect(wrapId, e) {
       if (e) e.stopPropagation();
       const target = document.getElementById(wrapId);
       const willOpen = target && !target.classList.contains('open');
       document.querySelectorAll('.g-select.open').forEach(el => {
         el.classList.remove('open');
-        const p = el.closest('.grid-2 > div');
-        if (p) p.style.zIndex = '';
+        const p = el.closest('.grid-2 > div, .form-group, .cs-field, .acc-field');
+        if (p) {
+          p.style.zIndex = '';
+          p.style.position = '';
+        }
       });
       if (willOpen) {
         target.classList.add('open');
-        const p = target.closest('.grid-2 > div');
-        if (p) p.style.zIndex = '5000';
+        const p = target.closest('.grid-2 > div, .form-group, .cs-field, .acc-field');
+        if (p) {
+          p.style.position = 'relative';
+          p.style.zIndex = '5000';
+        }
       }
     }
 
@@ -6265,6 +6400,29 @@ function setButtonLoading(btn, isLoading, loadingText = 'Sedang menyimpan...') {
     }
   }
 }
+
+    // Jam Real-Time Sidebar (WIB + Hari & Tanggal Lengkap)
+function updateSidebarClock() {
+  const timeEl = document.getElementById('sidebar-clock-time');
+  const dateEl = document.getElementById('sidebar-clock-date');
+  if (!timeEl || !dateEl) return;
+
+  const now = new Date();
+
+  // Format Jam:Menit:Detik (HH:mm:ss)
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  timeEl.textContent = `${h}:${m}:${s}`;
+
+  // Format Hari & Tanggal Lengkap (Bahasa Indonesia)
+  const hari = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+  const bulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+  dateEl.textContent = `${hari[now.getDay()]}, ${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+updateSidebarClock();
+setInterval(updateSidebarClock, 1000);
 
 </script>
 
