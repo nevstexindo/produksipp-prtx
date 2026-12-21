@@ -2565,6 +2565,26 @@ input[type="password"] {
   text-transform: none !important;
 }
 
+    /* Semua placeholder input & textarea kembali sesuai ketikan asli (tidak dipaksa kapital) */
+input::placeholder,
+textarea::placeholder {
+  text-transform: none !important;
+}
+
+/* Placeholder dropdown custom (Pilih Jenis Produksi, Pilih Keterangan, dll.) */
+.g-select-trigger.is-placeholder {
+  text-transform: none !important;
+}
+
+/* Class khusus untuk teks biasa (alamat, sapaan, pesan kosong, loading, info) */
+.text-normal,
+.mp-empty,
+.upload-hint,
+.alert,
+.acc-empty-box {
+  text-transform: none !important;
+}
+
   </style>
 </head>
 <body>
@@ -2821,6 +2841,25 @@ input[type="password"] {
         <!-- TAB 2: PRODUCTION (DIVISI BERDASARKAN ROLE) -->
     <div id="tab-produksi" class="tab-content hidden">
       <div class="glass">
+        <style>
+          #prod-div-tabs {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            gap: 6px !important;
+            padding-bottom: 4px !important;
+            scrollbar-width: none !important;
+          }
+          #prod-div-tabs::-webkit-scrollbar {
+            display: none !important;
+          }
+          #prod-div-tabs .div-tab-btn {
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            padding: 7px 12px !important;
+            font-size: 11px !important;
+          }
+        </style>
         <!-- Sub-Tab Divisi (Muncul semua untuk IAN / TEAM LEADER, terkunci sesuai role untuk karyawan) -->
         <div id="prod-div-tabs" class="div-tabs">
           <button type="button" class="div-tab-btn active" data-div="cs" onclick="switchProdDiv('cs', this)">Customer Service</button>
@@ -3859,7 +3898,8 @@ input[type="password"] {
             <div class="ord-v2-top">
               <div>
                 <div class="ord-v2-name">${namaCust} — ${namaOrd}</div>
-                <div class="ord-v2-po">PO: ${safeNoOrder || '-'} ${o.tglOrder ? '• ' + o.tglOrder : ''}</div>
+                <div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder || '-'}</strong> ${o.tglOrder ? '• ' + o.tglOrder : ''}
+                </div>
               </div>
             </div>
             <div class="ord-v2-specs-row">
