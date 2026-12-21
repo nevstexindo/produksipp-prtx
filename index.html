@@ -4003,11 +4003,11 @@ function openLembarKerja(noOrder) {
       : url;
   };
 
-  const layoutUrls = Array.isArray(o.gambarLinks) ? o.gambarLinks : [];
+    const layoutUrls = Array.isArray(o.gambarLinks) ? o.gambarLinks : [];
   let layoutHtml = `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
   if (layoutUrls.length > 0) {
     layoutHtml = layoutUrls.map(u =>
-      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:410px; object-fit:contain; border-radius:4px; margin:2px 0;">`
+      `<img src="${toDirectImg(u)}" alt="Gambar Layout">`
     ).join('');
   }
 
@@ -4194,8 +4194,9 @@ function openLembarKerja(noOrder) {
 
     /* === MODE KHUSUS SAAT SAVE TO PDF === */
     .lkp-page.pdf-mode {
-      box-shadow: none !important;
-      margin: 0 !important;
+    box-shadow: none !important;
+     margin: 0 !important;
+     padding: 10mm !important; /* <-- JARAK 1 CM KANAN KIRI ATAS BAWAH */
     }
     .lkp-page.pdf-mode .lkp-header {
       background: #ffffff !important;
@@ -4266,16 +4267,27 @@ function openLembarKerja(noOrder) {
     .layout-box {
       border: 1.5px dashed #cbd5e1;
       border-radius: 8px;
-      padding: 6px;
+      padding: 5mm; /* Jarak batas dalam 0,5 cm di semua sisi */
       text-align: center;
       background: #ffffff;
       flex: 1;
       min-height: 260px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
+
+    /* Gambar otomatis memenuhi kotak sesuai proporsinya */
+    .layout-box img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain; /* Agar gambar tetap utuh & tidak gepeng/terpotong */
+      border-radius: 4px;
     }
 
     .spec-table {
