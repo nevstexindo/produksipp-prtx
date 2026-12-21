@@ -3897,7 +3897,7 @@ input[type="password"] {
       return s;
     }
 
-    function openLembarKerja(noOrder) {
+function openLembarKerja(noOrder) {
   const target = String(noOrder || '').trim().toUpperCase();
   const list = (typeof allOrders !== 'undefined' && Array.isArray(allOrders) && allOrders.length > 0)
     ? allOrders
@@ -3910,9 +3910,9 @@ input[type="password"] {
 
   // Warna Prioritas (dari o.keterangan) + Durasi Hari warna abu-abu (dari o.waktuHari)
   const prioRaw = String(o.keterangan || 'NORMAL').toUpperCase().trim();
-  let prioColor = '#0f172a'; // Normal = Hitam
-  if (prioRaw.includes('URGENT')) prioColor = '#16a34a'; // Urgent = Hijau
-  else if (prioRaw.includes('EXPRESS')) prioColor = '#dc2626'; // Express = Merah
+  let prioColor = '#0f172a';
+  if (prioRaw.includes('URGENT')) prioColor = '#16a34a';
+  else if (prioRaw.includes('EXPRESS')) prioColor = '#dc2626';
 
   const hariVal = String(o.waktuHari || '').replace(/hari/gi, '').trim();
   const durasiText = (hariVal && hariVal !== '-')
@@ -3920,7 +3920,7 @@ input[type="password"] {
     : '';
   const prioritasHtml = `<span style="color:${prioColor}; font-weight:800;">${prioRaw}</span>${durasiText}`;
 
-  // Warna Jenis Mesin (Tanpa kotak/badge, hanya warna tulisan)
+  // Warna Jenis Mesin (Tanpa kotak/badge)
   const mesinRaw = String(o.mesin || '-').toUpperCase().trim();
   let mesinColor = '#0f172a';
   if (mesinRaw.includes('MESIN 1')) mesinColor = '#0284c7';
@@ -3928,22 +3928,19 @@ input[type="password"] {
   else if (mesinRaw.includes('MESIN 3')) mesinColor = '#7c3aed';
   const mesinHtml = `<span style="color:${mesinColor}; font-weight:800;">${mesinRaw}</span>`;
 
-  // URL Logo LKP (GitHub: prontex.png, fallback ke Google Drive ID: 1CmgJ4gSNOqNWthKf30lI1Zujh8OXA569)
+  // URL Logo LKP
   const logoUrl = 'prontex.png';
   const logoFallback = 'https://drive.google.com/thumbnail?id=1CmgJ4gSNOqNWthKf30lI1Zujh8OXA569&sz=w500';
 
-  // Helper format Rupiah
   const fmtRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-
-  // Build Baris Tabel Spesifikasi Item dari o.kertas, o.kainList, dan o.hargaCutting
-  let itemsHtml = '';
-
-  // Helper warna: jika nominal 0 jadi merah (#dc2626), selain itu warna normal
   const fmtRpColored = (num, normalColor = '#0f172a') => {
     const val = Number(num || 0);
     const color = val === 0 ? '#dc2626' : normalColor;
     return `<span style="color:${color};">Rp ${val.toLocaleString('id-ID')}</span>`;
   };
+
+  // Build Baris Tabel Spesifikasi Item
+  let itemsHtml = '';
 
   // 1. Kertas Print
   if (o.kertas && o.kertas !== '-') {
@@ -3952,15 +3949,15 @@ input[type="password"] {
     const satuanKertas = qtyKertas > 0 ? Math.round(totalKertas / qtyKertas) : 0;
     itemsHtml += `
       <tr>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
           ${o.kertas} <span style="font-weight:600;">~ ${fmtRpColored(satuanKertas, '#64748b')}</span>
         </td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKertas} M</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKertas)}</td>
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKertas} M</td>
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKertas)}</td>
       </tr>`;
   }
 
-  // 2. Kain (o.kainList)
+  // 2. Kain
   if (Array.isArray(o.kainList) && o.kainList.length > 0) {
     o.kainList.forEach(k => {
       const qtyKain = Number(k.berat || 0);
@@ -3968,16 +3965,16 @@ input[type="password"] {
       const satuanKain = qtyKain > 0 ? Math.round(totalKain / qtyKain) : 0;
       itemsHtml += `
         <tr>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+          <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
             ${k.nama || '-'} <span style="font-weight:600;">~ ${fmtRpColored(satuanKain, '#64748b')}</span>
           </td>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKain} KG</td>
-          <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKain)}</td>
+          <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyKain} KG</td>
+          <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalKain)}</td>
         </tr>`;
     });
   }
 
-  // 3. Cutting Laser (default satuan Rp 5.000/m)
+  // 3. Cutting Laser
   const prodUpper = String(o.produksi || '').toUpperCase();
   const totalCut = Number(o.hargaCutting || 0);
   if (prodUpper.includes('CUT') || totalCut > 0) {
@@ -3987,11 +3984,11 @@ input[type="password"] {
       : (satuanCut > 0 ? Math.round((totalCut / satuanCut) * 100) / 100 : Number(o.panjang || 0));
     itemsHtml += `
       <tr>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0f172a; font-weight:600;">
           CUTTING LASER <span style="font-weight:600;">~ ${fmtRpColored(satuanCut, '#64748b')}</span>
         </td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyCut} M</td>
-        <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalCut)}</td>
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:center; color:#0f172a; font-weight:700;">${qtyCut} M</td>
+        <td style="padding:6px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right; font-weight:700;">${fmtRpColored(totalCut)}</td>
       </tr>`;
   }
 
@@ -3999,7 +3996,7 @@ input[type="password"] {
     itemsHtml = `<tr><td colspan="3" style="padding:10px; text-align:center; color:#94a3b8; font-size:11px;">Tidak ada rincian item</td></tr>`;
   }
 
-  // Helper konversi link Google Drive agar gambar selalu bisa tampil di tag <img>
+  // Helper link Google Drive -> direct thumbnail
   const toDirectImg = (url) => {
     const match = String(url || '').match(/[-\w]{25,}/);
     return (match && String(url).includes('drive.google.com'))
@@ -4007,28 +4004,29 @@ input[type="password"] {
       : url;
   };
 
-  // Ambil Gambar Layout dari array o.gambarLinks
+  // Gambar Layout (Diperbesar)
   const layoutUrls = Array.isArray(o.gambarLinks) ? o.gambarLinks : [];
   let layoutHtml = `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
   if (layoutUrls.length > 0) {
     layoutHtml = layoutUrls.map(u =>
-      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:360px; object-fit:contain; border-radius:4px; margin:4px 0;">`
+      `<img src="${toDirectImg(u)}" alt="Gambar Layout" style="max-width:100%; max-height:460px; object-fit:contain; border-radius:4px; margin:2px 0;">`
     ).join('');
   }
 
-  // QR Code
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(String(o.noOrder || ''))}`;
+  const catatanText = String(o.catatan || '').toUpperCase();
 
   const htmlDoc = `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <title>LKP - ${o.noOrder}</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; text-transform: uppercase; }
     body { background: #e2e8f0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
 
-    /* Toolbar Save PDF & Close */
     .lkp-toolbar {
       width: 210mm;
       max-width: 100%;
@@ -4054,7 +4052,6 @@ input[type="password"] {
     .btn-close { background: #ef4444; color: #ffffff; }
     .btn-close:hover { background: #dc2626; }
 
-    /* Kertas A4 */
     .lkp-page {
       width: 210mm;
       min-height: 297mm;
@@ -4065,48 +4062,52 @@ input[type="password"] {
       flex-direction: column;
     }
 
-    /* HEADER GELAP */
+    /* HEADER */
     .lkp-header {
       background: #0d1333;
-      padding: 16px 22px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .lkp-header-left {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .lkp-brand-row {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .lkp-logo {
       height: 44px;
       width: auto;
       object-fit: contain;
+      filter: brightness(0); /* Logo jadi hitam pekat */
     }
     .lkp-divider {
       width: 1.5px;
-      height: 36px;
+      height: 34px;
       background: rgba(255,255,255,0.45);
     }
     .lkp-badge {
-      border: 1.5px solid #0284c7;
-      background: rgba(2, 132, 199, 0.18);
-      color: #38bdf8;
+      display: inline-block;
       padding: 6px 20px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      border: 1.5px solid #60a5fa;
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.25) inset;
     }
 
-    /* Kotak PO, Customer, Deadline di dalam Header (Tanpa BG Putih, Teks Putih) */
     .lkp-meta-cards {
       display: grid;
       grid-template-columns: 1.1fr 1.6fr 0.9fr;
@@ -4115,7 +4116,7 @@ input[type="password"] {
     .meta-card {
       background: transparent;
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       color: #ffffff;
     }
     .meta-card .lbl {
@@ -4124,7 +4125,6 @@ input[type="password"] {
       letter-spacing: 0.5px;
       color: rgba(255,255,255,0.75);
       margin-bottom: 2px;
-      text-transform: uppercase;
     }
     .meta-card .val {
       font-size: 13px;
@@ -4138,10 +4138,9 @@ input[type="password"] {
     .card-green { border: 1.5px solid #22c55e; border-left: 5px solid #22c55e; }
     .card-red { border: 1.5px solid #ef4444; border-left: 5px solid #ef4444; }
 
-    /* QR Box */
     .lkp-qr-box {
       background: #ffffff;
-      padding: 6px;
+      padding: 5px;
       border-radius: 10px;
       flex-shrink: 0;
     }
@@ -4153,28 +4152,27 @@ input[type="password"] {
 
     /* BODY */
     .lkp-body {
-      padding: 16px 22px;
+      padding: 12px 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       flex: 1;
     }
 
-    /* Info Grid */
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0 24px;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 8px 14px;
       background: #f8fafc;
     }
     .info-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 0;
+      padding: 4px 0;
       border-bottom: 1px dashed #cbd5e1;
       font-size: 11px;
     }
@@ -4185,21 +4183,21 @@ input[type="password"] {
     .info-lbl { color: #64748b; font-weight: 700; }
     .info-val { color: #0f172a; font-weight: 800; }
 
-    /* Gambar Layout (Di Atas Tabel) */
+    /* Kotak Gambar Layout (Diperbesar) */
     .layout-box {
       border: 1.5px dashed #cbd5e1;
       border-radius: 8px;
-      padding: 10px;
+      padding: 8px;
       text-align: center;
       background: #ffffff;
-      min-height: 220px;
+      min-height: 360px;
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    /* Tabel Spesifikasi Item (Di Bawah Gambar) */
     .spec-table {
       width: 100%;
       border-collapse: collapse;
@@ -4212,15 +4210,14 @@ input[type="password"] {
       color: #ffffff;
       font-size: 10px;
       font-weight: 700;
-      padding: 8px 10px;
+      padding: 7px 10px;
       text-align: left;
       letter-spacing: 0.4px;
     }
 
-    /* Footer TTD Divisi & Total */
+    /* Footer TTD & Total */
     .lkp-footer {
-      margin-top: auto;
-      padding: 12px 22px 18px;
+      padding: 10px 20px 10px;
       display: flex;
       justify-content: space-between;
       align-items: stretch;
@@ -4241,7 +4238,7 @@ input[type="password"] {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 62px;
+      min-height: 60px;
     }
     .sign-box .div-name { font-size: 9.5px; font-weight: 800; color: #0f172a; }
     .sign-box .div-dl { font-size: 8.5px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 3px; }
@@ -4260,75 +4257,85 @@ input[type="password"] {
     .total-box .t-lbl { font-size: 9px; font-weight: 800; color: #15803d; letter-spacing: 0.4px; }
     .total-box .t-val { font-size: 16px; font-weight: 900; color: #0f766e; margin-top: 2px; }
 
-    @media print {
-      body { background: #ffffff; padding: 0; }
-      .no-print { display: none !important; }
-      .lkp-page { box-shadow: none; width: 100%; min-height: auto; }
+    /* Kotak Catatan Paling Bawah */
+    .lkp-catatan-wrap {
+      padding: 0 20px 16px;
+    }
+    .lkp-catatan-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 64px;
+      background: #ffffff;
+    }
+    .lkp-catatan-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #dc2626;
+      margin-bottom: 4px;
+    }
+    .lkp-catatan-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: pre-wrap;
     }
   </style>
 </head>
 <body>
-
-  <!-- Tombol Save to PDF & Close -->
-  <div class="lkp-toolbar no-print">
-    <button class="btn-tool btn-pdf" onclick="window.print()">SAVE TO PDF / PRINT</button>
-    <button class="btn-tool btn-close" onclick="window.close()">CLOSE</button>
+  <div class="lkp-toolbar">
+    <button class="btn-tool btn-pdf" onclick="saveLkpAsPdf()">SAVE TO PDF</button>
+    <button class="btn-tool btn-close" onclick="window.close()">TUTUP</button>
   </div>
 
-  <div class="lkp-page">
-    <!-- HEADER -->
+  <div class="lkp-page" id="lkp-page-content">
     <div class="lkp-header">
       <div class="lkp-header-left">
         <div class="lkp-brand-row">
-          <img src="${logoUrl}" onerror="this.onerror=null;this.src='${logoFallback}';" alt="PRONTEX" class="lkp-logo">
+          <img class="lkp-logo" src="${logoUrl}" onerror="this.onerror=null;this.src='${logoFallback}';" alt="PRONTEX">
           <div class="lkp-divider"></div>
           <div class="lkp-badge">LEMBAR KERJA PRODUKSI</div>
         </div>
         <div class="lkp-meta-cards">
           <div class="meta-card card-blue">
             <div class="lbl">NO. PREORDER / PO</div>
-            <div class="val">${o.noOrder || '-'}</div>
+            <div class="val">${String(o.noOrder || '-').toUpperCase()}</div>
           </div>
           <div class="meta-card card-green">
             <div class="lbl">CUSTOMER / NAMA ORDER</div>
-            <div class="val">${o.nama || '-'} &mdash; ${o.namaOrder || '-'}</div>
+            <div class="val">${String(o.nama || '-').toUpperCase()} — ${String(o.namaOrder || '-').toUpperCase()}</div>
           </div>
           <div class="meta-card card-red">
             <div class="lbl">DEADLINE QC</div>
-            <div class="val">${o.dlQc || o.deadline || '-'}</div>
+            <div class="val">${String(o.deadline || '-').toUpperCase()}</div>
           </div>
         </div>
       </div>
       <div class="lkp-qr-box">
-        <img src="${qrImgUrl}" alt="QR Code">
+        <img src="${qrImgUrl}" alt="QR">
       </div>
     </div>
 
-    <!-- BODY -->
     <div class="lkp-body">
-      <!-- Info Grid -->
       <div class="info-grid">
-        <div class="info-row"><span class="info-lbl">ADMIN / CS</span><span class="info-val">${o.admin || '-'}</span></div>
-        <div class="info-row"><span class="info-lbl">JENIS PRODUKSI</span><span class="info-val">${o.produksi || '-'}</span></div>
-        <div class="info-row"><span class="info-lbl">NO. INVOICE</span><span class="info-val">${o.invoice || '-'}</span></div>
+        <div class="info-row"><span class="info-lbl">ADMIN / CS</span><span class="info-val">${String(o.admin || '-').toUpperCase()}</span></div>
+        <div class="info-row"><span class="info-lbl">JENIS PRODUKSI</span><span class="info-val">${String(o.produksi || '-').toUpperCase()}</span></div>
+        <div class="info-row"><span class="info-lbl">NO. INVOICE</span><span class="info-val">${String(o.invoice || '-').toUpperCase()}</span></div>
         <div class="info-row"><span class="info-lbl">JENIS MESIN</span><span class="info-val">${mesinHtml}</span></div>
         <div class="info-row"><span class="info-lbl">PRIORITAS</span><span class="info-val">${prioritasHtml}</span></div>
-        <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${o.tglOrder || '-'}</span></div>
+        <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder || '-').toUpperCase()}</span></div>
       </div>
 
-      <!-- GAMBAR LAYOUT (Ditaruh di Atas) -->
       <div class="layout-box">
         ${layoutHtml}
       </div>
 
-      <!-- TABEL SPESIFIKASI ITEM (Ditaruh di Bawah) -->
       <table class="spec-table">
         <thead>
           <tr>
             <th>SPESIFIKASI ITEM</th>
-            <th style="text-align:center; width:80px;">QTY</th>
-            <th style="text-align:right; width:120px;">HARGA SATUAN</th>
-            <th style="text-align:right; width:120px;">HARGA TOTAL</th>
+            <th style="width:70px; text-align:center;">QTY</th>
+            <th style="width:120px; text-align:right;">HARGA</th>
           </tr>
         </thead>
         <tbody>
@@ -4337,34 +4344,53 @@ input[type="password"] {
       </table>
     </div>
 
-    <!-- FOOTER -->
     <div class="lkp-footer">
       <div class="sign-boxes">
         <div class="sign-box">
           <div class="div-name">PRINT</div>
-          <div class="div-dl">DL: ${o.dlPrint || '-'}</div>
+          <div class="div-dl">DL: ${String(o.dlPrint || '-').toUpperCase()}</div>
         </div>
         <div class="sign-box">
           <div class="div-name">PRESS</div>
-          <div class="div-dl">DL: ${o.dlPress || '-'}</div>
+          <div class="div-dl">DL: ${String(o.dlPress || '-').toUpperCase()}</div>
         </div>
         <div class="sign-box">
           <div class="div-name">CUTTING</div>
-          <div class="div-dl">DL: ${o.dlCut || '-'}</div>
+          <div class="div-dl">DL: ${String(o.dlCut || '-').toUpperCase()}</div>
         </div>
         <div class="sign-box">
           <div class="div-name">QC</div>
-          <div class="div-dl">DL: ${o.dlQc || '-'}</div>
+          <div class="div-dl">DL: ${String(o.dlQc || '-').toUpperCase()}</div>
         </div>
       </div>
-        <div class="total-box">
+      <div class="total-box">
         <div class="t-lbl">ESTIMASI TOTAL BIAYA</div>
-        <div class="t-val" style="color:${Number(o.totalTagihan || 0) === 0 ? '#dc2626' : '#0f766e'};">
-          RP ${Number(o.totalTagihan || 0).toLocaleString('id-ID')}
-        </div>
+        <div class="t-val">${fmtRp(o.totalTagihan || 0)}</div>
       </div>
     </div>
 
+    <div class="lkp-catatan-wrap">
+      <div class="lkp-catatan-box">
+        <div class="lkp-catatan-lbl">CATATAN :</div>
+        <div class="lkp-catatan-val">${catatanText}</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function saveLkpAsPdf() {
+      const el = document.getElementById('lkp-page-content');
+      if (!el) return;
+      const opt = {
+        margin:       0,
+        filename:     'LKP-${String(o.noOrder || 'PRONTEX').toUpperCase()}.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(el).save();
+    }
+  <\/script>
 </body>
 </html>`;
 
