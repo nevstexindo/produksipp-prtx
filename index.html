@@ -2498,6 +2498,62 @@
     .div-panel.active > *:nth-child(7) { animation-delay: 240ms; }
     .div-panel.active > *:nth-child(8) { animation-delay: 280ms; }
 
+    /* ===== TOMBOL RESET DATA (REUSABLE SEMUA TAB) ===== */
+.btn-reset-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.18);
+  color: #67e8f9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.btn-reset-tab:hover {
+  background: rgba(14, 116, 144, 0.35);
+  border-color: rgba(103, 232, 249, 0.65);
+  color: #cffafe;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+}
+
+.btn-reset-tab:active {
+  transform: scale(0.95);
+}
+
+.btn-reset-tab .reset-icon {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-reset-tab.is-spinning .reset-icon {
+  animation: tabResetSpin 0.55s ease-in-out;
+}
+
+@keyframes tabResetSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* Efek flash halus pada form saat berhasil di-reset */
+.form-reset-flash {
+  animation: formResetPulse 0.45s ease;
+}
+
+@keyframes formResetPulse {
+  0%   { opacity: 1; transform: scale(1); }
+  40%  { opacity: 0.65; transform: scale(0.992); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
   </style>
 </head>
 <body>
@@ -2947,11 +3003,16 @@
         </div>
 
         <!-- ===== DIVISI 2: PRINT OPERATOR ===== -->
-        <div id="div-panel-print" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>🖨️ Print Operator</h3>
-            <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
-          </div>
+<div id="div-panel-print" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>🖨️ Print Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')">
+        <span class="reset-icon">↻</span> Reset Data
+      </button>
+    </div>
+  </div>
           <div class="grid-2">
             <div>
               <label for="pr-po">Nomor Order / PO</label>
@@ -3005,11 +3066,16 @@
         </div>
 
         <!-- ===== DIVISI 3: HEAT PRESS OPERATOR ===== -->
-        <div id="div-panel-press" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>🔥 Heat Press Operator</h3>
-            <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
-          </div>
+<div id="div-panel-press" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>🔥 Heat Press Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')">
+        <span class="reset-icon">↻</span> Reset Data
+      </button>
+    </div>
+  </div>
           <div class="grid-2">
             <div>
               <label for="hs-po">Nomor Order / PO</label>
@@ -3077,11 +3143,16 @@
         </div>
 
         <!-- ===== DIVISI 4: CUTTING OPERATOR ===== -->
-        <div id="div-panel-cutting" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>✂️ Cutting Operator</h3>
-            <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
-          </div>
+<div id="div-panel-cutting" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>✂️ Cutting Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-cutting', this, 'cutting')">
+        <span class="reset-icon">↻</span> Reset Data
+      </button>
+    </div>
+  </div>
           <div class="grid-2">
             <div>
               <label for="ct-po">Nomor Order / PO</label>
@@ -3110,11 +3181,16 @@
         </div>
 
         <!-- ===== DIVISI 5: QUALITY CONTROL (QC) ===== -->
-        <div id="div-panel-qc" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>✅ Quality Control (QC)</h3>
-            <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
-          </div>
+<div id="div-panel-qc" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>✅ Quality Control (QC)</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')">
+        <span class="reset-icon">↻</span> Reset Data
+      </button>
+    </div>
+  </div>
           <div class="grid-2">
             <div>
               <label for="qc-po">Nomor Order / PO</label>
@@ -3168,11 +3244,13 @@
         </div>
 
         <!-- ===== DIVISI 6: ACCOUNTANT (TAGIHAN CUSTOMER) ===== -->
-        <div id="div-panel-accountant" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>💰 Accountant — Tagihan Customer</h3>
-          </div>
-
+<div id="div-panel-accountant" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>💰 Accountant — Tagihan Customer</h3>
+    <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')">
+      <span class="reset-icon">↻</span> Reset Data
+    </button>
+  </div>
           <div class="grid-2">
             <div>
                <label for="acc-cs">Customer Service</label>
@@ -4276,194 +4354,6 @@
     win.document.close();
   }
 }
-
-      // Gambar layout HANYA GAMBAR SAJA
-      const imgLinks = Array.isArray(o.gambarLinks) ? o.gambarLinks.filter(Boolean) : [];
-      const gambarHtml = imgLinks.length > 0
-        ? imgLinks.map((u, idx) => `
-            <img src="${toDriveDirectImgUrl(u)}" alt="LAYOUT ${idx + 1}"
-                 style="max-width:100%; max-height:100%; object-fit:contain; display:block; margin:auto;"
-                 onerror="this.onerror=null; this.src='${u}';">
-          `).join('')
-        : `<div style="color:#94a3b8; font-weight:700; font-size:12px;">TIDAK ADA GAMBAR LAYOUT</div>`;
-
-      // 4 Kotak kecil tanda tangan + Deadline per divisi (sesuai jenis produksi)
-      const signBoxes = [
-        { show: true,     label: 'PRINT',   dl: o.dlPrint || '-' },
-        { show: hasPress, label: 'PRESS',   dl: o.dlPress || '-' },
-        { show: hasCut,   label: 'CUTTING', dl: o.dlCut   || '-' },
-        { show: true,     label: 'QC',      dl: o.dlQc    || '-' }
-      ].filter(b => b.show);
-
-      const signHtml = signBoxes.map(b => `
-        <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; min-width:96px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; height:74px; background:#fff;">
-          <div style="font-size:10px; font-weight:800; color:#0f172a;">${b.label}</div>
-          <div style="font-size:9px; font-weight:700; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:4px;">DL: ${String(b.dl).toUpperCase()}</div>
-        </div>
-      `).join('');
-
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(o.noOrder)}`;
-      const logoEl = document.querySelector('#brand-logo, .brand-logo, img[alt*="prontex" i]');
-      const logoSrc = logoEl ? logoEl.src : '';
-
-      const htmlDoc = `
-        <!DOCTYPE html>
-        <html lang="id">
-        <head>
-          <meta charset="UTF-8">
-          <title>LEMBAR KERJA PRODUKSI - ${String(o.noOrder).toUpperCase()}</title>
-          <style>
-            @page { size: A4 portrait; margin: 8mm; }
-            * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; text-transform: uppercase; }
-            body { margin: 0; padding: 0; background: #e2e8f0; display: flex; justify-content: center; }
-            .a4-sheet {
-              width: 210mm;
-              height: 297mm;
-              background: #ffffff;
-              display: flex;
-              flex-direction: column;
-              overflow: hidden;
-              box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            }
-            @media print {
-              body { background: #fff; }
-              .a4-sheet { box-shadow: none; width: 100%; height: 100vh; }
-            }
-            .lkp-header {
-              background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%);
-              color: #fff;
-              padding: 12px 16px;
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-            }
-            .lkp-header-left { display: flex; align-items: center; gap: 14px; }
-            .lkp-title-badge {
-              display: inline-block;
-              background: rgba(14, 165, 233, 0.22);
-              color: #7dd3fc;
-              border: 1px solid #38bdf8;
-              border-radius: 999px;
-              padding: 5px 14px;
-              font-size: 13px;
-              font-weight: 800;
-              letter-spacing: 0.8px;
-            }
-            .lkp-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
-            .meta-top { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
-            .meta-card { border: 1px solid #cbd5e1; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 7px 10px; background: #f8fafc; }
-            .meta-card.dl { border-left-color: #ef4444; background: #fef2f2; }
-            .meta-lbl { font-size: 9px; font-weight: 700; color: #64748b; }
-            .meta-val { font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-            .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 11px; }
-            .meta-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding: 3px 0; }
-            .lkp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-            .lkp-table th { background: #0f172a; color: #fff; padding: 6px 8px; font-size: 10px; letter-spacing: 0.4px; }
-            .lkp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; color: #0f172a; }
-            .preview-box {
-              flex: 1;
-              min-height: 0;
-              border: 1.5px dashed #94a3b8;
-              border-radius: 10px;
-              padding: 8px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              background: #f8fafc;
-              overflow: hidden;
-            }
-            .lkp-footer { display: flex; justify-content: space-between; align-items: stretch; gap: 12px; margin-top: 2px; }
-            .sign-wrap { display: flex; gap: 6px; align-items: stretch; }
-            .total-box {
-              border: 2px solid #059669;
-              background: #ecfdf5;
-              border-radius: 8px;
-              padding: 8px 14px;
-              display: flex;
-              flex-direction: column;
-              justify-content: center;
-              align-items: flex-end;
-              min-width: 190px;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="a4-sheet">
-            <div class="lkp-header">
-              <div class="lkp-header-left">
-                ${logoSrc ? `<img src="${logoSrc}" style="height:40px; object-fit:contain;">` : `<div style="font-size:22px; font-weight:900; letter-spacing:1px;">PRONTEX</div>`}
-                <div class="lkp-title-badge">LEMBAR KERJA PRODUKSI</div>
-              </div>
-              <div style="background:#fff; padding:5px; border-radius:8px; line-height:0;">
-                <img src="${qrUrl}" style="width:112px; height:112px; display:block;" alt="QR">
-              </div>
-            </div>
-
-            <div class="lkp-body">
-              <div class="meta-top">
-                <div class="meta-card">
-                  <div class="meta-lbl">NO. PREORDER / PO</div>
-                  <div class="meta-val">${String(o.noOrder || '-').toUpperCase()}</div>
-                </div>
-                <div class="meta-card">
-                  <div class="meta-lbl">CUSTOMER / NAMA ORDER</div>
-                  <div class="meta-val">${String(o.nama || '-').toUpperCase()} — ${String(o.namaOrder || '-').toUpperCase()}</div>
-                </div>
-                <div class="meta-card dl">
-                  <div class="meta-lbl" style="color:#b91c1c;">DEADLINE QC</div>
-                  <div class="meta-val" style="color:#991b1b;">${String(o.deadline || '-').toUpperCase()}</div>
-                </div>
-              </div>
-
-              <div class="meta-grid">
-                <div class="meta-row"><span style="color:#64748b;">ADMIN / CS</span><strong>${String(o.admin || '-').toUpperCase()}</strong></div>
-                <div class="meta-row"><span style="color:#64748b;">JENIS PRODUKSI</span><strong>${String(o.produksi || '-').toUpperCase()}</strong></div>
-                <div class="meta-row"><span style="color:#64748b;">NO. INVOICE</span><strong>${String(o.invoice || '-').toUpperCase()}</strong></div>
-                <div class="meta-row"><span style="color:#64748b;">JENIS MESIN</span><strong style="padding:2px 8px; border-radius:999px; font-size:10px; ${mesinBadgeStyle}">${mesinStr}</strong></div>
-                <div class="meta-row"><span style="color:#64748b;">PRIORITAS</span><strong>${prioritasLabel}</strong></div>
-                <div class="meta-row"><span style="color:#64748b;">WAKTU FIX ORDER</span><strong>${String(o.tglOrder || '-').toUpperCase()}</strong></div>
-              </div>
-
-              <table class="lkp-table">
-                <thead>
-                  <tr>
-                    <th style="text-align:left;">SPESIFIKASI ITEM</th>
-                    <th style="width:70px; text-align:center;">QTY</th>
-                    <th style="width:120px; text-align:right;">HARGA SATUAN</th>
-                    <th style="width:120px; text-align:right;">HARGA TOTAL</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${itemRows.join('')}
-                </tbody>
-              </table>
-
-              <div class="preview-box">
-                ${gambarHtml}
-              </div>
-
-              <div class="lkp-footer">
-                <div class="sign-wrap">
-                  ${signHtml}
-                </div>
-                <div class="total-box">
-                  <div style="font-size:10px; font-weight:800; color:#065f46;">ESTIMASI TOTAL BIAYA</div>
-                  <div style="font-size:18px; font-weight:900; color:#059669; margin-top:2px;">${fmtRpLkp(o.totalTagihan || 0)}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </body>
-        </html>
-      `;
-
-      const win = window.open('', '_blank');
-      if (win) {
-        win.document.open();
-        win.document.write(htmlDoc);
-        win.document.close();
-      }
-    }
 
     function saveLkpToPdf() {
       const element = document.getElementById('lkp-sheet-content');
@@ -6356,6 +6246,71 @@ function filterAngkaKoma(el) {
         el.classList.add('stagger-replay');
       });
     };
+
+    /**
+ * Reset form universal untuk semua tab (Accountant, Print, Press, Cutting, QC, dll.)
+ * @param {string} containerId - ID pembungkus form / panel tab
+ * @param {HTMLElement} btnEl - Elemen tombol yang diklik (untuk animasi putar)
+ * @param {string} tabType - Nama tab untuk logika tambahan opsional
+ */
+function resetGenericTabForm(containerId, btnEl, tabType = '') {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  // 1. Jalankan animasi putar ikon pada tombol
+  if (btnEl) {
+    btnEl.classList.remove('is-spinning');
+    void btnEl.offsetWidth; // trigger reflow agar animasi bisa diulang
+    btnEl.classList.add('is-spinning');
+    setTimeout(() => btnEl.classList.remove('is-spinning'), 600);
+  }
+
+  // 2. Efek flash halus pada area form
+  container.classList.remove('form-reset-flash');
+  void container.offsetWidth;
+  container.classList.add('form-reset-flash');
+  setTimeout(() => container.classList.remove('form-reset-flash'), 500);
+
+  // 3. Kosongkan semua input teks, angka, tanggal, file, & textarea
+  container.querySelectorAll('input, textarea').forEach(el => {
+    const type = (el.type || '').toLowerCase();
+    if (type === 'button' || type === 'submit' || type === 'reset') return;
+
+    if (type === 'checkbox' || type === 'radio') {
+      el.checked = false;
+    } else if (type === 'file') {
+      el.value = '';
+    } else {
+      el.value = '';
+    }
+    el.classList.remove('input-error', 'is-invalid');
+  });
+
+  // 4. Kembalikan semua <select> bawaan ke pilihan pertama
+  container.querySelectorAll('select').forEach(sel => {
+    sel.selectedIndex = 0;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  // 5. Logika khusus per tab (opsional sesuai kebutuhan UI Anda)
+  if (tabType === 'accountant') {
+    // Sembunyikan blok nominal DP & Metode Bayar jika ada
+    container.querySelectorAll('.acc-dp-wrap, .acc-metode-wrap, #acc-dp-group, #acc-metode-group').forEach(el => {
+      el.style.display = 'none';
+    });
+    // Reset angka estimasi total tagihan ke Rp 0 (merah) jika elemennya ada
+    const estTotal = container.querySelector('#acc-estimasi-total, .acc-total-val');
+    if (estTotal) {
+      estTotal.textContent = 'Rp 0';
+      estTotal.style.color = '#ef4444';
+    }
+  }
+
+  // 6. Trigger reset khusus untuk form CS jika fungsi sudah ada
+  if (tabType === 'cs' && typeof resetCsForm === 'function') {
+    resetCsForm();
+  }
+}
 
   </script>
   
