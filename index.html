@@ -2631,35 +2631,39 @@ textarea::placeholder {
 
   /* Kotak Jam Sidebar */
 .sidebar-clock-card {
-  width: calc(100% - 28px);
-  margin: 0 auto 14px auto;
+  width: 100%;
   box-sizing: border-box;
   background: transparent !important;
-  border: 1px solid rgba(34, 197, 94, 0.55);
-  border-radius: 14px;
-  padding: 12px 14px;
-  box-shadow: none;
+  border: none !important;
+  padding: 0 2px;
+  margin: 0 0 18px 0;
+  box-shadow: none !important;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
-.clock-time {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #22c55e;
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
-  font-variant-numeric: tabular-nums;
+/* Header: LED + JAM SAAT INI */
+.clock-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Ikon LED Berkedip Pelan */
 .clock-led {
+  display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 8px #22c55e, 0 0 14px rgba(34, 197, 94, 0.65);
+  box-shadow: 0 0 8px #22c55e, 0 0 14px rgba(34, 197, 94, 0.7);
   animation: ledPulseSlow 2.2s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -2675,19 +2679,20 @@ textarea::placeholder {
   }
 }
 
-/* Tampilan Jam */
+/* Tampilan Jam + WIB */
 .clock-time-row {
   display: flex;
   align-items: baseline;
   gap: 6px;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .clock-time {
-  font-size: 1.65rem;
+  font-size: 1.48rem;
   font-weight: 800;
   color: #22c55e;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
   font-variant-numeric: tabular-nums;
 }
@@ -2701,10 +2706,11 @@ textarea::placeholder {
 
 /* Hari & Tanggal Lengkap */
 .clock-date {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: #e2e8f0;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
   </style>
