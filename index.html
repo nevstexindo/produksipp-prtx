@@ -5697,18 +5697,23 @@ function filterAngkaKoma(el) {
         '.mp-header, .grid-2, .cs-kain-row, .cs-dropzone, .cs-summary-grid, .acc-detail-box, .acc-total-card, .acc-status-row, .preview-grid, button.btn'
       )).filter(el => !el.classList.contains('hidden') && el.offsetParent !== null);
 
-      // 1. Reset animasi sebelumnya
+      // 1. Reset & matikan animasi sebelumnya (termasuk dari .div-panel.active > *)
       items.forEach((el) => {
         el.classList.remove('stagger-replay');
+        el.style.animation = 'none';
+        el.style.opacity = '0';
         el.style.animationDelay = '';
       });
 
-      // 2. Jalankan di frame berikutnya tanpa forced reflow (cegah jeda di tab Accountant)
-      requestAnimationFrame(() => {
-        items.forEach((el, idx) => {
-          el.style.animationDelay = (idx * 85) + 'ms';
-          el.classList.add('stagger-replay');
-        });
+      // 2. Paksa browser membaca ulang layout agar animasi benar-benar mulai dari 0%
+      void panel.offsetWidth;
+
+      // 3. Jalankan ulang stagger cascade satu per satu
+      items.forEach((el, idx) => {
+        el.style.animation = '';
+        el.style.opacity = '';
+        el.style.animationDelay = (idx * 85) + 'ms';
+        el.classList.add('stagger-replay');
       });
     };
 
