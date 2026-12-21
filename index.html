@@ -3710,7 +3710,8 @@
       }
 
       box.innerHTML = filtered.map(o => {
-        const prodType = String(o.produksi || '').toUpperCase().replace(/\s+/g, '');
+        // Bersihkan semua karakter selain huruf agar PRINT/PRESS/CUT selalu terbaca akurat
+        const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
         let stages = ['PRINT', 'PRESS', 'QC'];
         if (prodType.includes('CUT')) {
           stages = ['PRINT', 'PRESS', 'CUT', 'QC'];
@@ -3726,8 +3727,6 @@
         if (stIdx === -1 && !o.isSelesai) stIdx = 0;
 
         const cardCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : '');
-        const badgeCls = o.isSelesai ? 'done' : (o.isTelat ? 'late' : 'proc');
-        const badgeTxt = o.isSelesai ? 'SELESAI' : (o.isTelat ? 'TERLAMBAT' : (st || 'PROSES'));
 
         const stageClassMap = {
           PRINT: 'st-print',
@@ -3765,7 +3764,6 @@
                 <div class="ord-v2-name">${o.nama || '-'}</div>
                 <div class="ord-v2-po">PO: ${o.noOrder || '-'} ${o.tglOrder ? '• ' + o.tglOrder : ''}</div>
               </div>
-              <span class="ord-v2-badge ${badgeCls}">${badgeTxt}</span>
             </div>
             <div class="ord-v2-specs-row">
               <div class="ord-v2-specs">
@@ -3794,129 +3792,270 @@
       return url;
     }
 
+    function toDriveDirectImgUrl(url) {
+      if (!url) return '';
+      const s = String(url).trim();
+      let m = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (!m) m = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) {
+        return `https://lh3.googleusercontent.com/d/${m[1]}=w1600`;
+      }
+      return s;
+    }
+
     function openLembarKerja(noOrder) {
-      const o = allOrders.find(item => String(item.noOrder) === String(noOrder));
+      const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === String(noOrder || '').trim().toUpperCase());
       if (!o) return;
-      currentLkpNoOrder = o.noOrder || 'ORDER';
 
-      const sheet = document.getElementById('lkp-sheet-content');
-      if (!sheet) return;
+      const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
+      const hasPress = prodType.includes('PRESS') || prodType.includes('CUT');
+      const hasCut = prodType.includes('CUT');
 
-      const kainHtml = (o.kainList && o.kainList.length > 0)
-        ? o.kainList.map((k, idx) => `
+      // Format prioritas + hari dari sheet ORDER kolom J
+      const hariVal = String(o.waktuHari || '1').replace(/[^\d]/g, '') || '1';
+      const prioritasLabel = (Number(hariVal) <= 1 ? 'NORMAL' : 'NORMAL') + ' | ' + hariVal + ' HARI';
+
+      // Warna Jenis Mesin: MESIN 1 = Ungu, MESIN 2 = Pink
+      const mesinStr = String(o.mesin || '-').toUpperCase().trim();
+      let mesinBadgeStyle = 'background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1;';
+      if (mesinStr.includes('1')) {
+        mesinBadgeStyle = 'background:#f3e8ff; color:#7e22ce; border:1px solid #c084fc;';
+      } else if (mesinStr.includes('2')) {
+        mesinBadgeStyle = 'background:#fce7f3; color:#be185d; border:1px solid #f472b6;';
+      }
+
+      // Susun baris spesifikasi item (tanpa kolom BAHAN) + QTY + HARGA SATUAN + HARGA TOTAL
+      const fmtRpLkp = (n) => 'RP ' + (Number(n) || 0).toLocaleString('id-ID');
+      const itemRows = [];
+
+      const pjg = Number(o.panjang) || 0;
+      const totKertas = Number(o.hargaKertas) || 0;
+      const satKertas = pjg > 0 ? Math.round(totKertas / pjg) : 0;
+      itemRows.push(`
+        <tr>
+          <td style="text-align:left; font-weight:700;">${String(o.kertas || '-').toUpperCase()}</td>
+          <td style="text-align:center; font-weight:700;">${pjg} M</td>
+          <td style="text-align:right;">${fmtRpLkp(satKertas)}</td>
+          <td style="text-align:right; font-weight:700;">${fmtRpLkp(totKertas)}</td>
+        </tr>
+      `);
+
+      if (Array.isArray(o.kainList)) {
+        o.kainList.forEach(k => {
+          const brt = Number(k.berat) || 0;
+          const totK = Number(k.harga) || 0;
+          const satK = brt > 0 ? Math.round(totK / brt) : 0;
+          itemRows.push(`
             <tr>
-              <td>Kain ${idx + 1}</td>
-              <td>${k.nama || '-'}</td>
-              <td style="text-align:center;"><strong>${k.berat || 0} KG</strong></td>
+              <td style="text-align:left; font-weight:700;">${String(k.nama || '-').toUpperCase()}</td>
+              <td style="text-align:center; font-weight:700;">${brt} KG</td>
+              <td style="text-align:right;">${fmtRpLkp(satK)}</td>
+              <td style="text-align:right; font-weight:700;">${fmtRpLkp(totK)}</td>
             </tr>
+          `);
+        });
+      }
+
+      if (hasCut && Number(o.hargaCutting) > 0) {
+        const totCut = Number(o.hargaCutting) || 0;
+        const satCut = pjg > 0 ? Math.round(totCut / pjg) : 5000;
+        itemRows.push(`
+          <tr>
+            <td style="text-align:left; font-weight:700;">CUTTING LASER</td>
+            <td style="text-align:center; font-weight:700;">${pjg} M</td>
+            <td style="text-align:right;">${fmtRpLkp(satCut)}</td>
+            <td style="text-align:right; font-weight:700;">${fmtRpLkp(totCut)}</td>
+          </tr>
+        `);
+      }
+
+      // Gambar layout HANYA GAMBAR SAJA
+      const imgLinks = Array.isArray(o.gambarLinks) ? o.gambarLinks.filter(Boolean) : [];
+      const gambarHtml = imgLinks.length > 0
+        ? imgLinks.map((u, idx) => `
+            <img src="${toDriveDirectImgUrl(u)}" alt="LAYOUT ${idx + 1}"
+                 style="max-width:100%; max-height:100%; object-fit:contain; display:block; margin:auto;"
+                 onerror="this.onerror=null; this.src='${u}';">
           `).join('')
-        : `<tr><td colspan="3" style="text-align:center; color:#64748b;">Tidak ada kain (Khusus Print)</td></tr>`;
+        : `<div style="color:#94a3b8; font-weight:700; font-size:12px;">TIDAK ADA GAMBAR LAYOUT</div>`;
 
-      const gambarHtml = (o.gambarLinks && o.gambarLinks.length > 0)
-        ? o.gambarLinks.map((url, idx) =>
-            `<img src="${toDriveThumbUrl(url)}" alt="Layout ${idx + 1}" crossorigin="anonymous" />`
-          ).join('')
-        : `<div class="lkp-layout-empty">Tidak ada preview gambar layout terlampir.</div>`;
+      // 4 Kotak kecil tanda tangan + Deadline per divisi (sesuai jenis produksi)
+      const signBoxes = [
+        { show: true,     label: 'PRINT',   dl: o.dlPrint || '-' },
+        { show: hasPress, label: 'PRESS',   dl: o.dlPress || '-' },
+        { show: hasCut,   label: 'CUTTING', dl: o.dlCut   || '-' },
+        { show: true,     label: 'QC',      dl: o.dlQc    || '-' }
+      ].filter(b => b.show);
 
-      const totalRp = o.totalTagihan ? fmtRp(o.totalTagihan) : '-';
-
-      sheet.innerHTML = `
-        <div class="lkp-banner">
-          <div class="lkp-brand-left">
-            <img src="prtxsby.png" alt="Logo Prontex" class="lkp-logo" crossorigin="anonymous" />
-            <div class="lkp-brand-text">
-              <h2>CV. PRONTEX SURABAYA</h2>
-              <p>Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
-              <span class="lkp-badge-pill">Lembar Kerja Produksi • ${o.status || 'ANTRI PRINT'}</span>
-            </div>
-          </div>
-          <div class="lkp-qr-card">
-            <div id="lkp-qr-canvas"></div>
-            <span>${o.noOrder || '-'}</span>
-          </div>
+      const signHtml = signBoxes.map(b => `
+        <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; min-width:96px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; height:74px; background:#fff;">
+          <div style="font-size:10px; font-weight:800; color:#0f172a;">${b.label}</div>
+          <div style="font-size:9px; font-weight:700; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:4px;">DL: ${String(b.dl).toUpperCase()}</div>
         </div>
+      `).join('');
 
-        <div class="lkp-body">
-          <div class="lkp-hero-strip">
-            <div class="lkp-hero-box">
-              <div class="lkp-hero-lbl">No. Preorder / PO</div>
-              <div class="lkp-hero-val">${o.noOrder || '-'}</div>
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(o.noOrder)}`;
+      const logoEl = document.querySelector('#brand-logo, .brand-logo, img[alt*="prontex" i]');
+      const logoSrc = logoEl ? logoEl.src : '';
+
+      const htmlDoc = `
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>LEMBAR KERJA PRODUKSI - ${String(o.noOrder).toUpperCase()}</title>
+          <style>
+            @page { size: A4 portrait; margin: 8mm; }
+            * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; text-transform: uppercase; }
+            body { margin: 0; padding: 0; background: #e2e8f0; display: flex; justify-content: center; }
+            .a4-sheet {
+              width: 210mm;
+              height: 297mm;
+              background: #ffffff;
+              display: flex;
+              flex-direction: column;
+              overflow: hidden;
+              box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            }
+            @media print {
+              body { background: #fff; }
+              .a4-sheet { box-shadow: none; width: 100%; height: 100vh; }
+            }
+            .lkp-header {
+              background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%);
+              color: #fff;
+              padding: 12px 16px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            }
+            .lkp-header-left { display: flex; align-items: center; gap: 14px; }
+            .lkp-title-badge {
+              display: inline-block;
+              background: rgba(14, 165, 233, 0.22);
+              color: #7dd3fc;
+              border: 1px solid #38bdf8;
+              border-radius: 999px;
+              padding: 5px 14px;
+              font-size: 13px;
+              font-weight: 800;
+              letter-spacing: 0.8px;
+            }
+            .lkp-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+            .meta-top { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
+            .meta-card { border: 1px solid #cbd5e1; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 7px 10px; background: #f8fafc; }
+            .meta-card.dl { border-left-color: #ef4444; background: #fef2f2; }
+            .meta-lbl { font-size: 9px; font-weight: 700; color: #64748b; }
+            .meta-val { font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+            .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 11px; }
+            .meta-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding: 3px 0; }
+            .lkp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+            .lkp-table th { background: #0f172a; color: #fff; padding: 6px 8px; font-size: 10px; letter-spacing: 0.4px; }
+            .lkp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; color: #0f172a; }
+            .preview-box {
+              flex: 1;
+              min-height: 0;
+              border: 1.5px dashed #94a3b8;
+              border-radius: 10px;
+              padding: 8px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: #f8fafc;
+              overflow: hidden;
+            }
+            .lkp-footer { display: flex; justify-content: space-between; align-items: stretch; gap: 12px; margin-top: 2px; }
+            .sign-wrap { display: flex; gap: 6px; align-items: stretch; }
+            .total-box {
+              border: 2px solid #059669;
+              background: #ecfdf5;
+              border-radius: 8px;
+              padding: 8px 14px;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              align-items: flex-end;
+              min-width: 190px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="a4-sheet">
+            <div class="lkp-header">
+              <div class="lkp-header-left">
+                ${logoSrc ? `<img src="${logoSrc}" style="height:40px; object-fit:contain;">` : `<div style="font-size:22px; font-weight:900; letter-spacing:1px;">PRONTEX</div>`}
+                <div class="lkp-title-badge">LEMBAR KERJA PRODUKSI</div>
+              </div>
+              <div style="background:#fff; padding:5px; border-radius:8px; line-height:0;">
+                <img src="${qrUrl}" style="width:112px; height:112px; display:block;" alt="QR">
+              </div>
             </div>
-            <div class="lkp-hero-box cyan">
-              <div class="lkp-hero-lbl">Customer / Nama Order</div>
-              <div class="lkp-hero-val">${o.nama || '-'} — ${o.namaOrder || '-'}</div>
+
+            <div class="lkp-body">
+              <div class="meta-top">
+                <div class="meta-card">
+                  <div class="meta-lbl">NO. PREORDER / PO</div>
+                  <div class="meta-val">${String(o.noOrder || '-').toUpperCase()}</div>
+                </div>
+                <div class="meta-card">
+                  <div class="meta-lbl">CUSTOMER / NAMA ORDER</div>
+                  <div class="meta-val">${String(o.nama || '-').toUpperCase()} — ${String(o.namaOrder || '-').toUpperCase()}</div>
+                </div>
+                <div class="meta-card dl">
+                  <div class="meta-lbl" style="color:#b91c1c;">DEADLINE QC</div>
+                  <div class="meta-val" style="color:#991b1b;">${String(o.deadline || '-').toUpperCase()}</div>
+                </div>
+              </div>
+
+              <div class="meta-grid">
+                <div class="meta-row"><span style="color:#64748b;">ADMIN / CS</span><strong>${String(o.admin || '-').toUpperCase()}</strong></div>
+                <div class="meta-row"><span style="color:#64748b;">JENIS PRODUKSI</span><strong>${String(o.produksi || '-').toUpperCase()}</strong></div>
+                <div class="meta-row"><span style="color:#64748b;">NO. INVOICE</span><strong>${String(o.invoice || '-').toUpperCase()}</strong></div>
+                <div class="meta-row"><span style="color:#64748b;">JENIS MESIN</span><strong style="padding:2px 8px; border-radius:999px; font-size:10px; ${mesinBadgeStyle}">${mesinStr}</strong></div>
+                <div class="meta-row"><span style="color:#64748b;">PRIORITAS</span><strong>${prioritasLabel}</strong></div>
+                <div class="meta-row"><span style="color:#64748b;">WAKTU FIX ORDER</span><strong>${String(o.tglOrder || '-').toUpperCase()}</strong></div>
+              </div>
+
+              <table class="lkp-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">SPESIFIKASI ITEM</th>
+                    <th style="width:70px; text-align:center;">QTY</th>
+                    <th style="width:120px; text-align:right;">HARGA SATUAN</th>
+                    <th style="width:120px; text-align:right;">HARGA TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemRows.join('')}
+                </tbody>
+              </table>
+
+              <div class="preview-box">
+                ${gambarHtml}
+              </div>
+
+              <div class="lkp-footer">
+                <div class="sign-wrap">
+                  ${signHtml}
+                </div>
+                <div class="total-box">
+                  <div style="font-size:10px; font-weight:800; color:#065f46;">ESTIMASI TOTAL BIAYA</div>
+                  <div style="font-size:18px; font-weight:900; color:#059669; margin-top:2px;">${fmtRpLkp(o.totalTagihan || 0)}</div>
+                </div>
+              </div>
             </div>
-            <div class="lkp-hero-box red">
-              <div class="lkp-hero-lbl">Deadline QC</div>
-              <div class="lkp-hero-val">${o.deadline || '-'}</div>
-            </div>
           </div>
-
-          <div class="lkp-info-grid">
-            <div class="lkp-kv"><span>Admin / CS</span><strong>${o.admin || '-'}</strong></div>
-            <div class="lkp-kv"><span>Jenis Produksi</span><strong>${o.produksi || '-'}</strong></div>
-            <div class="lkp-kv"><span>No. Invoice</span><strong>${o.invoice || '-'}</strong></div>
-            <div class="lkp-kv"><span>Jenis Mesin</span><strong>${o.mesin || '-'}</strong></div>
-            <div class="lkp-kv"><span>Prioritas</span><strong>${o.keterangan || '-'}</strong></div>
-            <div class="lkp-kv"><span>Waktu Fix Order</span><strong>${o.tglOrder || '-'}</strong></div>
-          </div>
-
-          <div class="lkp-layout-box">
-            <div class="lkp-layout-title">
-              <span>Preview Layout Produksi</span>
-              <span>${o.panjang || 0} Meter • ${o.namaOrder || '-'}</span>
-            </div>
-            <div class="lkp-layout-imgs">${gambarHtml}</div>
-          </div>
-
-          <table class="lkp-table">
-            <thead>
-              <tr>
-                <th style="width:100px;">Bahan</th>
-                <th>Spesifikasi Item</th>
-                <th style="width:110px; text-align:center;">Qty</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Kertas</td>
-                <td>${o.kertas || '-'}</td>
-                <td style="text-align:center;"><strong>${o.panjang || 0} M</strong></td>
-              </tr>
-              ${kainHtml}
-            </tbody>
-          </table>
-
-          <table class="lkp-table">
-            <thead>
-              <tr>
-                <th>Checkpoint Divisi (Scan QR Saat Mulai/Selesai)</th>
-                <th style="width:115px; text-align:center;">Target Selesai</th>
-                <th style="width:115px; text-align:center;">Hasil Aktual</th>
-                <th>Catatan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>1. PRINT</strong></td><td style="text-align:center;">${o.dlPrint || '-'}</td><td></td><td></td></tr>
-              <tr><td><strong>2. HEAT PRESS</strong></td><td style="text-align:center;">${o.dlPress || '-'}</td><td></td><td></td></tr>
-              <tr><td><strong>3. CUTTING LASER</strong></td><td style="text-align:center;">${o.dlCut || '-'}</td><td></td><td></td></tr>
-              <tr><td><strong>4. QC / PACKING</strong></td><td style="text-align:center;">${o.dlQc || '-'}</td><td></td><td></td></tr>
-            </tbody>
-          </table>
-
-          <div class="lkp-footer-strip">
-            <div>Panjang Kertas: <strong>${o.panjang || 0} Meter</strong></div>
-            <div>Estimasi Total Biaya: <strong class="big-price">${totalRp}</strong></div>
-          </div>
-
-          <div class="lkp-sign-grid">
-            <div class="lkp-sign-cell">Operator Print</div>
-            <div class="lkp-sign-cell">Operator Press</div>
-            <div class="lkp-sign-cell">Operator Cutting</div>
-            <div class="lkp-sign-cell">Quality Control</div>
-          </div>
-        </div>
+        </body>
+        </html>
       `;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(htmlDoc);
+        win.document.close();
+      }
+    }
 
       // Generate QR Code unik dari Nomor Order
       const qrEl = document.getElementById('lkp-qr-canvas');
