@@ -2713,6 +2713,45 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+    /* =========================================================
+   FIX PERMANEN: DROPDOWN & KALENDER SELALU SOLID & DI DEPAN
+   ========================================================= */
+.g-select {
+  position: relative !important;
+  z-index: 30;
+}
+
+.g-select.open {
+  z-index: 99999 !important;
+  isolation: isolate; /* Kunci lapisan agar tidak kalah oleh elemen lain */
+}
+
+/* Matikan transisi opacity yang sering bikin popup terlihat transparan */
+.g-select .g-select-menu,
+.g-select .g-select-list,
+.g-select .g-select-options,
+.g-select > div:last-child {
+  background: #0b1224 !important;
+  background-color: #0b1224 !important;
+  border: 1px solid #1e3a5f !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82) !important;
+  z-index: 99999 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}
+
+.g-select.open .g-select-menu,
+.g-select.open .g-select-list,
+.g-select.open .g-select-options,
+.g-select.open > div:last-child {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+
   </style>
 </head>
 <body>
@@ -3130,17 +3169,17 @@ textarea::placeholder {
     </div>
   </div>
           
-          <!-- 3. Upload Gambar Layout (Preview di tengah dalam kotak) -->
+         <!-- 3. Upload Gambar Layout (Preview di tengah dalam kotak) -->
           <label>Gambar Layout <span style="color:#f87171;">*</span></label>
           <div id="cs-dropzone" class="cs-dropzone"
                onclick="document.getElementById('cs-gambar-input').click()"
                ondragover="handleCsDragOver(event)"
                ondragleave="handleCsDragLeave(event)"
                ondrop="handleCsDrop(event)">
-            <div id="cs-dropzone-empty" style="text-transform: none !important;">
+            <div id="cs-dropzone-empty" style="text-transform: lowercase !important;">
               <div class="cs-dropzone-icon">🖼️</div>
-              <div>klik untuk pilih upload gambar</div>
-              <div class="cs-dropzone-sub">atau <strong>drag & drop</strong> ke sini...!</div>
+              <div style="text-transform: lowercase !important;">klik untuk pilih upload gambar</div>
+              <div class="cs-dropzone-sub" style="text-transform: lowercase !important;">atau <strong style="text-transform: lowercase !important;">drag & drop</strong> ke sini...!</div>
             </div>
             <div id="cs-gambar-preview" class="cs-preview-wrap"></div>
             <input type="file" id="cs-gambar-input" accept="image/*" multiple style="display:none;" onchange="handleCsFiles(this.files)" />
