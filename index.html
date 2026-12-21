@@ -4070,10 +4070,15 @@ function openLembarKerja(noOrder) {
     .map(k => String(k?.nama || '').trim().toUpperCase())
     .filter(Boolean)
     .slice(0, 3);
+  const kainItems = (Array.isArray(o.kainList) ? o.kainList : [])
+    .map(k => String(k?.nama || '').trim().toUpperCase())
+    .filter(Boolean)
+    .slice(0, 3);
+
   const kainStripHtml = kainItems.length > 0
     ? `<div class="lkp-kain-strip" style="grid-template-columns: repeat(${kainItems.length}, minmax(0, 1fr));">` +
       kainItems.map((namaKain, idx) =>
-        `<div class="lkp-kain-card"><div class="lkp-kain-meta"><div class="lkp-kain-lbl">KAIN ${idx + 1}</div><div class="lkp-kain-name">${namaKain}</div></div><div class="lkp-kain-kg-box">KG</div></div>`
+        `<div class="lkp-kain-card"><div class="lkp-kain-lbl">KAIN ${idx + 1}</div><div class="lkp-kain-line"><span class="lkp-kain-name">${namaKain}</span><span class="lkp-fill-dots"></span><span class="lkp-fill-unit">KG</span></div></div>`
       ).join('') +
       `</div>`
     : '';
@@ -4144,11 +4149,19 @@ function openLembarKerja(noOrder) {
     .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
     .lkp-page.pdf-mode .lkp-divider { background: #cbd5e1 !important; width: 1.5px !important; height: 40px !important; display: block !important; }
     .lkp-kain-strip { display: grid; gap: 8px; margin-bottom: 2px; }
-    .lkp-kain-card { border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 7px; background: #f8fafc; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .lkp-kain-meta { min-width: 0; }
-    .lkp-kain-lbl { font-size: 7.5px; font-weight: 800; color: #64748b; letter-spacing: 0.5px; }
-    .lkp-kain-name { font-size: 10.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lkp-kain-kg-box { border: 1px dashed #64748b; border-radius: 5px; background: #fff; min-width: 68px; height: 26px; padding: 0 6px; display: flex; align-items: center; justify-content: flex-end; font-size: 8.5px; font-weight: 800; color: #64748b; flex-shrink: 0; }
+    .lkp-kain-card { border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .lkp-kain-lbl { font-size: 7.5px; font-weight: 800; font-style: italic; color: #64748b; letter-spacing: 0.4px; }
+    .lkp-kain-line { display: flex; align-items: baseline; gap: 5px; }
+    .lkp-kain-name { font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .lkp-fill-dots { flex: 1; min-width: 24px; border-bottom: 1.2px dotted #64748b; transform: translateY(-2px); }
+    .lkp-fill-unit { font-size: 8.5px; font-weight: 800; color: #64748b; white-space: nowrap; }
+
+    .lkp-catatan-wrap { padding: 0 20px 12px; display: flex; gap: 10px; align-items: stretch; }
+    .lkp-catatan-box { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; }
+    .lkp-catatan-lbl { font-size: 9.5px; font-weight: 800; color: #dc2626; margin-bottom: 2px; }
+    .lkp-catatan-val { font-size: 10px; font-weight: 600; color: #0f172a; white-space: pre-wrap; }
+    .lkp-kertas-box { width: 175px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; min-height: 48px; background: #fff; display: flex; align-items: center; gap: 6px; }
+    .lkp-kertas-lbl { font-size: 9px; font-weight: 900; color: #0f172a; white-space: nowrap; }
 
   </style>
 </head>
@@ -4191,8 +4204,17 @@ function openLembarKerja(noOrder) {
       <div class="sign-boxes">${signCards.join('')}</div>
       <div class="total-box"><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan || 0)}</div></div>
     </div>
-    <div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${catatanText}</div></div></div>
-  </div>
+        <div class="lkp-catatan-wrap">
+      <div class="lkp-catatan-box">
+        <div class="lkp-catatan-lbl">CATATAN :</div>
+        <div class="lkp-catatan-val">${catatanText}</div>
+      </div>
+      <div class="lkp-kertas-box">
+        <span class="lkp-kertas-lbl">PANJANG KERTAS</span>
+        <span class="lkp-fill-dots"></span>
+        <span class="lkp-fill-unit">M</span>
+      </div>
+    </div>
 
   <script>
     function saveLkpAsPdf() {
