@@ -2217,23 +2217,27 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     const _origSwitchDivForDd = window.switchDiv;
     if (typeof _origSwitchDivForDd === 'function') window.switchDiv = function (...args) { _origSwitchDivForDd.apply(this, args); setTimeout(() => initAllCustomDropdowns(), 30); };
 
-    function playDivStagger(panelIdOrEl) {
+function playDivStagger(panelIdOrEl) {
   const panel = typeof panelIdOrEl === 'string' ? document.getElementById(panelIdOrEl) : panelIdOrEl;
   if (!panel) return;
   const items = panel.querySelectorAll(':scope > .mp-header, :scope > .grid-2, :scope > .acc-detail-box, :scope > .acc-total-card, :scope > .acc-status-row, :scope > .cs-kain-row, :scope > label, :scope > input, :scope > textarea, :scope > .cs-dd-wrap, :scope > .preview-grid, :scope > .btn, :scope > div:not(.hidden)');
+  items.forEach(el => {
+    if (el._staggerTimer) { clearTimeout(el._staggerTimer); el._staggerTimer = null; }
+    el.classList.remove('stagger-replay');
+    el.style.animationDelay = '';
+  });
+  void panel.offsetWidth; // Cukup 1x reflow di level panel, bukan di setiap elemen
   let idx = 0;
   items.forEach(el => {
     if (el.classList.contains('hidden') || el.offsetParent === null) return;
-    el.classList.remove('stagger-replay');
-    void el.offsetWidth;
-    const delay = idx * 65;
+    const delay = idx * 45;
     el.style.animationDelay = delay + 'ms';
     el.classList.add('stagger-replay');
-    
-    setTimeout(() => {
+    el._staggerTimer = setTimeout(() => {
       el.classList.remove('stagger-replay');
       el.style.animationDelay = '';
-    }, delay + 700);
+      el._staggerTimer = null;
+    }, delay + 680);
     idx++;
   });
 }
