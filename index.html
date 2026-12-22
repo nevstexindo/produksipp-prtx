@@ -996,10 +996,10 @@ select.cs-native-hidden { display:none !important; }
             <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
             <span class="val" id="acc-total-val">Rp 0</span>
           </div>
-          <div id="acc-status-row" class="acc-status-row">
+            <div id="acc-status-row" class="acc-status-row">
             <div>
               <label for="acc-status-bayar">Status Pembayaran</label>
-              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()">
+              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()" disabled>
                 <option value="BELUM LUNAS">Belum Lunas</option>
                 <option value="DP">DP</option>
                 <option value="LUNAS">Lunas</option>
@@ -1007,18 +1007,18 @@ select.cs-native-hidden { display:none !important; }
             </div>
             <div id="acc-metode-wrap" class="hidden">
               <label for="acc-metode">Metode Bayar</label>
-              <select id="acc-metode"><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
+              <select id="acc-metode" disabled><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
             </div>
             <div id="acc-dp-wrap" class="hidden">
               <label for="acc-dp-nominal">Nominal DP (Rp)</label>
-              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" />
+              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" disabled />
             </div>
             <div>
               <label for="acc-status-ambil">Status Pengambilan</label>
-              <select id="acc-status-ambil"><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
+              <select id="acc-status-ambil" disabled><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
             </div>
           </div>
-          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
+          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()" disabled>💾 Simpan Tagihan</button>
           <div id="acc-alert" class="alert"></div>
         </div>
       </div>
@@ -1703,21 +1703,26 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function switchProdDiv(divKey, btnEl) {
+  // Tutup dropdown terbuka agar rule :has(.cs-dd-menu.open) tidak memblokir animasi
   document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
     m.classList.remove('open');
     m.parentElement.querySelector('.cs-dd-trigger')?.classList.remove('open');
   });
+
   document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
   document.querySelectorAll('#tab-produksi .div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('active'); });
+
   const targetPanel = document.getElementById('div-panel-' + divKey);
   if (targetPanel) {
     targetPanel.classList.remove('hidden');
     targetPanel.classList.add('active');
   }
+
   if (divKey === 'cs' && !csMasterKertas.length && !csMasterKain.length) loadCsFormInit();
+
   if (typeof playDivStagger === 'function' && targetPanel) {
-    requestAnimationFrame(() => playDivStagger(targetPanel));
+    playDivStagger(targetPanel);
   }
 }
 
