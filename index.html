@@ -1245,7 +1245,7 @@ select.cs-native-hidden { display:none !important; }
   let html = '';
   for (let i = firstDay - 1; i >= 0; i--) {
     const d = prevMonthDays - i;
-    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${info ? `<span class="cal-dl-badge">${mTxt} M | ${kgTxt} KG</span>` : ''}</button>`;
+    html += `<button type="button" class="cal-day muted" onclick="pickCalPrev(${d})"><span class="cal-day-num">${d}</span></button>`;
   }
   for (let d = 1; d <= daysInMonth; d++) {
     const ymd = toYMD(calViewYear, calViewMonth, d);
@@ -1253,7 +1253,7 @@ select.cs-native-hidden { display:none !important; }
     const info = rekapDl[ymd];
     const mTxt = info ? Number(info.m.toFixed(1)) : 0;
     const kgTxt = info ? Number(info.kg.toFixed(1)) : 0;
-    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${info ? `<span class="cal-dl-badge">${mTxt}M | ${kgTxt}KG</span>` : ''}</button>`;
+    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${info ? `<span class="cal-dl-badge">${mTxt} M | ${kgTxt} KG</span>` : ''}</button>`;
   }
   const remain = (7 - ((firstDay + daysInMonth) % 7)) % 7;
   for (let d = 1; d <= remain; d++) {
