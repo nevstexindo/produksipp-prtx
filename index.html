@@ -114,7 +114,7 @@
 .mp-cal-btn:hover { background:rgba(124,58,237,0.3); color:#fff; }
 .mp-cal-btn.active { background:linear-gradient(135deg,rgba(124,58,237,0.55),rgba(6,182,212,0.4)); border-color:rgba(103,232,249,0.65); color:#fff; }
 .mp-date-native { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; color-scheme:dark; }
-.cal-popover, #cal-popover, #cal-popover.show { position:absolute; top:calc(100% + 8px); right:0; width:360px; max-width:calc(100vw - 24px); padding:14px; border-radius:18px; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid rgba(138,180,255,0.28); box-shadow:0 20px 50px rgba(0,0,0,0.9) !important; z-index:999999 !important; opacity:1 !important; isolation:isolate !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.cal-popover, #cal-popover, #cal-popover.show { position:absolute; top:calc(100% + 8px); right:0; width:400px; max-width:calc(100vw - 24px); padding:14px; border-radius:18px; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid rgba(138,180,255,0.28); box-shadow:0 20px 50px rgba(0,0,0,0.9) !important; z-index:999999 !important; opacity:1 !important; isolation:isolate !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 .cal-popover { display:none; }
 .cal-popover.show { display:block; animation:cascadeFadeUp 0.22s ease forwards; }
 .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
@@ -131,7 +131,20 @@
 .cal-day.today .cal-day-num { border:1.5px solid rgba(6,182,212,0.75); color:#67e8f9; font-weight:700; }
 .cal-day.selected { background:transparent !important; box-shadow:none !important; }
 .cal-day.selected .cal-day-num { background:linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; font-weight:700; box-shadow:0 0 12px rgba(6,182,212,0.55); }
-.cal-dl-badge { font-size:0.56rem; font-weight:700; line-height:1.2; color:#22d3ee; background:rgba(14,58,76,0.92); border:1px solid rgba(34,211,238,0.35); border-radius:4px; padding:1px 4px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cal-dl-badge {
+  font-size: 0.52rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.14);
+  border: 1px solid rgba(244, 114, 182, 0.42);
+  border-radius: 4px;
+  padding: 1px 4px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cal-foot { display:flex; justify-content:space-between; margin-top:10px; padding-top:8px; border-top:1px solid rgba(148,163,184,0.16); }
 .cal-foot button { background:none; border:none; font-size:0.75rem; font-weight:600; cursor:pointer; padding:4px 6px; border-radius:6px; }
 .cal-foot .btn-cal-clear { color:#fca5a5; }
@@ -485,6 +498,22 @@ select.cs-native-hidden { display:none !important; }
       #lkp-modal .lkp-scroll { padding:0 !important; background:#fff !important; overflow:visible !important; }
       #lkp-modal .lkp-sheet { box-shadow:none !important; padding:0 !important; border-radius:0 !important; }
     }
+
+    /* ===== FIX DROPDOWN ===== */
+#div-panel-cs .grid-2:has(.g-select.open),
+#div-panel-cs .grid-2 > div:has(.g-select.open),
+#div-panel-cs > div:has(.g-select.open),
+.div-panel .grid-2:has(.cs-dd-menu.open),
+.div-panel .grid-2 > div:has(.cs-dd-menu.open),
+.div-panel > div:has(.cs-dd-menu.open) {
+  position: relative !important;
+  z-index: 99999 !important;
+  transform: none !important;
+  will-change: auto !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
   </style>
 </head>
 <body>
@@ -1215,7 +1244,7 @@ select.cs-native-hidden { display:none !important; }
     const info = rekapDl[ymd];
     const mTxt = info ? Number(info.m.toFixed(1)) : 0;
     const kgTxt = info ? Number(info.kg.toFixed(1)) : 0;
-    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${info ? `<span class="cal-dl-badge">${mTxt} | ${kgTxt}</span>` : ''}</button>`;
+    html += `<button type="button" class="${cls}" onclick="pickCalDate('${ymd}')"><span class="cal-day-num">${d}</span>${info ? `<span class="cal-dl-badge">${mTxt}M | ${kgTxt}KG</span>` : ''}</button>`;
   }
   const remain = (7 - ((firstDay + daysInMonth) % 7)) % 7;
   for (let d = 1; d <= remain; d++) {
@@ -1284,7 +1313,7 @@ select.cs-native-hidden { display:none !important; }
       const box = document.getElementById('order-list-container');
       if (!box) return;
       const q = (document.getElementById('search-order')?.value || '').toLowerCase().trim();
-      const dateFiltered = selectedFilterDate ? allOrders.filter(o => normalizeDateToYMD(o.tglOrder) === selectedFilterDate) : allOrders;
+      const dateFiltered = selectedFilterDate ? allOrders.filter(o => normalizeDateToYMD(o.deadline || o.DEADLINE) === selectedFilterDate) : allOrders;
       updateKpiDisplay(dateFiltered);
       const filtered = dateFiltered.filter(o => {
         const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
@@ -2167,15 +2196,25 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     if (typeof _origSwitchDivForDd === 'function') window.switchDiv = function (...args) { _origSwitchDivForDd.apply(this, args); setTimeout(() => initAllCustomDropdowns(), 30); };
 
     function playDivStagger(panelIdOrEl) {
-      const panel = typeof panelIdOrEl === 'string' ? document.getElementById(panelIdOrEl) : panelIdOrEl; if (!panel) return;
-      const items = panel.querySelectorAll(':scope > .mp-header, :scope > .grid-2, :scope > .acc-detail-box, :scope > .acc-total-card, :scope > .acc-status-row, :scope > .cs-kain-row, :scope > label, :scope > input, :scope > textarea, :scope > .cs-dd-wrap, :scope > .preview-grid, :scope > .btn, :scope > div:not(.hidden)');
-      let idx = 0;
-      items.forEach(el => {
-        if (el.classList.contains('hidden') || el.offsetParent === null) return;
-        el.classList.remove('stagger-replay'); void el.offsetWidth;
-        el.style.animationDelay = (idx * 65) + 'ms'; el.classList.add('stagger-replay'); idx++;
-      });
-    }
+  const panel = typeof panelIdOrEl === 'string' ? document.getElementById(panelIdOrEl) : panelIdOrEl;
+  if (!panel) return;
+  const items = panel.querySelectorAll(':scope > .mp-header, :scope > .grid-2, :scope > .acc-detail-box, :scope > .acc-total-card, :scope > .acc-status-row, :scope > .cs-kain-row, :scope > label, :scope > input, :scope > textarea, :scope > .cs-dd-wrap, :scope > .preview-grid, :scope > .btn, :scope > div:not(.hidden)');
+  let idx = 0;
+  items.forEach(el => {
+    if (el.classList.contains('hidden') || el.offsetParent === null) return;
+    el.classList.remove('stagger-replay');
+    void el.offsetWidth;
+    const delay = idx * 65;
+    el.style.animationDelay = delay + 'ms';
+    el.classList.add('stagger-replay');
+    
+    setTimeout(() => {
+      el.classList.remove('stagger-replay');
+      el.style.animationDelay = '';
+    }, delay + 700);
+    idx++;
+  });
+}
 
     function setBtnSavingState(btn) {
       if (!btn || btn.classList.contains('btn-is-saving') || btn.classList.contains('btn-save-success')) return;
