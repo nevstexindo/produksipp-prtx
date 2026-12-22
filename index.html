@@ -1704,15 +1704,31 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function switchProdDiv(divKey, btnEl) {
-      document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      document.querySelectorAll('#tab-produksi .div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('active'); });
-      const targetPanel = document.getElementById('div-panel-' + divKey);
-      if (targetPanel) { targetPanel.classList.remove('hidden'); targetPanel.classList.add('active'); }
-      if (divKey === 'cs' && !csMasterKertas.length && !csMasterKain.length) loadCsFormInit();
-      if (divKey === 'accountant' && !(document.getElementById('acc-po')?.value || '').trim()) clearDivData('accountant');
-      if (typeof playDivStagger === 'function' && targetPanel) playDivStagger(targetPanel);
-    }
+  // Tutup dropdown terbuka agar rule :has(.cs-dd-menu.open) tidak memblokir animasi
+  document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
+    m.classList.remove('open');
+    m.parentElement.querySelector('.cs-dd-trigger')?.classList.remove('open');
+  });
+
+  document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.querySelectorAll('#tab-produksi .div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('active'); });
+
+  const targetPanel = document.getElementById('div-panel-' + divKey);
+  if (targetPanel) {
+    targetPanel.classList.remove('hidden');
+    targetPanel.classList.add('active');
+  }
+
+  if (divKey === 'cs' && !csMasterKertas.length && !csMasterKain.length) loadCsFormInit();
+  if (divKey === 'accountant' && !(document.getElementById('acc-po')?.value || '').trim()) {
+    clearDivData('accountant');
+  }
+
+  if (typeof playDivStagger === 'function' && targetPanel) {
+    requestAnimationFrame(() => playDivStagger(targetPanel));
+  }
+}
 
     async function loadCsFormInit() {
       const adminInput = document.getElementById('cs-admin');
@@ -2239,11 +2255,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     document.addEventListener('click', e => {
-      const btn = e.target.closest('button.btn');
-      if (btn && btn.id && btn.id.startsWith('btn-save-')) setTimeout(() => { if (!document.querySelector('#warn-modal.show')) setBtnSavingState(btn); }, 10);
-      const tabBtn = e.target.closest('[data-div], .div-tab-btn');
-      if (tabBtn) { const divKey = tabBtn.getAttribute('data-div'); if (divKey) setTimeout(() => playDivStagger('div-panel-' + divKey), 25); }
-    }, false);
+  const btn = e.target.closest('button.btn');
+  if (btn && btn.id && btn.id.startsWith('btn-save-')) {
+    setTimeout(() => { if (!document.querySelector('#warn-modal.show')) setBtnSavingState(btn); }, 10);
+  }
+}, false);
 
     function resetGenericTabForm(panelId, btnEl, divKey) {
       const panel = document.getElementById(panelId); if (!panel) return;
