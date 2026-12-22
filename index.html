@@ -253,10 +253,9 @@
     @keyframes csStaggerCascade { 0%{opacity:0;transform:translate3d(0,22px,0);} 100%{opacity:1;transform:translate3d(0,0,0);} }
     @keyframes divSlideUp { from{opacity:0;transform:translate3d(0,14px,0);} to{opacity:1;transform:translate3d(0,0,0);} }
     .stagger-replay { opacity:0; will-change:transform,opacity; animation:csStaggerCascade 0.65s cubic-bezier(0.16,1,0.3,1) both; }
-    .div-panel.active > * { opacity:0; animation:divSlideUp 0.35s cubic-bezier(0.22,1,0.36,1) forwards; }
-    .div-panel.active > *:nth-child(1){animation-delay:0ms;} .div-panel.active > *:nth-child(2){animation-delay:40ms;} .div-panel.active > *:nth-child(3){animation-delay:80ms;}
-    .div-panel.active > *:nth-child(4){animation-delay:120ms;} .div-panel.active > *:nth-child(5){animation-delay:160ms;} .div-panel.active > *:nth-child(6){animation-delay:200ms;}
-    .div-panel.active > *:nth-child(7){animation-delay:240ms;} .div-panel.active > *:nth-child(8){animation-delay:280ms;}
+    .div-panel.active > * {
+      opacity: 1;
+    }
     .div-panel.stagger-in .grid-2, .div-panel.stagger-in .cs-kain-row, .div-panel.stagger-in .mp-header, .div-panel.stagger-in .acc-detail-box, .div-panel.stagger-in .acc-total-card, .div-panel.stagger-in .acc-status-row, .div-panel.stagger-in .btn { opacity:0; animation:csStaggerCascade 0.42s cubic-bezier(0.22,1,0.36,1) forwards; }
 
     /* SUB-TAB DIVISI & CS */
