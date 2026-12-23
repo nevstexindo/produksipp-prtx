@@ -1607,7 +1607,7 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-      <!-- ============================================================
+          <!-- ============================================================
          TAB SETTINGS (PENGATURAN USER, PIN, ROLE MULTI, ACCESS, STATUS)
          ============================================================ -->
     <div id="tab-settings" class="tab-content hidden">
@@ -1719,6 +1719,29 @@ select.cs-native-hidden { display:none !important; }
       <div class="warn-title" id="warn-modal-title">Perhatian!</div>
       <div class="warn-desc" id="warn-modal-desc">Terjadi kesalahan.</div>
       <button type="button" class="warn-btn" onclick="closeWarnModal()">Mengerti</button>
+    </div>
+  </div>
+
+    <!-- MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM) -->
+  <div id="pin-ovr-modal" class="pin-ovr-overlay" onclick="if(event.target===this) closePinOverrideModal()">
+    <div class="pin-ovr-card">
+      <div class="pin-ovr-lock-wrap">🔐</div>
+      <div class="pin-ovr-title">Verifikasi PIN Override</div>
+      <div class="pin-ovr-sub">Masukkan 2 huruf inisial & 4 angka PIN Anda</div>
+      <div class="pin-ovr-boxes">
+        <input type="text" id="pin-b0" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b1" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <span class="pin-ovr-dash">—</span>
+        <input type="text" id="pin-b2" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" id="pin-b3" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" id="pin-b4" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" id="pin-b5" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
+      </div>
+      <div class="pin-ovr-err" id="pin-ovr-err"></div>
+      <div class="pin-ovr-actions">
+        <button type="button" class="pin-ovr-btn-cancel" onclick="closePinOverrideModal()">Batal</button>
+        <button type="button" class="pin-ovr-btn-ok" id="pin-ovr-submit" onclick="submitPinOverride()">Buka Akses</button>
+      </div>
     </div>
   </div>
 
@@ -2912,7 +2935,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       pendingOvrBtnEl = null;
     }
 
-    async function submitPinOverride() {
+        async function submitPinOverride() {
       const pin = [0, 1, 2, 3, 4, 5].map(i => (document.getElementById('pin-b' + i)?.value || '').trim()).join('');
       const errEl = document.getElementById('pin-ovr-err');
       const btnOk = document.getElementById('pin-ovr-submit');
@@ -2935,6 +2958,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             pendingOvrBtnEl.classList.add('is-unlocked');
             pendingOvrBtnEl.textContent = '🔓';
           }
+          const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
+          if (typeof showAlert === 'function' && alertMap[pendingOvrDivKey]) {
+            showAlert(alertMap[pendingOvrDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
+          }
           closePinOverrideModal();
         } else if (errEl) {
           errEl.textContent = res.message || 'PIN tidak sesuai.';
@@ -2945,7 +2972,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         if (btnOk) { btnOk.disabled = false; btnOk.textContent = 'Buka Akses'; }
       }
     }
-
 
     // ===== 2. HAK AKSES TAB DARI KOLOM F (ACCESSS) =====
     const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
