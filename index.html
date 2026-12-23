@@ -2341,7 +2341,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     function resetPanelUniversal(panel) {
       if (!panel) return;
-      if (panel.id === 'div-panel-print' && typeof resetDivPrint === 'function') resetDivPrint();
+      if (panel.id === 'div-panel-print') {
+        resetGenericTabForm('div-panel-print', null, 'print');
+        return;
+      }
       else if (panel.id === 'div-panel-press' && typeof resetDivPress === 'function') resetDivPress();
       else if (panel.id === 'div-panel-cutting' && typeof resetDivCutting === 'function') resetDivCutting();
       else if (panel.id === 'div-panel-qc' && typeof resetDivQc === 'function') resetDivQc();
