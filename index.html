@@ -715,6 +715,285 @@ select.cs-native-hidden { display:none !important; }
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
+        /* ===== TOMBOL ICON OVERRIDE 🔐 ===== */
+    .btn-override-lock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-override-lock:hover {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .btn-override-lock.is-unlocked {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* ===== TAB SETTINGS (HAK AKSES USER) ===== */
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .set-check-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin: 0 !important;
+      text-transform: none !important;
+    }
+    .set-check-card:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .set-check-card input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      accent-color: #06b6d4;
+      cursor: pointer;
+      margin: 0;
+    }
+    .set-group-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #67e8f9;
+      letter-spacing: 0.5px;
+      margin: 16px 0 6px;
+      text-transform: uppercase;
+    }
+
+        /* ===== MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM) ===== */
+    .pin-ovr-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.14), rgba(2, 6, 23, 0.86));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .pin-ovr-overlay.show {
+      display: flex;
+      animation: pinFadeIn 0.25s ease;
+    }
+    @keyframes pinFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .pin-ovr-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 24px 24px;
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(56, 189, 248, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .pin-ovr-lock-wrap {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.38),
+        inset 0 2px 10px rgba(255, 255, 255, 0.18);
+      animation: pinLockFloat 3s ease-in-out infinite;
+    }
+    @keyframes pinLockFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .pin-ovr-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .pin-ovr-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+    .pin-ovr-boxes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .pin-ovr-box {
+      width: 42px;
+      height: 50px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(2, 6, 23, 0.68);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.65);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .pin-ovr-box:focus {
+      border-color: #38bdf8;
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.52),
+        inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      transform: translateY(-2px);
+    }
+    .pin-ovr-dash {
+      color: #67e8f9;
+      font-weight: 900;
+      font-size: 1.2rem;
+      padding: 0 2px;
+      text-shadow: 0 0 10px rgba(103, 232, 249, 0.6);
+    }
+    .pin-ovr-err {
+      min-height: 18px;
+      font-size: 0.76rem;
+      color: #fca5a5;
+      margin-bottom: 12px;
+    }
+    .pin-ovr-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .pin-ovr-btn-cancel {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-ovr-btn-ok {
+      flex: 1.4;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.35);
+    }
+    .pin-ovr-btn-ok:disabled { opacity: 0.6; cursor: wait; }
+
+        /* ===== TAB SETTINGS (GALAXY GLASSMORPHISM) ===== */
+    .set-id-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #67e8f9; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .set-id-pill:hover {
+      background: rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      transform: translateY(-1px);
+    }
+    .set-multi-dd { position: relative; }
+    .set-multi-trigger {
+      width: 100%; min-height: 42px; padding: 9px 14px;
+      text-align: left; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f1f5f9; font-size: 0.84rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .set-multi-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      z-index: 60; display: none; max-height: 230px; overflow-y: auto;
+      padding: 8px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+    }
+    .set-multi-menu.open { display: grid; gap: 4px; }
+    .set-multi-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; cursor: pointer;
+      font-size: 0.8rem; color: #e2e8f0; margin: 0;
+    }
+    .set-multi-item:hover { background: rgba(56, 189, 248, 0.14); }
+    .set-multi-item input { width: auto; accent-color: #38bdf8; }
+    .set-seg-group {
+      display: flex; gap: 8px; padding: 4px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .set-seg-btn {
+      flex: 1; padding: 9px 10px; border: none; border-radius: 9px;
+      background: transparent; color: #94a3b8; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease;
+    }
+    .set-seg-btn.active-ok {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(6, 182, 212, 0.32));
+      color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+    }
+    .set-seg-btn.active-no {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.32), rgba(190, 24, 93, 0.28));
+      color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
+    }
+    .karyawan-detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      text-align: left; margin-top: 12px; max-height: 55vh; overflow-y: auto;
+    }
+    .karyawan-detail-item {
+      padding: 8px 10px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .karyawan-detail-item small { display: block; color: #94a3b8; font-size: 0.68rem; }
+    .karyawan-detail-item strong { color: #e2e8f0; font-size: 0.82rem; word-break: break-word; }
+
   </style>
 </head>
 <body>
@@ -803,13 +1082,14 @@ select.cs-native-hidden { display:none !important; }
   <div id="view-app" class="container hidden">
     <aside class="sidebar-desktop">
       <div class="sidebar-logo"><img src="prtxsby.png" alt="Logo Prontex" /></div>
-      <nav id="tab-bar" class="tab-bar hidden">
+        <nav id="tab-bar" class="tab-bar hidden">
         <div class="liquid-pill" id="liquid-pill"></div>
-        <button class="tab-btn active" onclick="switchTabWithSkeleton('home', this)"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('produksi', this)"><span class="tab-icon">🏭</span><span class="tab-label">Production</span></button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('gudang', this)"><span class="tab-icon">📦</span><span class="tab-label">Inventory</span></button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('payment', this)"><span class="tab-icon">💰</span><span class="tab-label">Payment Bill</span></button>
-        <button class="tab-btn" onclick="switchTabWithSkeleton('report', this)"><span class="tab-icon">📊</span><span class="tab-label">Report Summary</span></button>
+        <button class="tab-btn active" data-tab="home" onclick="switchTabWithSkeleton('home', this)"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></button>
+        <button class="tab-btn" data-tab="produksi" onclick="switchTabWithSkeleton('produksi', this)"><span class="tab-icon">🏭</span><span class="tab-label">Production</span></button>
+        <button class="tab-btn" data-tab="gudang" onclick="switchTabWithSkeleton('gudang', this)"><span class="tab-icon">📦</span><span class="tab-label">Inventory</span></button>
+        <button class="tab-btn" data-tab="payment" onclick="switchTabWithSkeleton('payment', this)"><span class="tab-icon">💰</span><span class="tab-label">Payment Bill</span></button>
+        <button class="tab-btn" data-tab="report" onclick="switchTabWithSkeleton('report', this)"><span class="tab-icon">📊</span><span class="tab-label">Report Summary</span></button>
+        <button class="tab-btn" data-tab="settings" onclick="switchTabWithSkeleton('settings', this); loadSettingsUsers();"><span class="tab-icon">⚙️</span><span class="tab-label">Settings</span></button>
       </nav>
       <div class="sidebar-clock-card">
         <div class="clock-header"><span class="clock-led"></span><span>JAM SAAT INI</span></div>
@@ -1091,6 +1371,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Akses PJ / Team Leader untuk timpa data PO">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -1163,6 +1444,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Akses PJ / Team Leader untuk timpa data PO">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -1206,6 +1488,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-cutting', this, 'cutting')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-cutting" onclick="toggleDivOverride('cutting', this)" title="Akses PJ / Team Leader untuk timpa data PO">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -1234,6 +1517,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-qc" onclick="toggleDivOverride('qc', this)" title="Akses PJ / Team Leader untuk timpa data PO">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -1323,12 +1607,130 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
+      <!-- ============================================================
+         TAB SETTINGS (PENGATURAN USER, PIN, ROLE MULTI, ACCESS, STATUS)
+         ============================================================ -->
+    <div id="tab-settings" class="tab-content hidden">
+      <div class="glass">
+        <div class="mp-header" style="margin-bottom:14px;">
+          <h3>⚙️ Settings — Manajemen User & Hak Akses</h3>
+          <button type="button" class="btn-reset-tab" onclick="loadSettingsUsers(true)"><span class="reset-icon">↻</span> Refresh Data</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="set-user-select">Pilih Karyawan / User</label>
+            <select id="set-user-select" onchange="onSelectSettingsUser()"></select>
+          </div>
+          <div>
+            <label>ID Karyawan (Klik untuk Data Diri)</label>
+            <div style="display:flex; align-items:center; min-height:42px;">
+              <button type="button" class="set-id-pill" id="set-id-karyawan-btn" onclick="openKaryawanDetailModal()">
+                🪪 <span id="set-id-karyawan-txt">-</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="set-nama-user">Nama User</label>
+            <input type="text" id="set-nama-user" readonly placeholder="Otomatis Terisi.." />
+          </div>
+          <div>
+            <label for="set-pin-pass">PIN Password (Format: XX_XXXX)</label>
+            <input type="text" id="set-pin-pass" placeholder="Contoh: PJ_0230" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <!-- DROPDOWN MULTI-SELECT ROLE -->
+          <div>
+            <label>Role (Bisa pilih lebih dari 1)</label>
+            <div class="set-multi-dd" id="dd-set-role">
+              <button type="button" class="set-multi-trigger" onclick="toggleSetMultiDd('dd-set-role-menu', event)">
+                <span id="set-role-summary">Pilih Role...</span> <span>▾</span>
+              </button>
+              <div class="set-multi-menu" id="dd-set-role-menu">
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Customer Service" onchange="updateSetMultiSummary('role')" /> Customer Service</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Accountant" onchange="updateSetMultiSummary('role')" /> Accountant</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Print Operator" onchange="updateSetMultiSummary('role')" /> Print Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Heat Press Operator" onchange="updateSetMultiSummary('role')" /> Heat Press Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Cutting Operator" onchange="updateSetMultiSummary('role')" /> Cutting Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="DTF Operator" onchange="updateSetMultiSummary('role')" /> DTF Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Quality Control" onchange="updateSetMultiSummary('role')" /> Quality Control</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Production Helper" onchange="updateSetMultiSummary('role')" /> Production Helper</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Production Administrator" onchange="updateSetMultiSummary('role')" /> Production Administrator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Warehouse Administrator" onchange="updateSetMultiSummary('role')" /> Warehouse Administrator</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- DROPDOWN MULTI-SELECT ACCESS -->
+          <div>
+            <label>Access (Pilihan Akses Tab Aplikasi)</label>
+            <div class="set-multi-dd" id="dd-set-access">
+              <button type="button" class="set-multi-trigger" onclick="toggleSetMultiDd('dd-set-access-menu', event)">
+                <span id="set-access-summary">Pilih Akses Tab...</span> <span>▾</span>
+              </button>
+              <div class="set-multi-menu" id="dd-set-access-menu">
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="HOME" onchange="updateSetMultiSummary('access')" /> Home</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_CS" onchange="updateSetMultiSummary('access')" /> Prod: Customer Service</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_ACC" onchange="updateSetMultiSummary('access')" /> Prod: Accountant</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_PRINT" onchange="updateSetMultiSummary('access')" /> Prod: Print Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_PRESS" onchange="updateSetMultiSummary('access')" /> Prod: Heat Press Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_CUT" onchange="updateSetMultiSummary('access')" /> Prod: Cutting Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_QC" onchange="updateSetMultiSummary('access')" /> Prod: Quality Control</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_DTF" onchange="updateSetMultiSummary('access')" /> Prod: DTF Operator</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="INVENTORY" onchange="updateSetMultiSummary('access')" /> Inventory</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="BILL" onchange="updateSetMultiSummary('access')" /> Payment Bill</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="REPORT" onchange="updateSetMultiSummary('access')" /> Report Summary</label>
+                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="SETTINGS" onchange="updateSetMultiSummary('access')" /> Settings</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label>Status Aktif</label>
+            <div class="set-seg-group">
+              <button type="button" class="set-seg-btn" id="set-status-aktif" onclick="setSegStatus('AKTIF')">✅ AKTIF</button>
+              <button type="button" class="set-seg-btn" id="set-status-nonaktif" onclick="setSegStatus('NONAKTIF')">⛔ NONAKTIF</button>
+            </div>
+          </div>
+          <div>
+            <label>Notif Telegram</label>
+            <div class="set-seg-group">
+              <button type="button" class="set-seg-btn" id="set-notif-ya" onclick="setSegNotif('YA')">🔔 YES</button>
+              <button type="button" class="set-seg-btn" id="set-notif-tidak" onclick="setSegNotif('TIDAK')">🔕 NO</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn" id="btn-save-settings" style="margin-top:18px;" onclick="saveSettingsUserAccess()">💾 Simpan Pengaturan User</button>
+        <div id="set-alert" class="alert"></div>
+      </div>
+    </div>
+
   <div id="warn-modal" class="warn-overlay" onclick="if(event.target===this) closeWarnModal()">
     <div class="warn-box">
       <div class="warn-icon">⚠️</div>
       <div class="warn-title" id="warn-modal-title">Perhatian!</div>
       <div class="warn-desc" id="warn-modal-desc">Terjadi kesalahan.</div>
       <button type="button" class="warn-btn" onclick="closeWarnModal()">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL DATA DIRI KARYAWAN (DARI TAB KARYAWAN) -->
+  <div id="karyawan-detail-modal" class="pin-ovr-overlay" onclick="if(event.target===this) closeKaryawanDetailModal()">
+    <div class="pin-ovr-card" style="max-width:480px;">
+      <div class="pin-ovr-title" id="kd-modal-title">Data Diri Karyawan</div>
+      <div class="pin-ovr-sub" id="kd-modal-sub">Tab Spreadsheet: KARYAWAN</div>
+      <div id="kd-modal-body" class="karyawan-detail-grid"></div>
+      <div class="pin-ovr-actions" style="margin-top:16px;">
+        <button type="button" class="pin-ovr-btn-ok" onclick="closeKaryawanDetailModal()">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -1397,8 +1799,14 @@ select.cs-native-hidden { display:none !important; }
       btn.disabled = true; btn.textContent = 'Memeriksa...';
       try {
         const res = await callApi({ action: 'login', username: u, password: p });
-        if (res.ok) { currentUser = res.user; localStorage.setItem('prtx_user', JSON.stringify(currentUser)); showWelcomeAnimation(currentUser, enterApp); }
-        else showAlert('login-alert', res.message || 'Login gagal.', false);
+        if (res.ok) {
+          currentUser = res.user;
+          localStorage.setItem('prtx_user', JSON.stringify(currentUser));
+          applyUserAccessUI();
+          showWelcomeAnimation(currentUser, enterApp);
+        } else {
+          showAlert('login-alert', res.message || 'Login gagal.', false);
+        }
       } catch (e) { showAlert('login-alert', 'Gagal terhubung ke server API. Cek URL Web App.', false); }
       finally { btn.disabled = false; btn.textContent = 'Masuk Aplikasi →'; }
     }
@@ -1898,6 +2306,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     window.addEventListener('resize', () => moveLiquidPill(document.querySelector('#tab-bar .tab-btn.active')));
 
     function switchTabWithSkeleton(tabName, el) {
+      if (typeof lockAllDivOverrides === 'function') lockAllDivOverrides();
+
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (el) { el.classList.add('active'); moveLiquidPill(el); }
       const targetPanel = document.getElementById('tab-' + tabName), container = targetPanel ? targetPanel.parentElement : null;
@@ -1949,29 +2359,30 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function switchProdDiv(divKey, btnEl) {
-  // Tutup dropdown terbuka agar rule :has(.cs-dd-menu.open) tidak memblokir animasi
-  document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
-    m.classList.remove('open');
-    m.parentElement.querySelector('.cs-dd-trigger')?.classList.remove('open');
-  });
+      if (typeof lockAllDivOverrides === 'function') lockAllDivOverrides();
 
-  document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  document.querySelectorAll('#tab-produksi .div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('active'); });
+      // Tutup dropdown terbuka agar rule :has(.cs-dd-menu.open) tidak memblokir animasi
+      document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
+        m.classList.remove('open');
+        m.parentElement.querySelector('.cs-dd-trigger')?.classList.remove('open');
+      });
 
-  const targetPanel = document.getElementById('div-panel-' + divKey);
-  if (targetPanel) {
-    targetPanel.classList.remove('hidden');
-    targetPanel.classList.add('active');
-  }
+      document.querySelectorAll('#prod-div-tabs .div-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.querySelectorAll('#tab-produksi .div-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('active'); });
 
-  if (divKey === 'cs' && !csMasterKertas.length && !csMasterKain.length) loadCsFormInit();
+      const targetPanel = document.getElementById('div-panel-' + divKey);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        targetPanel.classList.add('active');
+      }
 
-  if (typeof playDivStagger === 'function' && targetPanel) {
-    playDivStagger(targetPanel);
-  }
-}
+      if (divKey === 'cs' && !csMasterKertas.length && !csMasterKain.length) loadCsFormInit();
 
+      if (typeof playDivStagger === 'function' && targetPanel) {
+        playDivStagger(targetPanel);
+      }
+    }
 
     async function loadCsFormInit() {
       const adminInput = document.getElementById('cs-admin');
@@ -2419,7 +2830,334 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }).catch(() => { el.style.display = 'none'; showWarnModal('Kamera Gagal', 'Izinkan akses kamera pada browser untuk scan QR Code.'); });
     }
 
-        async function submitDivPrint() {
+    // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI PIN XX-XXXX + AUTO-LOCK) =====
+    const divOverrideAllowed = { print: false, press: false, cutting: false, qc: false };
+    let pendingOvrDivKey = null;
+    let pendingOvrBtnEl = null;
+
+    function lockDivOverride(divKey, showNotice = false) {
+      if (!divKey || !(divKey in divOverrideAllowed)) return;
+      const wasUnlocked = !!divOverrideAllowed[divKey];
+      divOverrideAllowed[divKey] = false;
+      const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+      if (ovrBtn) {
+        ovrBtn.classList.remove('is-unlocked');
+        ovrBtn.textContent = '🔐';
+      }
+      if (showNotice && wasUnlocked && typeof showAlert === 'function') {
+        const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
+        if (alertMap[divKey]) {
+          showAlert(alertMap[divKey], '🔒 Mode edit otomatis dikunci kembali.', false);
+        }
+      }
+    }
+
+    function lockAllDivOverrides() {
+      Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false));
+    }
+
+    function isOverrideRoleAllowed() {
+      const role = String(currentUser?.role || currentUser?.jabatan || '').trim().toUpperCase();
+      return ['TEAM LEADER', 'PRODUCTION ADMINISTRATOR', 'WAREHOUSE ADMINISTRATOR', 'PJ', 'PENANGGUNG JAWAB'].some(r => role.includes(r));
+    }
+
+    function toggleDivOverride(divKey, btnEl) {
+      if (!isOverrideRoleAllowed()) {
+        if (typeof showWarnModal === 'function') {
+          showWarnModal('AKSES DITOLAK', 'Fitur timpa data PO hanya dapat diakses oleh Role TEAM LEADER, PRODUCTION ADMINISTRATOR, WAREHOUSE ADMINISTRATOR, atau PJ / PENANGGUNG JAWAB.');
+        }
+        return;
+      }
+      // Jika sedang terbuka, klik ulang untuk langsung mengunci kembali
+      if (divOverrideAllowed[divKey]) {
+        lockDivOverride(divKey, true);
+        return;
+      }
+      // Jika terkunci, wajib tampilkan modal verifikasi PIN 2-4
+      pendingOvrDivKey = divKey;
+      pendingOvrBtnEl = btnEl;
+      openPinOverrideModal();
+    }
+
+    function openPinOverrideModal() {
+      const modal = document.getElementById('pin-ovr-modal');
+      const err = document.getElementById('pin-ovr-err');
+      if (err) err.textContent = '';
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById('pin-b' + i);
+        if (el) {
+          el.value = '';
+          el.oninput = () => {
+            el.value = (i < 2)
+              ? el.value.toUpperCase().replace(/[^A-Z]/g, '')
+              : el.value.replace(/[^0-9]/g, '');
+            if (el.value && i < 5) document.getElementById('pin-b' + (i + 1))?.focus();
+          };
+          el.onkeydown = (e) => {
+            if (e.key === 'Backspace' && !el.value && i > 0) {
+              document.getElementById('pin-b' + (i - 1))?.focus();
+            } else if (e.key === 'Enter') {
+              submitPinOverride();
+            }
+          };
+        }
+      }
+      modal?.classList.add('show');
+      setTimeout(() => document.getElementById('pin-b0')?.focus(), 80);
+    }
+
+    function closePinOverrideModal() {
+      document.getElementById('pin-ovr-modal')?.classList.remove('show');
+      pendingOvrDivKey = null;
+      pendingOvrBtnEl = null;
+    }
+
+    async function submitPinOverride() {
+      const pin = [0, 1, 2, 3, 4, 5].map(i => (document.getElementById('pin-b' + i)?.value || '').trim()).join('');
+      const errEl = document.getElementById('pin-ovr-err');
+      const btnOk = document.getElementById('pin-ovr-submit');
+      if (pin.length < 6) {
+        if (errEl) errEl.textContent = 'Lengkapi 2 huruf inisial dan 4 angka PIN.';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      if (btnOk) { btnOk.disabled = true; btnOk.textContent = 'Memeriksa...'; }
+      try {
+        const res = await callApi({
+          action: 'verifyOverridePin',
+          idKaryawan: currentUser?.username || currentUser?.idKaryawan || '',
+          namaUser: currentUser?.nama || '',
+          pin: pin
+        });
+        if (res.ok && pendingOvrDivKey) {
+          divOverrideAllowed[pendingOvrDivKey] = true;
+          if (pendingOvrBtnEl) {
+            pendingOvrBtnEl.classList.add('is-unlocked');
+            pendingOvrBtnEl.textContent = '🔓';
+          }
+          closePinOverrideModal();
+        } else if (errEl) {
+          errEl.textContent = res.message || 'PIN tidak sesuai.';
+        }
+      } catch (e) {
+        if (errEl) errEl.textContent = 'Gagal memverifikasi PIN ke server.';
+      } finally {
+        if (btnOk) { btnOk.disabled = false; btnOk.textContent = 'Buka Akses'; }
+      }
+    }
+
+
+    // ===== 2. HAK AKSES TAB DARI KOLOM F (ACCESSS) =====
+    const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
+    let settingsUsersCache = [];
+
+    function parseUserAccess(user) {
+      const nama = String(user?.nama || '').trim().toUpperCase();
+      const role = String(user?.role || '').trim().toUpperCase();
+      const raw = String(user?.access || '').trim().toUpperCase();
+
+      // IAN / Team Leader otomatis terbuka semua tab
+      if (nama === 'IAN' || role.includes('TEAM LEADER') || raw === 'ALL') {
+        return new Set(ALL_ACCESS_KEYS);
+      }
+      if (raw) {
+        return new Set(raw.split(',').map(s => s.trim()).filter(Boolean));
+      }
+      // Default fallback jika kolom ACCESSS di sheet masih kosong
+      if (role.includes('PRODUCTION ADMINISTRATOR')) return new Set(ALL_ACCESS_KEYS);
+      if (role.includes('CUSTOMER SERVICE')) return new Set(['HOME', 'PROD_CS', 'INVENTORY']);
+      if (role.includes('ACCOUNTANT')) return new Set(['HOME', 'PROD_ACC', 'BILL']);
+      if (role.includes('PRINT')) return new Set(['HOME', 'PROD_PRINT']);
+      if (role.includes('PRESS')) return new Set(['HOME', 'PROD_PRESS']);
+      if (role.includes('CUT')) return new Set(['HOME', 'PROD_CUT']);
+      if (role.includes('QC') || role.includes('QUALITY')) return new Set(['HOME', 'PROD_QC']);
+      if (role.includes('DTF')) return new Set(['HOME', 'PROD_DTF']);
+      return new Set(['HOME']);
+    }
+
+    function applyUserAccessUI() {
+      if (!currentUser) return;
+      const allowed = parseUserAccess(currentUser);
+      const hasAnyProd = ['PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'].some(k => allowed.has(k));
+
+      // Menu utama sidebar (#tab-bar menggunakan class .tab-btn dan data-tab sesuai nama tab Anda)
+      const mainMap = {
+        home: allowed.has('HOME'),
+        produksi: hasAnyProd,
+        gudang: allowed.has('INVENTORY'),
+        payment: allowed.has('BILL'),
+        report: allowed.has('REPORT'),
+        settings: allowed.has('SETTINGS')
+      };
+      Object.entries(mainMap).forEach(([tabKey, show]) => {
+        document.querySelectorAll(`.tab-btn[data-tab="${tabKey}"]`).forEach(btn => {
+          btn.style.display = show ? '' : 'none';
+        });
+      });
+
+      // Sub-tab Production
+      const prodMap = {
+        cs: 'PROD_CS',
+        accountant: 'PROD_ACC',
+        print: 'PROD_PRINT',
+        press: 'PROD_PRESS',
+        cutting: 'PROD_CUT',
+        qc: 'PROD_QC',
+        dtf: 'PROD_DTF'
+      };
+      let firstAllowedBtn = null;
+      Object.entries(prodMap).forEach(([divKey, key]) => {
+        const btn = document.querySelector(`.div-tab-btn[data-div="${divKey}"]`);
+        if (btn) {
+          const ok = allowed.has(key);
+          btn.style.display = ok ? '' : 'none';
+          if (ok && !firstAllowedBtn) firstAllowedBtn = btn;
+        }
+      });
+      if (firstAllowedBtn && typeof switchProdDiv === 'function') {
+        switchProdDiv(firstAllowedBtn.dataset.div, firstAllowedBtn);
+      }
+    }
+
+        // ===== 3. LOGIKA TAB SETTINGS (PIN, ROLE MULTI, ACCESS, STATUS, NOTIF TELEGRAM, DETAIL KARYAWAN) =====
+    let setCurrentStatus = 'AKTIF';
+    let setCurrentNotif = 'TIDAK';
+
+    function toggleSetMultiDd(menuId, ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById(menuId);
+      const isOpen = menu?.classList.contains('open');
+      document.querySelectorAll('.set-multi-menu.open').forEach(m => m.classList.remove('open'));
+      if (!isOpen && menu) menu.classList.add('open');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.set-multi-dd')) {
+        document.querySelectorAll('.set-multi-menu.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    function updateSetMultiSummary(type) {
+      const cls = type === 'role' ? '.set-role-cb:checked' : '.set-acc-cb:checked';
+      const el = document.getElementById(type === 'role' ? 'set-role-summary' : 'set-access-summary');
+      const checked = Array.from(document.querySelectorAll(cls)).map(cb => cb.value);
+      if (el) el.textContent = checked.length ? checked.join(', ') : (type === 'role' ? 'Pilih Role...' : 'Pilih Akses Tab...');
+    }
+
+    function setSegStatus(val) {
+      setCurrentStatus = val;
+      document.getElementById('set-status-aktif')?.classList.toggle('active-ok', val === 'AKTIF');
+      document.getElementById('set-status-nonaktif')?.classList.toggle('active-no', val !== 'AKTIF');
+    }
+
+    function setSegNotif(val) {
+      setCurrentNotif = val;
+      const isYes = (val === 'YA' || val === 'YES');
+      document.getElementById('set-notif-ya')?.classList.toggle('active-ok', isYes);
+      document.getElementById('set-notif-tidak')?.classList.toggle('active-no', !isYes);
+    }
+
+    async function loadSettingsUsers(forceRefresh = false) {
+      if (settingsUsersCache.length && !forceRefresh) {
+        onSelectSettingsUser();
+        return;
+      }
+      const res = await callApi({ action: 'getUsersAccess' });
+      if (!res.ok) return showWarnModal('GAGAL MEMUAT', res.message || 'Gagal mengambil daftar user.');
+      settingsUsersCache = res.users || [];
+      const sel = document.getElementById('set-user-select');
+      if (sel) {
+        sel.innerHTML = settingsUsersCache.map((u, idx) =>
+          `<option value="${idx}">${u.nama || '-'} (${u.idKaryawan || '-'})</option>`
+        ).join('');
+      }
+      onSelectSettingsUser();
+    }
+
+    function onSelectSettingsUser() {
+      const sel = document.getElementById('set-user-select');
+      const u = settingsUsersCache[Number(sel?.value || 0)];
+      if (!u) return;
+
+      document.getElementById('set-id-karyawan-txt').textContent = u.idKaryawan || '-';
+      document.getElementById('set-nama-user').value = u.nama || '';
+      document.getElementById('set-pin-pass').value = u.pin || '';
+
+      // Centang multi-role
+      const userRoles = String(u.role || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      document.querySelectorAll('.set-role-cb').forEach(cb => {
+        cb.checked = userRoles.includes(cb.value.toUpperCase());
+      });
+      updateSetMultiSummary('role');
+
+      // Centang multi-access
+      const allowed = parseUserAccess(u);
+      document.querySelectorAll('.set-acc-cb').forEach(cb => {
+        cb.checked = allowed.has(cb.value);
+      });
+      updateSetMultiSummary('access');
+
+      setSegStatus(u.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF');
+      setSegNotif((u.notifTelegram === 'YA' || u.notifTelegram === 'YES') ? 'YA' : 'TIDAK');
+    }
+
+    async function saveSettingsUserAccess() {
+      const sel = document.getElementById('set-user-select');
+      const u = settingsUsersCache[Number(sel?.value || 0)];
+      if (!u) return showAlert('set-alert', 'Pilih user terlebih dahulu.', false);
+
+      const newPin = document.getElementById('set-pin-pass').value.trim().toUpperCase();
+      const roles = Array.from(document.querySelectorAll('.set-role-cb:checked')).map(cb => cb.value);
+      const accessList = Array.from(document.querySelectorAll('.set-acc-cb:checked')).map(cb => cb.value);
+
+      const btn = document.getElementById('btn-save-settings');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'saveUserSettings',
+        idKaryawan: u.idKaryawan,
+        namaUser: u.nama,
+        pin: newPin,
+        roles: roles,
+        accessList: accessList,
+        status: setCurrentStatus,
+        notifTelegram: setCurrentNotif
+      });
+      if (res.ok) {
+        u.pin = newPin;
+        u.role = roles.join(', ');
+        u.access = accessList.join(', ');
+        u.status = setCurrentStatus;
+        u.notifTelegram = setCurrentNotif;
+      }
+      showAlert('set-alert', res.message || 'Tersimpan.', res.ok);
+    }
+
+    async function openKaryawanDetailModal() {
+      const idKaryawan = document.getElementById('set-id-karyawan-txt')?.textContent?.trim();
+      if (!idKaryawan || idKaryawan === '-') return showWarnModal('INFO', 'User ini belum memiliki ID Karyawan.');
+
+      const modal = document.getElementById('karyawan-detail-modal');
+      const bodyEl = document.getElementById('kd-modal-body');
+      document.getElementById('kd-modal-title').textContent = 'Data Diri — ' + idKaryawan;
+      bodyEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:16px;">Memuat data dari tab KARYAWAN...</div>';
+      modal?.classList.add('show');
+
+      const res = await callApi({ action: 'getKaryawanDetail', idKaryawan });
+      if (!res.ok) {
+        bodyEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#fca5a5; padding:16px;">${res.message || 'Data tidak ditemukan.'}</div>`;
+        return;
+      }
+      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v]) =>
+        `<div class="karyawan-detail-item"><small>${k}</small><strong>${v}</strong></div>`
+      ).join('');
+    }
+
+    function closeKaryawanDetailModal() {
+      document.getElementById('karyawan-detail-modal')?.classList.remove('show');
+    }
+
+    // ===== BATAS LOGIKA =====
+    
+    async function submitDivPrint() {
       const po = document.getElementById('pr-po').value.trim();
       const mesin = document.getElementById('pr-mesin').value.trim();
       const panjang = parseFloat(String(document.getElementById('pr-panjang').value || '0').replace(',', '.')) || 0;
@@ -2440,9 +3178,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         mesin: mesin,
         kertas: document.getElementById('pr-kertas').value,
         photos: divPhotos.print,
-        operatorName: currentUser ? currentUser.nama : ''
+        operatorName: currentUser ? currentUser.nama : '',
+        allowOverwrite: !!divOverrideAllowed.print
       });
       showAlert('pr-alert', res.message || 'Tersimpan', res.ok);
+      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('print', false);
     }
 
     async function submitDivPress() {
@@ -2457,9 +3197,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         nomorOrder: po,
         stage: 'PRESS',
         photos: divPhotos.press,
-        operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : '')
+        operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : ''),
+        allowOverwrite: !!divOverrideAllowed.press
       });
       showAlert('hs-alert', res.message || 'Tersimpan', res.ok);
+      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('press', false);
     }
 
     async function submitDivCutting() {
@@ -2474,9 +3216,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         stage: 'CUTTING',
         catatan: document.getElementById('ct-note').value.trim(),
         photos: [],
-        operatorName: currentUser ? currentUser.nama : ''
+        operatorName: currentUser ? currentUser.nama : '',
+        allowOverwrite: !!divOverrideAllowed.cutting
       });
       showAlert('ct-alert', res.message || 'Tersimpan', res.ok);
+      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
     }
 
     async function submitDivQc() {
@@ -2492,9 +3236,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
         alasanRijek: document.getElementById('qc-alasan').value.trim(),
         photos: divPhotos.qc,
-        operatorName: currentUser ? currentUser.nama : ''
+        operatorName: currentUser ? currentUser.nama : '',
+        allowOverwrite: !!divOverrideAllowed.qc
       });
       showAlert('qc-alert', res.message || 'Tersimpan', res.ok);
+      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('qc', false);
     }
 
     async function submitDivAccountant() {
@@ -2527,7 +3273,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     document.addEventListener('DOMContentLoaded', () => disableAllAutocomplete());
     document.addEventListener('focusin', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) e.target.setAttribute('autocomplete','off'); });
 
-        function resetPanelUniversal(panel) {
+    function resetPanelUniversal(panel) {
       if (!panel) return;
       if (panel.id === 'div-panel-print') {
         resetGenericTabForm('div-panel-print', null, 'print');
@@ -2545,7 +3291,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       if (panel.id && typeof playDivStagger === 'function') playDivStagger(panel.id);
     }
 
-        function setGlobalSaveLoading(btn, isLoading) {
+    function setGlobalSaveLoading(btn, isLoading) {
       const overlay = document.getElementById('prtx-save-overlay');
       if (isLoading) {
         if (btn && !btn.classList.contains('btn-is-saving')) {
@@ -2704,6 +3450,14 @@ function playDivStagger(panelIdOrEl) {
         dlBadge.textContent = 'DL: -';
         dlBadge.classList.remove('dl-badge-late');
         dlBadge.classList.add('badge-opt');
+      }
+      if (divKey && typeof divOverrideAllowed !== 'undefined' && divKey in divOverrideAllowed) {
+        divOverrideAllowed[divKey] = false;
+        const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+        if (ovrBtn) {
+          ovrBtn.classList.remove('is-unlocked');
+          ovrBtn.textContent = '🔐';
+        }
       }
       if (divKey === 'print') {
         if (typeof setPrintSkeleton === 'function') setPrintSkeleton(false);
