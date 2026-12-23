@@ -3513,14 +3513,28 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
     }
 
-        // ===== 3. LOGIKA TAB SETTINGS (MANAJEMEN KARYAWAN) =====
+            // ===== 3. LOGIKA TAB SETTINGS (MANAJEMEN KARYAWAN) =====
     let setCurrentStatus = '';
     let setCurrentNotif = '';
     let currentKdUser = null;
     let currentKdGender = '';
 
+    function isSettingsUserSelected() {
+      const sel = document.getElementById('set-user-select');
+      return !!(sel && sel.value !== '' && sel.value !== null && sel.value !== undefined);
+    }
+
+    function resetSettingsSaveBtn() {
+      const btn = document.getElementById('btn-save-settings');
+      if (!btn) return;
+      btn.disabled = false;
+      btn.classList.remove('is-saving', 'is-saved', 'success');
+      btn.innerHTML = '💾 Simpan Pengaturan User';
+    }
+    
     function toggleSetMultiDd(menuId, ev) {
       if (ev) ev.stopPropagation();
+      if (!isSettingsUserSelected()) return;
       const menu = document.getElementById(menuId);
       const isOpen = menu?.classList.contains('open');
       document.querySelectorAll('.set-multi-menu.open').forEach(m => m.classList.remove('open'));
@@ -3534,6 +3548,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     function toggleAccessDot(labelEl, ev) {
       if (ev) ev.preventDefault();
+      if (!isSettingsUserSelected()) return;
       const cb = labelEl.querySelector('input[type="checkbox"]');
       if (!cb) return;
       cb.checked = !cb.checked;
@@ -3575,6 +3590,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function setSegStatus(val) {
+      if (val !== '' && !isSettingsUserSelected()) return;
       setCurrentStatus = val || '';
       const a = document.getElementById('set-status-aktif');
       const n = document.getElementById('set-status-nonaktif');
@@ -3591,6 +3607,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function setSegNotif(val) {
+      if (val !== '' && !isSettingsUserSelected()) return;
       setCurrentNotif = val || '';
       const y = document.getElementById('set-notif-ya');
       const t = document.getElementById('set-notif-tidak');
@@ -3632,6 +3649,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       setSegStatus('');
       setSegNotif('');
       setSettingsControlsEnabled(false);
+      resetSettingsSaveBtn();
       const alEl = document.getElementById('set-alert');
       if (alEl) { alEl.style.display = 'none'; alEl.textContent = ''; }
       if (btnEl) loadSettingsUsers(true);
@@ -3663,6 +3681,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const u = settingsUsersCache[Number(rawVal)];
       if (!u) return;
 
+      if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
+      resetSettingsSaveBtn();
       setSettingsControlsEnabled(true);
       updateGenderPill(u.gender);
       document.getElementById('set-id-karyawan-txt').textContent = u.idKaryawan || '-';
