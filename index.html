@@ -1639,7 +1639,7 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-          <!-- ============================================================
+              <!-- ============================================================
          TAB SETTINGS (PENGATURAN USER, PIN, ROLE MULTI, ACCESS, STATUS)
          ============================================================ -->
     <div id="tab-settings" class="tab-content hidden">
@@ -1744,6 +1744,7 @@ select.cs-native-hidden { display:none !important; }
         <div id="set-alert" class="alert"></div>
       </div>
     </div>
+  </div>
 
   <div id="warn-modal" class="warn-overlay" onclick="if(event.target===this) closeWarnModal()">
     <div class="warn-box">
@@ -1877,6 +1878,9 @@ select.cs-native-hidden { display:none !important; }
       const sbName = document.getElementById('sb-user-name'), sbRole = document.getElementById('sb-user-role');
       if (sbName) sbName.textContent = currentUser.nama;
       if (sbRole) sbRole.textContent = 'as ' + currentUser.role;
+      if (typeof applyUserAccessUI === 'function') {
+        applyUserAccessUI();
+      }
       loadInitData(); loadMonitoringOrders();
     }
 
@@ -2821,7 +2825,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama||'-'} - ${o.namaOrder||'-'}`);
-        ['acc-status-bayar','acc-metode'].forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = false; syncCustomDropdown(el); } });
+        ['acc-status-bayar','acc-metode','acc-status-ambil'].forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = false; syncCustomDropdown(el); } });
         const dpEl = document.getElementById('acc-dp-nominal'); if (dpEl) dpEl.disabled = false;
         const btnAcc = document.getElementById('btn-save-acc'); if (btnAcc) btnAcc.disabled = false;
         const box = document.getElementById('acc-detail-box');
@@ -3113,36 +3117,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
     }
 
-      // 1. Cek INSTAN di memori browser (tanpa jeda/loading ke server)
-      const localPin = String(currentUser?.pin || currentUser?.pinPassword || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      if (localPin && localPin.length === 6) {
-        if (pin === localPin && targetDivKey) {
-          unlockSuccess();
-        } else {
-          triggerPinError();
-        }
-        return;
-      }
-
-      // 2. Cadangan: jika PIN belum tersimpan di memori, cek ke server tanpa tulisan "Memeriksa"
-      try {
-        const res = await callApi({
-          action: 'verifyOverridePin',
-          idKaryawan: currentUser?.username || currentUser?.idKaryawan || '',
-          namaUser: currentUser?.nama || '',
-          pin: pin
-        });
-        if (res.ok && targetDivKey) {
-          if (currentUser) currentUser.pin = pin; // simpan di memori agar berikutnya instan
-          unlockSuccess();
-        } else {
-          triggerPinError();
-        }
-      } catch (e) {
-        triggerPinError();
-      }
-    }
-
     // ===== 2. HAK AKSES TAB DARI KOLOM F (ACCESSS) =====
     const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
     let settingsUsersCache = [];
@@ -3392,6 +3366,12 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         action: 'uploadLogProduksi',
         nomorOrder: po,
         stage: 'PRESS',
+        kain1: document.getElementById('press-kain-1')?.value || '',
+        berat1: document.getElementById('press-berat-1')?.value || '',
+        kain2: document.getElementById('press-kain-2')?.value || '',
+        berat2: document.getElementById('press-berat-2')?.value || '',
+        kain3: document.getElementById('press-kain-3')?.value || '',
+        berat3: document.getElementById('press-berat-3')?.value || '',
         photos: divPhotos.press,
         operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : ''),
         allowOverwrite: !!divOverrideAllowed.press
@@ -3431,6 +3411,9 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         stage: 'QC',
         hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
         alasanRijek: document.getElementById('qc-alasan').value.trim(),
+        gantiKertas: document.getElementById('qc-ganti-kertas')?.value || '',
+        gantiKain: document.getElementById('qc-ganti-kain')?.value || '',
+        gantiBerat: document.getElementById('qc-ganti-berat')?.value || '',
         photos: divPhotos.qc,
         operatorName: currentUser ? currentUser.nama : '',
         allowOverwrite: !!divOverrideAllowed.qc
