@@ -3107,10 +3107,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           targetBtnEl.classList.add('is-unlocked');
           targetBtnEl.textContent = '🔓';
         }
-        const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
-        if (typeof showAlert === 'function' && alertMap[targetDivKey]) {
-          showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan terkunci setelah simpan, reset data, pindah tab, atau tutup aplikasi.', true);
-        }
         closePinOverrideModal();
       };
 
