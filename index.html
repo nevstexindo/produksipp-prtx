@@ -954,36 +954,74 @@ select.cs-native-hidden { display:none !important; }
       letter-spacing: 0.6px;
     }
 
-        /* ===== TAB SETTINGS (GALAXY GLASSMORPHISM) ===== */
+      /* ===== TAB SETTINGS (GALAXY GLASSMORPHISM) ===== */
     .set-id-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 14px; border-radius: 10px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #67e8f9; font-weight: 700; font-size: 0.88rem;
-      cursor: pointer; transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: rgba(236, 72, 153, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.65);
+      color: #f472b6;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
     }
     .set-id-pill:hover {
-      background: rgba(56, 189, 248, 0.25);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      background: rgba(236, 72, 153, 0.28);
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.4);
       transform: translateY(-1px);
     }
-    .set-multi-dd { position: relative; }
+
+    /* Baris 3 kolom terkunci: Nama User | PIN Password | Role */
+    .set-row-3 {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: flex-end;
+      width: 100%;
+    }
+    .set-col-nama,
+    .set-col-pin {
+      flex: 1 1 0%;
+      min-width: 110px;
+      transition: flex 0.2s ease;
+    }
+    .set-col-role {
+      flex: 1 1 0%;
+      min-width: 160px;
+      max-width: 55%;
+      position: relative;
+      z-index: 50;
+    }
+    .set-col-role.has-many {
+      flex: 2.2 1 0%;
+    }
+
+    /* Dropdown Solid & Tidak Terpotong */
+    .set-multi-dd {
+      position: relative;
+      width: 100%;
+    }
     .set-multi-trigger {
       width: 100%;
       height: 42px;
-      padding: 0 14px;
+      padding: 0 12px;
       text-align: left;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #f1f5f9;
-      font-size: 0.84rem;
+      border-radius: 12px;
+      background: #0b1224;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+      font-size: 0.82rem;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .set-multi-trigger > span:first-child {
       overflow: hidden;
@@ -992,24 +1030,119 @@ select.cs-native-hidden { display:none !important; }
       flex: 1;
     }
     .set-multi-menu {
-      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
-      z-index: 60; display: none; max-height: 230px; overflow-y: auto;
-      padding: 8px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(14px);
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 999999 !important;
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: #0b1224 !important;
+      border: 1px solid #1e3a5f !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95) !important;
     }
-    .set-multi-menu.open { display: grid; gap: 4px; }
+    .set-multi-menu.open {
+      display: grid;
+      gap: 4px;
+    }
     .set-multi-item {
-      display: flex; align-items: center; gap: 8px;
-      padding: 7px 10px; border-radius: 8px; cursor: pointer;
-      font-size: 0.8rem; color: #e2e8f0; margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      margin: 0 !important;
+      white-space: nowrap;
     }
-    .set-multi-item:hover { background: rgba(56, 189, 248, 0.14); }
-    .set-multi-item input { width: auto; accent-color: #38bdf8; }
+    .set-multi-item:hover {
+      background: rgba(124, 58, 237, 0.28);
+    }
+    .set-multi-item input {
+      width: auto !important;
+      accent-color: #a855f7;
+      margin: 0;
+    }
+
+    /* Baris ACCESS dengan bulatan ungu menyala */
+    .set-access-section {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(9, 14, 34, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .set-access-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .set-access-label {
+      min-width: 140px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #67e8f9;
+      letter-spacing: 0.4px;
+    }
+    .set-access-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+    .set-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .set-dot-pill input {
+      display: none;
+    }
+    .set-dot-circle {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+      background: transparent;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .set-dot-pill.active {
+      border-color: rgba(168, 85, 247, 0.85);
+      background: rgba(124, 58, 237, 0.25);
+      color: #f3e8ff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+    .set-dot-pill.active .set-dot-circle {
+      border-color: #c084fc;
+      background: #a855f7;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.95);
+    }
+
     .set-seg-group {
-      display: flex; gap: 8px; padding: 4px; border-radius: 12px;
+      display: flex;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 12px;
       background: rgba(2, 6, 23, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.25);
     }
@@ -1028,25 +1161,38 @@ select.cs-native-hidden { display:none !important; }
     }
     .set-seg-btn.active-ok {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(6, 182, 212, 0.32));
-      color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.55);
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
     }
     .set-seg-btn.active-no {
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.32), rgba(190, 24, 93, 0.28));
-      color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
       box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
     }
     .karyawan-detail-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      text-align: left; margin-top: 12px; max-height: 55vh; overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin-top: 12px;
+      max-height: 55vh;
+      overflow-y: auto;
     }
     .karyawan-detail-item {
-      padding: 8px 10px; border-radius: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
       background: rgba(2, 6, 23, 0.55);
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
     .karyawan-detail-item small { display: block; color: #94a3b8; font-size: 0.68rem; }
     .karyawan-detail-item strong { color: #e2e8f0; font-size: 0.82rem; word-break: break-word; }
+
+    @media (max-width: 680px) {
+      .set-row-3 { flex-direction: column; align-items: stretch; }
+      .set-col-role { max-width: 100%; }
+    }
 
   </style>
 </head>
@@ -1660,46 +1806,40 @@ select.cs-native-hidden { display:none !important; }
       </div>
     </div>
 
-              <!-- ============================================================
-         TAB SETTINGS (PENGATURAN USER, PIN, ROLE MULTI, ACCESS, STATUS)
+                  <!-- ============================================================
+         TAB SETTINGS (MANAJEMEN KARYAWAN)
          ============================================================ -->
     <div id="tab-settings" class="tab-content hidden">
       <div class="glass">
         <div class="mp-header" style="margin-bottom:14px;">
-          <h3>⚙️ Settings — Manajemen User & Hak Akses</h3>
-          <button type="button" class="btn-reset-tab" onclick="loadSettingsUsers(true)"><span class="reset-icon">↻</span> Refresh Data</button>
+          <h3>⚙️ SETTINGS — MANAJEMEN KARYAWAN</h3>
+          <button type="button" class="btn-reset-tab" onclick="resetSettingsForm(this)"><span class="reset-icon">↻</span> Reset Data</button>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-2" style="align-items:end;">
           <div>
-            <label for="set-user-select">Pilih Karyawan / User</label>
+            <label for="set-user-select">Nama Karyawan</label>
             <select id="set-user-select" onchange="onSelectSettingsUser()"></select>
           </div>
           <div>
-            <label>ID Karyawan (Klik untuk Data Diri)</label>
-            <div style="display:flex; align-items:center; min-height:42px;">
-              <button type="button" class="set-id-pill" id="set-id-karyawan-btn" onclick="openKaryawanDetailModal()">
-                🪪 <span id="set-id-karyawan-txt">-</span>
-              </button>
-            </div>
+            <button type="button" class="set-id-pill" id="set-id-karyawan-btn" onclick="openKaryawanDetailModal()" title="Klik untuk melihat data diri karyawan">
+              🪪 <span id="set-id-karyawan-txt">-</span>
+            </button>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
+        <!-- Baris 3 kolom terkunci: Nama User | PIN Password | Role -->
+        <div class="set-row-3">
+          <div class="set-col-nama">
             <label for="set-nama-user">Nama User</label>
-            <input type="text" id="set-nama-user" readonly placeholder="Otomatis Terisi.." />
+            <input type="text" id="set-nama-user" placeholder="Otomatis Terisi.." />
           </div>
-          <div>
-            <label for="set-pin-pass">PIN Password (Format: XX_XXXX)</label>
-            <input type="text" id="set-pin-pass" placeholder="Contoh: PJ_0230" style="text-transform:uppercase;" />
+          <div class="set-col-pin">
+            <label for="set-pin-pass">PIN Password</label>
+            <input type="text" id="set-pin-pass" placeholder="XX_XXXX" style="text-transform:uppercase;" />
           </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:12px;">
-          <!-- DROPDOWN MULTI-SELECT ROLE -->
-          <div>
-            <label>Role (Bisa pilih lebih dari 1)</label>
+          <div class="set-col-role" id="set-col-role-wrap">
+            <label>Role</label>
             <div class="set-multi-dd" id="dd-set-role">
               <button type="button" class="set-multi-trigger" onclick="toggleSetMultiDd('dd-set-role-menu', event)">
                 <span id="set-role-summary">Pilih Role...</span> <span>▾</span>
@@ -1718,42 +1858,56 @@ select.cs-native-hidden { display:none !important; }
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- DROPDOWN MULTI-SELECT ACCESS -->
-          <div>
-            <label>Access (Pilihan Akses Tab Aplikasi)</label>
-            <div class="set-multi-dd" id="dd-set-access">
-              <button type="button" class="set-multi-trigger" onclick="toggleSetMultiDd('dd-set-access-menu', event)">
-                <span id="set-access-summary">Pilih Akses Tab...</span> <span>▾</span>
-              </button>
-              <div class="set-multi-menu" id="dd-set-access-menu">
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="HOME" onchange="updateSetMultiSummary('access')" /> Home</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_CS" onchange="updateSetMultiSummary('access')" /> Prod: Customer Service</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_ACC" onchange="updateSetMultiSummary('access')" /> Prod: Accountant</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_PRINT" onchange="updateSetMultiSummary('access')" /> Prod: Print Operator</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_PRESS" onchange="updateSetMultiSummary('access')" /> Prod: Heat Press Operator</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_CUT" onchange="updateSetMultiSummary('access')" /> Prod: Cutting Operator</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_QC" onchange="updateSetMultiSummary('access')" /> Prod: Quality Control</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="PROD_DTF" onchange="updateSetMultiSummary('access')" /> Prod: DTF Operator</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="INVENTORY" onchange="updateSetMultiSummary('access')" /> Inventory</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="BILL" onchange="updateSetMultiSummary('access')" /> Payment Bill</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="REPORT" onchange="updateSetMultiSummary('access')" /> Report Summary</label>
-                <label class="set-multi-item"><input type="checkbox" class="set-acc-cb" value="SETTINGS" onchange="updateSetMultiSummary('access')" /> Settings</label>
-              </div>
+        <!-- ACCESS: Opsi bulatan ungu menyala (HOME wajib otomatis aktif & tidak ditampilkan) -->
+        <div class="set-access-section">
+          <div class="set-access-row">
+            <span class="set-access-label">PRODUCTION</span>
+            <div class="set-access-pills">
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_CS" /><span class="set-dot-circle"></span>CS</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_ACC" /><span class="set-dot-circle"></span>ACC</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_PRINT" /><span class="set-dot-circle"></span>PRINT</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_PRESS" /><span class="set-dot-circle"></span>PRESS</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_CUT" /><span class="set-dot-circle"></span>CUT</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_QC" /><span class="set-dot-circle"></span>QC</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="PROD_DTF" /><span class="set-dot-circle"></span>DTF</label>
+            </div>
+          </div>
+          <div class="set-access-row">
+            <span class="set-access-label">INVENTORY</span>
+            <div class="set-access-pills">
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="INV_STOK_GUDANG" /><span class="set-dot-circle"></span>STOK GUDANG</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="INV_LOG_STOK" /><span class="set-dot-circle"></span>LOG STOK</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="INV_MUTASI" /><span class="set-dot-circle"></span>INPUT MUTASI GUDANG</label>
+            </div>
+          </div>
+          <div class="set-access-row">
+            <span class="set-access-label">PAYMENT BILL</span>
+            <div class="set-access-pills">
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="BILL_TAGIHAN" /><span class="set-dot-circle"></span>TAGIHAN CUSTOMER</label>
+            </div>
+          </div>
+          <div class="set-access-row">
+            <span class="set-access-label">REPORT SUMMARY</span>
+            <div class="set-access-pills">
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="RPT_PENJUALAN" /><span class="set-dot-circle"></span>LAPORAN PENJUALAN</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="RPT_STOK" /><span class="set-dot-circle"></span>LAPORAN STOK GUDANG</label>
+              <label class="set-dot-pill" onclick="toggleAccessDot(this, event)"><input type="checkbox" class="set-acc-cb" value="RPT_PRODUKSI" /><span class="set-dot-circle"></span>LAPORAN PRODUKSI</label>
             </div>
           </div>
         </div>
 
         <div class="grid-2" style="margin-top:14px;">
           <div>
-            <label>Status Aktif</label>
+            <label>Status Karyawan</label>
             <div class="set-seg-group">
               <button type="button" class="set-seg-btn" id="set-status-aktif" onclick="setSegStatus('AKTIF')">✅ AKTIF</button>
               <button type="button" class="set-seg-btn" id="set-status-nonaktif" onclick="setSegStatus('NONAKTIF')">⛔ NONAKTIF</button>
             </div>
           </div>
           <div>
-            <label>Notif Telegram</label>
+            <label>Notifikasi Telegram</label>
             <div class="set-seg-group">
               <button type="button" class="set-seg-btn" id="set-notif-ya" onclick="setSegNotif('YA')">🔔 YES</button>
               <button type="button" class="set-seg-btn" id="set-notif-tidak" onclick="setSegNotif('TIDAK')">🔕 NO</button>
@@ -1765,7 +1919,6 @@ select.cs-native-hidden { display:none !important; }
         <div id="set-alert" class="alert"></div>
       </div>
     </div>
-  </div>
 
   <div id="warn-modal" class="warn-overlay" onclick="if(event.target===this) closeWarnModal()">
     <div class="warn-box">
@@ -3235,7 +3388,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
     }
 
-        // ===== 3. LOGIKA TAB SETTINGS (PIN, ROLE MULTI, ACCESS, STATUS, NOTIF TELEGRAM, DETAIL KARYAWAN) =====
+    // ===== 3. LOGIKA TAB SETTINGS (MANAJEMEN KARYAWAN) =====
     let setCurrentStatus = 'AKTIF';
     let setCurrentNotif = 'TIDAK';
 
@@ -3252,11 +3405,21 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
     });
 
+    function toggleAccessDot(labelEl, ev) {
+      if (ev) ev.preventDefault();
+      const cb = labelEl.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      labelEl.classList.toggle('active', cb.checked);
+    }
+
     function updateSetMultiSummary(type) {
-      const cls = type === 'role' ? '.set-role-cb:checked' : '.set-acc-cb:checked';
-      const el = document.getElementById(type === 'role' ? 'set-role-summary' : 'set-access-summary');
-      const checked = Array.from(document.querySelectorAll(cls)).map(cb => cb.value);
-      if (el) el.textContent = checked.length ? checked.join(', ') : (type === 'role' ? 'Pilih Role...' : 'Pilih Akses Tab...');
+      if (type !== 'role') return;
+      const checked = Array.from(document.querySelectorAll('.set-role-cb:checked')).map(cb => cb.value);
+      const el = document.getElementById('set-role-summary');
+      const wrap = document.getElementById('set-col-role-wrap');
+      if (el) el.textContent = checked.length ? checked.join(', ') : 'Pilih Role...';
+      if (wrap) wrap.classList.toggle('has-many', checked.length >= 2);
     }
 
     function setSegStatus(val) {
@@ -3272,45 +3435,91 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       document.getElementById('set-notif-tidak')?.classList.toggle('active-no', !isYes);
     }
 
+    function resetSettingsForm(btnEl) {
+      if (btnEl) {
+        btnEl.classList.remove('is-spinning');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('is-spinning');
+        setTimeout(() => btnEl.classList.remove('is-spinning'), 600);
+      }
+      const sel = document.getElementById('set-user-select');
+      if (sel) {
+        sel.selectedIndex = 0;
+        if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
+      }
+      document.getElementById('set-id-karyawan-txt').textContent = '-';
+      document.getElementById('set-nama-user').value = '';
+      document.getElementById('set-pin-pass').value = '';
+      document.querySelectorAll('.set-role-cb').forEach(cb => cb.checked = false);
+      updateSetMultiSummary('role');
+      document.querySelectorAll('.set-dot-pill').forEach(lbl => {
+        lbl.classList.remove('active');
+        const cb = lbl.querySelector('input');
+        if (cb) cb.checked = false;
+      });
+      setSegStatus('AKTIF');
+      setSegNotif('TIDAK');
+      const alEl = document.getElementById('set-alert');
+      if (alEl) { alEl.style.display = 'none'; alEl.textContent = ''; }
+      loadSettingsUsers(true);
+    }
+
     async function loadSettingsUsers(forceRefresh = false) {
       if (settingsUsersCache.length && !forceRefresh) {
-        onSelectSettingsUser();
         return;
       }
       const res = await callApi({ action: 'getUsersAccess' });
-      if (!res.ok) return showWarnModal('GAGAL MEMUAT', res.message || 'Gagal mengambil daftar user.');
+      if (!res.ok) return showWarnModal('GAGAL MEMUAT', res.message || 'Gagal mengambil daftar karyawan.');
       settingsUsersCache = res.users || [];
       const sel = document.getElementById('set-user-select');
       if (sel) {
-        sel.innerHTML = settingsUsersCache.map((u, idx) =>
-          `<option value="${idx}">${u.nama || '-'} (${u.idKaryawan || '-'})</option>`
+        sel.innerHTML = `<option value="">-- Pilih Nama Karyawan --</option>` + settingsUsersCache.map((u, idx) =>
+          `<option value="${idx}">${u.namaKaryawan || u.nama || '-'}</option>`
         ).join('');
+        if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
       }
-      onSelectSettingsUser();
     }
 
     function onSelectSettingsUser() {
       const sel = document.getElementById('set-user-select');
-      const u = settingsUsersCache[Number(sel?.value || 0)];
+      const rawVal = sel?.value;
+      if (rawVal === '' || rawVal === null || rawVal === undefined) {
+        document.getElementById('set-id-karyawan-txt').textContent = '-';
+        document.getElementById('set-nama-user').value = '';
+        document.getElementById('set-pin-pass').value = '';
+        document.querySelectorAll('.set-role-cb').forEach(cb => cb.checked = false);
+        updateSetMultiSummary('role');
+        document.querySelectorAll('.set-dot-pill').forEach(lbl => {
+          lbl.classList.remove('active');
+          const cb = lbl.querySelector('input');
+          if (cb) cb.checked = false;
+        });
+        return;
+      }
+      const u = settingsUsersCache[Number(rawVal)];
       if (!u) return;
 
       document.getElementById('set-id-karyawan-txt').textContent = u.idKaryawan || '-';
-      document.getElementById('set-nama-user').value = u.nama || '';
+      document.getElementById('set-nama-user').value = u.nama || u.namaKaryawan || '';
       document.getElementById('set-pin-pass').value = u.pin || '';
 
-      // Centang multi-role
       const userRoles = String(u.role || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
       document.querySelectorAll('.set-role-cb').forEach(cb => {
         cb.checked = userRoles.includes(cb.value.toUpperCase());
       });
       updateSetMultiSummary('role');
 
-      // Centang multi-access
       const allowed = parseUserAccess(u);
-      document.querySelectorAll('.set-acc-cb').forEach(cb => {
-        cb.checked = allowed.has(cb.value);
+      document.querySelectorAll('.set-dot-pill').forEach(lbl => {
+        const cb = lbl.querySelector('.set-acc-cb');
+        if (!cb) return;
+        const isChecked = allowed.has(cb.value) ||
+          (cb.value.startsWith('INV_') && allowed.has('INVENTORY')) ||
+          (cb.value === 'BILL_TAGIHAN' && allowed.has('BILL')) ||
+          (cb.value.startsWith('RPT_') && allowed.has('REPORT'));
+        cb.checked = isChecked;
+        lbl.classList.toggle('active', isChecked);
       });
-      updateSetMultiSummary('access');
 
       setSegStatus(u.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF');
       setSegNotif((u.notifTelegram === 'YA' || u.notifTelegram === 'YES') ? 'YA' : 'TIDAK');
@@ -3318,19 +3527,24 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     async function saveSettingsUserAccess() {
       const sel = document.getElementById('set-user-select');
-      const u = settingsUsersCache[Number(sel?.value || 0)];
-      if (!u) return showAlert('set-alert', 'Pilih user terlebih dahulu.', false);
+      const rawVal = sel?.value;
+      if (rawVal === '' || rawVal === null) return showAlert('set-alert', 'Pilih Nama Karyawan terlebih dahulu.', false);
+      const u = settingsUsersCache[Number(rawVal)];
+      if (!u) return showAlert('set-alert', 'Data karyawan tidak ditemukan.', false);
 
+      const newNama = document.getElementById('set-nama-user').value.trim().toUpperCase();
       const newPin = document.getElementById('set-pin-pass').value.trim().toUpperCase();
       const roles = Array.from(document.querySelectorAll('.set-role-cb:checked')).map(cb => cb.value);
-      const accessList = Array.from(document.querySelectorAll('.set-acc-cb:checked')).map(cb => cb.value);
+      // HOME wajib otomatis masuk ke daftar akses semua karyawan
+      const accessList = ['HOME', ...Array.from(document.querySelectorAll('.set-acc-cb:checked')).map(cb => cb.value)];
 
       const btn = document.getElementById('btn-save-settings');
       setGlobalSaveLoading(btn, true);
       const res = await callApi({
         action: 'saveUserSettings',
         idKaryawan: u.idKaryawan,
-        namaUser: u.nama,
+        namaKaryawanLama: u.namaKaryawan || u.nama,
+        namaUser: newNama,
         pin: newPin,
         roles: roles,
         accessList: accessList,
@@ -3338,6 +3552,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         notifTelegram: setCurrentNotif
       });
       if (res.ok) {
+        u.nama = newNama;
+        u.namaKaryawan = newNama;
         u.pin = newPin;
         u.role = roles.join(', ');
         u.access = accessList.join(', ');
