@@ -2940,6 +2940,47 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       setTimeout(() => document.getElementById('pin-b0')?.focus(), 40);
     }
 
+        let cachedUserPin = '';
+
+    // Pre-load PIN di background (sama seperti cache PO) agar saat ngetik langsung 0 ms
+    async function preloadCurrentUserPin() {
+      const fromUser = String(currentUser?.pin || currentUser?.pinPassword || '')
+        .replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      if (fromUser.length === 6) {
+        cachedUserPin = fromUser;
+        return;
+      }
+      // Jika sudah ada cache dari tab Settings, langsung ambil dari situ (instan)
+      if (Array.isArray(settingsUsersCache) && settingsUsersCache.length) {
+        const myId = String(currentUser?.idKaryawan || currentUser?.username || '').trim().toUpperCase();
+        const found = settingsUsersCache.find(u => String(u.idKaryawan || '').trim().toUpperCase() === myId);
+        const pinFound = String(found?.pin || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        if (pinFound.length === 6) {
+          cachedUserPin = pinFound;
+          if (currentUser) currentUser.pin = pinFound;
+          return;
+        }
+      }
+      // Tarik diam-diam di background saat modal dibuka
+      try {
+        const res = await callApi({ action: 'getUsersAccess' });
+        if (res.ok && Array.isArray(res.users)) {
+          settingsUsersCache = res.users;
+          const myId = String(currentUser?.idKaryawan || currentUser?.username || '').trim().toUpperCase();
+          const myName = String(currentUser?.nama || '').trim().toUpperCase();
+          const found = res.users.find(u =>
+            (myId && String(u.idKaryawan || '').trim().toUpperCase() === myId) ||
+            (myName && String(u.nama || '').trim().toUpperCase() === myName)
+          );
+          const pinFound = String(found?.pin || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+          if (pinFound.length === 6) {
+            cachedUserPin = pinFound;
+            if (currentUser) currentUser.pin = pinFound;
+          }
+        }
+      } catch (e) {}
+    }
+
     function openPinOverrideModal() {
       const modal = document.getElementById('pin-ovr-modal');
       const card = document.getElementById('pin-ovr-card');
@@ -2947,6 +2988,9 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       isVerifyingPinOvr = false;
       if (card) card.classList.remove('is-error');
       if (err) err.textContent = '';
+
+      // Siapkan cache PIN di background begitu modal mulai dibuka
+      if (!cachedUserPin) preloadCurrentUserPin();
 
       for (let i = 0; i < 6; i++) {
         const el = document.getElementById('pin-b' + i);
@@ -3036,6 +3080,38 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         }
         closePinOverrideModal();
       };
+
+      // 1. Cek INSTAN (0 ms) dari cache lokal browser — sama seperti pencarian Nomor PO
+      const localPin = cachedUserPin || String(currentUser?.pin || currentUser?.pinPassword || '')
+        .replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      if (localPin && localPin.length === 6) {
+        if (pin === localPin && targetDivKey) {
+          unlockSuccess();
+        } else {
+          triggerPinError();
+        }
+        return;
+      }
+
+      // 2. Cadangan hanya jika cache benar-benar belum sempat termuat
+      try {
+        const res = await callApi({
+          action: 'verifyOverridePin',
+          idKaryawan: currentUser?.username || currentUser?.idKaryawan || '',
+          namaUser: currentUser?.nama || '',
+          pin: pin
+        });
+        if (res.ok && targetDivKey) {
+          cachedUserPin = pin;
+          if (currentUser) currentUser.pin = pin;
+          unlockSuccess();
+        } else {
+          triggerPinError();
+        }
+      } catch (e) {
+        triggerPinError();
+      }
+    }
 
       // 1. Cek INSTAN di memori browser (tanpa jeda/loading ke server)
       const localPin = String(currentUser?.pin || currentUser?.pinPassword || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
