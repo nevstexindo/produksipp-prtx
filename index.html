@@ -491,8 +491,8 @@ select.cs-native-hidden { display:none !important; }
       .sidebar-greeting .hi { font-size:1.00rem; color:var(--text-muted); }
       .sidebar-greeting .name-row { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
       .sidebar-greeting .uname { font-size:1.60rem; font-weight:800; color:#ffffff; }
-      .sidebar-greeting .urole { font-size:0.60rem; font-style:italic; color:#67e8f9; }
-      .sidebar-greeting .work { font-size:0.85rem; color:var(--text-muted); margin-top:2px; }
+      .sidebar-greeting .urole { font-size:0.65rem; font-style:italic; color:#67e8f9; }
+      .sidebar-greeting .work { font-size:0.75rem; color:var(--text-muted); margin-top:2px; }
       .btn-logout-sidebar { width:100%; padding:9px 12px; border-radius:999px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.2s ease; }
       .btn-logout-sidebar:hover { background:rgba(239,68,68,0.28); color:#fff; }
       .company-address { font-size:0.72rem; color:var(--text-muted); margin-top:3px; }
@@ -616,6 +616,103 @@ select.cs-native-hidden { display:none !important; }
     }
     .pr-sk-wrap.is-loading .pr-sk-overlay {
       display: block;
+    }
+
+        /* ===== UNIFIED SAVE BUTTON & 3D LOGO LOADING OVERLAY ===== */
+    button.btn.btn-is-saving,
+    button.btn.btn-is-saving:hover,
+    button.btn.btn-is-saving:disabled {
+      background: linear-gradient(135deg, #475569, #334155) !important;
+      border: 1px solid rgba(148, 163, 184, 0.45) !important;
+      color: #f1f5f9 !important;
+      cursor: wait !important;
+      opacity: 0.92 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      pointer-events: none !important;
+    }
+    .btn-spin-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #67e8f9;
+      border-radius: 50%;
+      animation: prtxSpin 0.75s linear infinite;
+      vertical-align: -2px;
+      margin-right: 8px;
+    }
+    @keyframes prtxSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Overlay Blur + Animasi 3D Logo prtxsby.png */
+    #prtx-save-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: rgba(9, 13, 28, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: wait;
+      perspective: 1000px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #prtx-save-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+    .prtx-logo-stage {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+    .prtx-logo-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #38bdf8;
+      border-bottom-color: #a855f7;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      animation: prtxRingTilt 2.2s linear infinite;
+    }
+    .prtx-logo-3d {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(56, 189, 248, 0.45));
+      animation: prtxLogo3D 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      transform-style: preserve-3d;
+    }
+    @keyframes prtxLogo3D {
+      0%   { transform: translateY(0px) rotateY(0deg) scale(1); }
+      25%  { transform: translateY(-7px) rotateY(90deg) scale(1.06); }
+      50%  { transform: translateY(0px) rotateY(180deg) scale(1); }
+      75%  { transform: translateY(-7px) rotateY(270deg) scale(1.06); }
+      100% { transform: translateY(0px) rotateY(360deg) scale(1); }
+    }
+    @keyframes prtxRingTilt {
+      0%   { transform: rotateX(62deg) rotateZ(0deg); }
+      100% { transform: rotateX(62deg) rotateZ(360deg); }
+    }
+    .prtx-save-label {
+      margin-top: 26px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #f8fafc;
+      text-transform: none !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
   </style>
@@ -789,6 +886,9 @@ select.cs-native-hidden { display:none !important; }
       </div>
     </div>
 
+        <!-- ============================================================
+         TAB PRODUKSI (SEMUA DIVISI)
+         ============================================================ -->
     <div id="tab-produksi" class="tab-content hidden">
       <div class="glass">
         <div id="prod-div-tabs" class="div-tabs" style="display:flex; width:100%; gap:8px;">
@@ -801,6 +901,9 @@ select.cs-native-hidden { display:none !important; }
           <button type="button" class="div-tab-btn" data-div="dtf" style="flex:1; text-align:center; white-space:nowrap;" onclick="switchProdDiv('dtf', this)">DTF Operator</button>
         </div>
 
+        <!-- ========================================================
+             1. DIVISI: CUSTOMER SERVICE (INPUT ORDER)
+             ======================================================== -->
         <div id="div-panel-cs" class="div-panel">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>📝 Customer Service — Input Order</h3>
@@ -924,7 +1027,65 @@ select.cs-native-hidden { display:none !important; }
           <div id="cs-alert" class="alert"></div>
         </div>
 
-            <div id="div-panel-print" class="div-panel hidden">
+        <!-- ========================================================
+             2. DIVISI: ACCOUNTANT (TAGIHAN CUSTOMER)
+             ======================================================== -->
+        <div id="div-panel-accountant" class="div-panel hidden">
+          <div class="mp-header" style="margin-bottom:8px;">
+            <h3>💵 Accountant — Tagihan Customer</h3>
+            <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')"><span class="reset-icon">↻</span> Reset Data</button>
+          </div>
+          <div class="grid-2">
+            <div><label for="acc-cs">Customer Service</label><input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." /></div>
+            <div>
+              <label for="acc-po">NOMOR ORDER / PO</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="acc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('accountant', this.value)" onblur="lookupOrderForDiv('accountant', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label for="acc-invoice">Nomor Invoice</label><input type="text" id="acc-invoice" placeholder="Masukkan Nomor Invoice" /></div>
+            <div><label for="acc-cust-order">Customer / Order</label><input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." /></div>
+          </div>
+          <div id="acc-detail-box" class="acc-detail-box">
+            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>
+          </div>
+          <div id="acc-total-card" class="acc-total-card">
+            <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
+            <span class="val" id="acc-total-val">Rp 0</span>
+          </div>
+          <div id="acc-status-row" class="acc-status-row">
+            <div>
+              <label for="acc-status-bayar">Status Pembayaran</label>
+              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()" disabled>
+                <option value="BELUM LUNAS">Belum Lunas</option>
+                <option value="DP">DP</option>
+                <option value="LUNAS">Lunas</option>
+              </select>
+            </div>
+            <div id="acc-metode-wrap" class="hidden">
+              <label for="acc-metode">Metode Bayar</label>
+              <select id="acc-metode" disabled><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
+            </div>
+            <div id="acc-dp-wrap" class="hidden">
+              <label for="acc-dp-nominal">Nominal DP (Rp)</label>
+              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" disabled />
+            </div>
+            <div>
+              <label for="acc-status-ambil">Status Pengambilan</label>
+              <select id="acc-status-ambil" disabled><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
+            </div>
+          </div>
+          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
+          <div id="acc-alert" class="alert"></div>
+        </div>
+
+        <!-- ========================================================
+             3. DIVISI: PRINT OPERATOR
+             ======================================================== -->
+        <div id="div-panel-print" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>🖨️ Print Operator</h3>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -989,10 +1150,13 @@ select.cs-native-hidden { display:none !important; }
           <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
           <div id="pr-preview" class="preview-grid"></div>
           <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-print" onclick="submitDivPrint()" disabled>💾 Simpan Hasil Print</button>
+          <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
           <div id="pr-alert" class="alert"></div>
         </div>
 
+        <!-- ========================================================
+             4. DIVISI: HEAT PRESS OPERATOR
+             ======================================================== -->
         <div id="div-panel-press" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>👕 Heat Press Operator</h3>
@@ -1003,7 +1167,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="hs-po">NOMOR ORDER / PO / PO</label>
+              <label for="hs-po">NOMOR ORDER / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="hs-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('press', this.value)" onblur="lookupOrderForDiv('press', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
@@ -1033,6 +1197,9 @@ select.cs-native-hidden { display:none !important; }
           <div id="hs-alert" class="alert"></div>
         </div>
 
+        <!-- ========================================================
+             5. DIVISI: CUTTING OPERATOR
+             ======================================================== -->
         <div id="div-panel-cutting" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>✂️ Cutting Operator</h3>
@@ -1043,7 +1210,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="ct-po">NOMOR ORDER / PO / PO</label>
+              <label for="ct-po">NOMOR ORDER / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="ct-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('cutting', this.value)" onblur="lookupOrderForDiv('cutting', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
@@ -1058,6 +1225,9 @@ select.cs-native-hidden { display:none !important; }
           <div id="ct-alert" class="alert"></div>
         </div>
 
+        <!-- ========================================================
+             6. DIVISI: QUALITY CONTROL (QC)
+             ======================================================== -->
         <div id="div-panel-qc" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>🫟 Quality Control (QC)</h3>
@@ -1068,7 +1238,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="qc-po">NOMOR ORDER / PO / PO</label>
+              <label for="qc-po">NOMOR ORDER / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="qc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('qc', this.value)" onblur="lookupOrderForDiv('qc', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
@@ -1096,58 +1266,6 @@ select.cs-native-hidden { display:none !important; }
           <div id="qc-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
           <button class="btn" id="btn-save-qc" onclick="submitDivQc()">💾 Simpan Hasil QC</button>
           <div id="qc-alert" class="alert"></div>
-        </div>
-
-        <div id="div-panel-accountant" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>💵 Accountant — Tagihan Customer</h3>
-            <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')"><span class="reset-icon">↻</span> Reset Data</button>
-          </div>
-          <div class="grid-2">
-            <div><label for="acc-cs">Customer Service</label><input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." /></div>
-            <div>
-              <label for="acc-po">NOMOR ORDER / PO / PO</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="acc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('accountant', this.value)" onblur="lookupOrderForDiv('accountant', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
-              </div>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div><label for="acc-invoice">Nomor Invoice</label><input type="text" id="acc-invoice" placeholder="Masukkan Nomor Invoice" /></div>
-            <div><label for="acc-cust-order">Customer / Order</label><input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." /></div>
-          </div>
-          <div id="acc-detail-box" class="acc-detail-box">
-            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>
-          </div>
-          <div id="acc-total-card" class="acc-total-card">
-            <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
-            <span class="val" id="acc-total-val">Rp 0</span>
-          </div>
-            <div id="acc-status-row" class="acc-status-row">
-            <div>
-              <label for="acc-status-bayar">Status Pembayaran</label>
-              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()" disabled>
-                <option value="BELUM LUNAS">Belum Lunas</option>
-                <option value="DP">DP</option>
-                <option value="LUNAS">Lunas</option>
-              </select>
-            </div>
-            <div id="acc-metode-wrap" class="hidden">
-              <label for="acc-metode">Metode Bayar</label>
-              <select id="acc-metode" disabled><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
-            </div>
-            <div id="acc-dp-wrap" class="hidden">
-              <label for="acc-dp-nominal">Nominal DP (Rp)</label>
-              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" disabled />
-            </div>
-            <div>
-              <label for="acc-status-ambil">Status Pengambilan</label>
-              <select id="acc-status-ambil" disabled><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
-            </div>
-          </div>
-          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()" disabled>💾 Simpan Tagihan</button>
-          <div id="acc-alert" class="alert"></div>
         </div>
       </div>
     </div>
@@ -2149,12 +2267,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function validatePrintForm() {
-      const po = (document.getElementById('pr-po')?.value || '').trim();
-      const mesin = (document.getElementById('pr-mesin')?.value || '').trim();
-      const panjangVal = parseFloat(String(document.getElementById('pr-panjang')?.value || '0').replace(',', '.')) || 0;
-      const namaOrder = (document.getElementById('pr-nama-order')?.value || '').trim();
       const btn = document.getElementById('btn-save-print');
-      if (btn) btn.disabled = !(po && mesin && panjangVal > 0 && namaOrder);
+      if (btn && !btn.classList.contains('btn-is-saving') && !btn.classList.contains('btn-save-success')) {
+        btn.disabled = false;
+      }
     }
 
     function clearDivData(div) {
@@ -2303,32 +2419,104 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }).catch(() => { el.style.display = 'none'; showWarnModal('Kamera Gagal', 'Izinkan akses kamera pada browser untuk scan QR Code.'); });
     }
 
-    async function submitDivPrint() {
-      const po = document.getElementById('pr-po').value.trim(); if (!po) return showAlert('pr-alert', 'Nomor PO wajib diisi.', false);
-      const res = await callApi({ action:'uploadLogProduksi', nomorOrder:po, stage:'PRINT', panjangAktual:parseFloat(String(document.getElementById('pr-panjang').value||'0').replace(',','.'))||0, mesin:document.getElementById('pr-mesin').value, kertas:document.getElementById('pr-kertas').value, photos:divPhotos.print, operatorName:currentUser?currentUser.nama:'' });
+        async function submitDivPrint() {
+      const po = document.getElementById('pr-po').value.trim();
+      const mesin = document.getElementById('pr-mesin').value.trim();
+      const panjang = parseFloat(String(document.getElementById('pr-panjang').value || '0').replace(',', '.')) || 0;
+      const namaOrder = document.getElementById('pr-nama-order').value.trim();
+
+      if (!po) return showAlert('pr-alert', 'Nomor Order / PO wajib diisi.', false);
+      if (!namaOrder) return showAlert('pr-alert', 'Data Order belum termuat. Silakan klik di luar kolom PO atau tekan Enter terlebih dahulu.', false);
+      if (!mesin) return showAlert('pr-alert', 'Jenis Mesin wajib dipilih.', false);
+      if (panjang <= 0) return showAlert('pr-alert', 'Panjang Kertas Aktual (M) wajib diisi lebih dari 0.', false);
+
+      const btn = document.getElementById('btn-save-print');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'PRINT',
+        panjangAktual: panjang,
+        mesin: mesin,
+        kertas: document.getElementById('pr-kertas').value,
+        photos: divPhotos.print,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
       showAlert('pr-alert', res.message || 'Tersimpan', res.ok);
     }
+
     async function submitDivPress() {
-      const po = document.getElementById('hs-po').value.trim(); if (!po) return showAlert('hs-alert', 'Nomor PO wajib diisi.', false);
+      const po = document.getElementById('hs-po').value.trim();
+      if (!po) return showAlert('hs-alert', 'Nomor PO wajib diisi.', false);
       if (!divPhotos.press.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
-      const res = await callApi({ action:'uploadLogProduksi', nomorOrder:po, stage:'PRESS', photos:divPhotos.press, operatorName:document.getElementById('hs-operators').value.trim()||(currentUser?currentUser.nama:'') });
+
+      const btn = document.getElementById('btn-save-press') || document.querySelector('#div-panel-press button.btn');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'PRESS',
+        photos: divPhotos.press,
+        operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : '')
+      });
       showAlert('hs-alert', res.message || 'Tersimpan', res.ok);
     }
+
     async function submitDivCutting() {
-      const po = document.getElementById('ct-po').value.trim(); if (!po) return showAlert('ct-alert', 'Nomor PO wajib diisi.', false);
-      const res = await callApi({ action:'uploadLogProduksi', nomorOrder:po, stage:'CUTTING', catatan:document.getElementById('ct-note').value.trim(), photos:[], operatorName:currentUser?currentUser.nama:'' });
+      const po = document.getElementById('ct-po').value.trim();
+      if (!po) return showAlert('ct-alert', 'Nomor PO wajib diisi.', false);
+
+      const btn = document.getElementById('btn-save-cutting') || document.querySelector('#div-panel-cutting button.btn');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'CUTTING',
+        catatan: document.getElementById('ct-note').value.trim(),
+        photos: [],
+        operatorName: currentUser ? currentUser.nama : ''
+      });
       showAlert('ct-alert', res.message || 'Tersimpan', res.ok);
     }
+
     async function submitDivQc() {
-      const po = document.getElementById('qc-po').value.trim(); if (!po) return showAlert('qc-alert', 'Nomor PO wajib diisi.', false);
-      const res = await callApi({ action:'uploadLogProduksi', nomorOrder:po, stage:'QC', hasilQc:document.querySelector('input[name="qc-hasil"]:checked')?.value||'LOLOS', alasanRijek:document.getElementById('qc-alasan').value.trim(), photos:divPhotos.qc, operatorName:currentUser?currentUser.nama:'' });
+      const po = document.getElementById('qc-po').value.trim();
+      if (!po) return showAlert('qc-alert', 'Nomor PO wajib diisi.', false);
+
+      const btn = document.getElementById('btn-save-qc') || document.querySelector('#div-panel-qc button.btn');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'uploadLogProduksi',
+        nomorOrder: po,
+        stage: 'QC',
+        hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
+        alasanRijek: document.getElementById('qc-alasan').value.trim(),
+        photos: divPhotos.qc,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
       showAlert('qc-alert', res.message || 'Tersimpan', res.ok);
     }
+
     async function submitDivAccountant() {
-      const po = document.getElementById('acc-po').value.trim(); if (!po) return showAlert('acc-alert', 'Nomor PO wajib diisi.', false);
-      const statusBayar = document.getElementById('acc-status-bayar').value, dpNominal = Number(String(document.getElementById('acc-dp-nominal')?.value||'0').replace(/\D/g,''))||0;
+      const po = document.getElementById('acc-po').value.trim();
+      if (!po) return showAlert('acc-alert', 'Nomor PO wajib diisi.', false);
+      const statusBayar = document.getElementById('acc-status-bayar').value,
+            dpNominal = Number(String(document.getElementById('acc-dp-nominal')?.value || '0').replace(/\D/g, '')) || 0;
       if (statusBayar === 'DP' && dpNominal <= 0) return showAlert('acc-alert', 'Nominal DP wajib diisi lebih dari Rp 0.', false);
-      const res = await callApi({ action:'updateTagihan', noOrder:po, admin:document.getElementById('acc-cs').value.trim(), invoice:document.getElementById('acc-invoice').value.trim(), statusBayar, metodeBayar:(statusBayar==='LUNAS'||statusBayar==='DP')?document.getElementById('acc-metode').value:'', dpNominal:statusBayar==='DP'?dpNominal:0, statusAmbil:document.getElementById('acc-status-ambil').value, operatorName:currentUser?currentUser.nama:'' });
+
+      const btn = document.getElementById('btn-save-acc') || document.querySelector('#div-panel-accountant button.btn');
+      setGlobalSaveLoading(btn, true);
+      const res = await callApi({
+        action: 'updateTagihan',
+        noOrder: po,
+        admin: document.getElementById('acc-cs').value.trim(),
+        invoice: document.getElementById('acc-invoice').value.trim(),
+        statusBayar,
+        metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? document.getElementById('acc-metode').value : '',
+        dpNominal: statusBayar === 'DP' ? dpNominal : 0,
+        statusAmbil: document.getElementById('acc-status-ambil').value,
+        operatorName: currentUser ? currentUser.nama : ''
+      });
       showAlert('acc-alert', res.message || 'Tersimpan', res.ok);
     }
 
@@ -2357,22 +2545,56 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       if (panel.id && typeof playDivStagger === 'function') playDivStagger(panel.id);
     }
 
-    window.showAlert = function (alertId, msg, isOk) {
-      const alertEl = document.getElementById(alertId), panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null, btn = panel ? panel.querySelector('button.btn') : null;
+        function setGlobalSaveLoading(btn, isLoading) {
+      const overlay = document.getElementById('prtx-save-overlay');
+      if (isLoading) {
+        if (btn && !btn.classList.contains('btn-is-saving')) {
+          if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.classList.add('btn-is-saving');
+          btn.innerHTML = `<span class="btn-spin-dot"></span>Sedang Menyimpan Data..`;
+        }
+        if (overlay) overlay.classList.add('active');
+        document.body.style.cursor = 'wait';
+      } else {
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.cursor = '';
+      }
+    }
+
+        window.showAlert = function (alertId, msg, isOk) {
+      const alertEl = document.getElementById(alertId),
+            panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null,
+            btn = panel ? panel.querySelector('button.btn') : null;
       if (btn && btn._saveTimeout) clearTimeout(btn._saveTimeout);
+
+      // Tutup overlay blur 3D logo setiap selesai proses (baik sukses maupun gagal)
+      setGlobalSaveLoading(btn, false);
+
       if (!isOk) {
-        if (btn && btn.classList.contains('btn-is-saving')) { btn.classList.remove('btn-is-saving'); btn.disabled = false; if (btn.dataset.origHtml) { btn.innerHTML = btn.dataset.origHtml; delete btn.dataset.origHtml; } }
+        if (btn) {
+          btn.classList.remove('btn-is-saving');
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+            delete btn.dataset.origHtml;
+          }
+        }
         if (typeof showWarnModal === 'function') showWarnModal('Perhatian', msg || 'Terjadi kesalahan, periksa kembali data Anda.');
         return;
       }
+
       if (btn && !btn.classList.contains('btn-save-success')) {
         const defTxt = btn.dataset.origHtml || btn.innerHTML;
-        btn.classList.remove('btn-is-saving'); btn.disabled = true; btn.classList.add('btn-save-success'); btn.textContent = '✅ DATA BERHASIL DISIMPAN';
-        setTimeout(() => {
+        btn.classList.remove('btn-is-saving');
+        btn.disabled = true;
+        btn.classList.add('btn-save-success');
+        btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+        btn._saveTimeout = setTimeout(() => {
           btn.classList.remove('btn-save-success');
           btn.innerHTML = defTxt;
           delete btn.dataset.origHtml;
-          btn.disabled = (panel && panel.id === 'div-panel-print'); // Tetap disabled untuk Print sampai PO baru diisi
+          btn.disabled = false; // Semua tombol simpan aktif kembali setelah reset
           resetPanelUniversal(panel);
         }, 3000);
       }
@@ -2524,5 +2746,15 @@ function playDivStagger(panelIdOrEl) {
     }
     updateSidebarClock(); setInterval(updateSidebarClock, 1000);
   </script>
+
+    <!-- Overlay Loading 3D Logo PRONTEX -->
+  <div id="prtx-save-overlay" aria-hidden="true">
+    <div class="prtx-logo-stage">
+      <div class="prtx-logo-ring"></div>
+      <img src="prtxsby.png" alt="PRONTEX" class="prtx-logo-3d" />
+    </div>
+    <div class="prtx-save-label">Sedang Menyimpan Data..</div>
+  </div>
+
 </body>
 </html>
