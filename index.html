@@ -955,10 +955,46 @@ select.cs-native-hidden { display:none !important; }
     }
 
       /* ===== TAB SETTINGS (GALAXY GLASSMORPHISM) ===== */
+    .set-top-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 155px;
+      gap: 10px;
+      align-items: end;
+      position: relative;
+      z-index: 300;
+    }
+
+    .set-gender-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .set-gender-pill.male {
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+    }
+    .set-gender-pill.female {
+      border-color: rgba(244, 114, 182, 0.65);
+      color: #f472b6;
+      background: rgba(236, 72, 153, 0.14);
+    }
+
     .set-id-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      width: 100%;
       height: 42px;
       padding: 0 16px;
       border-radius: 10px;
@@ -984,6 +1020,8 @@ select.cs-native-hidden { display:none !important; }
       margin-top: 12px;
       align-items: flex-end;
       width: 100%;
+      position: relative;
+      z-index: 200;
     }
     .set-col-nama,
     .set-col-pin {
@@ -996,7 +1034,7 @@ select.cs-native-hidden { display:none !important; }
       min-width: 160px;
       max-width: 55%;
       position: relative;
-      z-index: 50;
+      z-index: 250;
     }
     .set-col-role.has-many {
       flex: 2.2 1 0%;
@@ -1029,20 +1067,27 @@ select.cs-native-hidden { display:none !important; }
       white-space: nowrap;
       flex: 1;
     }
+    .g-select-menu,
+    .set-multi-menu {
+      background: #0b1224 !important;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.98) !important;
+      z-index: 999999 !important;
+      isolation: isolate;
+    }
     .set-multi-menu {
       position: absolute;
       left: 0;
       right: 0;
       top: calc(100% + 6px);
-      z-index: 999999 !important;
       display: none;
       max-height: 240px;
       overflow-y: auto;
       padding: 6px;
       border-radius: 12px;
-      background: #0b1224 !important;
-      border: 1px solid #1e3a5f !important;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95) !important;
     }
     .set-multi-menu.open {
       display: grid;
@@ -1138,6 +1183,13 @@ select.cs-native-hidden { display:none !important; }
       box-shadow: 0 0 10px rgba(192, 132, 252, 0.95);
     }
 
+    /* State Disabled untuk Role, Access, Status, Notif */
+    .is-set-disabled {
+      opacity: 0.42;
+      pointer-events: none;
+      filter: grayscale(0.75);
+    }
+
     .set-seg-group {
       display: flex;
       gap: 8px;
@@ -1159,6 +1211,11 @@ select.cs-native-hidden { display:none !important; }
       transition: all 0.2s ease;
       white-space: nowrap;
     }
+    .set-seg-btn.is-neutral {
+      background: transparent;
+      color: #64748b;
+      border: 1px solid transparent;
+    }
     .set-seg-btn.active-ok {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(6, 182, 212, 0.32));
       color: #6ee7b7;
@@ -1171,6 +1228,52 @@ select.cs-native-hidden { display:none !important; }
       border: 1px solid rgba(239, 68, 68, 0.55);
       box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
     }
+
+    /* Modal Data Diri: 3 Icon berjajar di pojok kanan atas */
+    .kd-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kd-icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kd-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .kd-icon-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .kd-icon-btn.reset:hover { border-color: #94a3b8; background: rgba(148, 163, 184, 0.2); }
+    .kd-icon-btn.male {
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(14, 165, 233, 0.22);
+      color: #38bdf8;
+    }
+    .kd-icon-btn.female {
+      border-color: rgba(244, 114, 182, 0.75);
+      background: rgba(236, 72, 153, 0.22);
+      color: #f472b6;
+    }
+    .kd-icon-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+    }
+
     .karyawan-detail-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1188,8 +1291,20 @@ select.cs-native-hidden { display:none !important; }
     }
     .karyawan-detail-item small { display: block; color: #94a3b8; font-size: 0.68rem; }
     .karyawan-detail-item strong { color: #e2e8f0; font-size: 0.82rem; word-break: break-word; }
+    .karyawan-detail-item input,
+    .karyawan-detail-item select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+      font-size: 0.82rem;
+    }
 
     @media (max-width: 680px) {
+      .set-top-row { grid-template-columns: 1fr; }
       .set-row-3 { flex-direction: column; align-items: stretch; }
       .set-col-role { max-width: 100%; }
     }
@@ -1816,12 +1931,17 @@ select.cs-native-hidden { display:none !important; }
           <button type="button" class="btn-reset-tab" onclick="resetSettingsForm(this)"><span class="reset-icon">↻</span> Reset Data</button>
         </div>
 
-        <div class="grid-2" style="align-items:end;">
+        <div class="set-top-row" style="align-items:end;">
           <div>
             <label for="set-user-select">Nama Karyawan</label>
             <select id="set-user-select" onchange="onSelectSettingsUser()"></select>
           </div>
           <div>
+            <label>Gender</label>
+            <span class="set-gender-pill" id="set-gender-pill" title="Gender">-</span>
+          </div>
+          <div>
+            <label>ID Karyawan</label>
             <button type="button" class="set-id-pill" id="set-id-karyawan-btn" onclick="openKaryawanDetailModal()" title="Klik untuk melihat data diri karyawan">
               🪪 <span id="set-id-karyawan-txt">-</span>
             </button>
@@ -1842,7 +1962,7 @@ select.cs-native-hidden { display:none !important; }
             <label>Role</label>
             <div class="set-multi-dd" id="dd-set-role">
               <button type="button" class="set-multi-trigger" onclick="toggleSetMultiDd('dd-set-role-menu', event)">
-                <span id="set-role-summary">Pilih Role...</span> <span>▾</span>
+                <span id="set-role-summary" style="text-transform: none;">Jabatan Karyawan</span> <span>▾</span>
               </button>
               <div class="set-multi-menu" id="dd-set-role-menu">
                 <label class="set-multi-item"><input type="checkbox" class="set-role-cb" value="Customer Service" onchange="updateSetMultiSummary('role')" /> Customer Service</label>
@@ -1948,15 +2068,20 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-  <!-- MODAL DATA DIRI KARYAWAN (DARI TAB KARYAWAN) -->
+    <!-- MODAL DATA DIRI KARYAWAN (DARI TAB KARYAWAN) -->
   <div id="karyawan-detail-modal" class="pin-ovr-overlay" onclick="if(event.target===this) closeKaryawanDetailModal()">
-    <div class="pin-ovr-card" style="max-width:480px;">
-      <div class="pin-ovr-title" id="kd-modal-title">Data Diri Karyawan</div>
-      <div class="pin-ovr-sub" id="kd-modal-sub">Tab Spreadsheet: KARYAWAN</div>
-      <div id="kd-modal-body" class="karyawan-detail-grid"></div>
-      <div class="pin-ovr-actions" style="margin-top:16px;">
-        <button type="button" class="pin-ovr-btn-ok" onclick="closeKaryawanDetailModal()">Tutup</button>
+    <div class="pin-ovr-card" style="max-width:600px;">
+      <div class="kd-header-bar">
+        <div style="text-align:left;">
+          <div class="pin-ovr-title" id="kd-modal-title" style="margin:0;">Data Diri Karyawan</div>
+        </div>
+        <div class="kd-icon-actions">
+          <button type="button" class="kd-icon-btn reset" id="kd-btn-reset" onclick="resetKaryawanModalFields()" title="Reset / Hapus Isian">↻</button>
+          <button type="button" class="kd-icon-btn male" id="kd-btn-save-male" onclick="saveKaryawanDetail('MALE')" title="Simpan (Male)">👨🏻‍💼</button>
+          <button type="button" class="kd-icon-btn female" id="kd-btn-save-female" onclick="saveKaryawanDetail('FEMALE')" title="Simpan (Female)">👩🏻‍💼</button>
+        </div>
       </div>
+      <div id="kd-modal-body" class="karyawan-detail-grid"></div>
     </div>
   </div>
 
@@ -3388,9 +3513,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
     }
 
-    // ===== 3. LOGIKA TAB SETTINGS (MANAJEMEN KARYAWAN) =====
-    let setCurrentStatus = 'AKTIF';
-    let setCurrentNotif = 'TIDAK';
+        // ===== 3. LOGIKA TAB SETTINGS (MANAJEMEN KARYAWAN) =====
+    let setCurrentStatus = '';
+    let setCurrentNotif = '';
+    let currentKdUser = null;
+    let currentKdGender = '';
 
     function toggleSetMultiDd(menuId, ev) {
       if (ev) ev.stopPropagation();
@@ -3413,26 +3540,70 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       labelEl.classList.toggle('active', cb.checked);
     }
 
+    function setSettingsControlsEnabled(enabled) {
+      document.getElementById('dd-set-role')?.classList.toggle('is-set-disabled', !enabled);
+      document.querySelector('.set-access-section')?.classList.toggle('is-set-disabled', !enabled);
+      document.querySelectorAll('.set-seg-group').forEach(g => g.classList.toggle('is-set-disabled', !enabled));
+      if (!enabled) {
+        document.querySelectorAll('.set-multi-menu.open').forEach(m => m.classList.remove('open'));
+      }
+    }
+
+    function updateGenderPill(genderVal) {
+      const pill = document.getElementById('set-gender-pill');
+      if (!pill) return;
+      const g = String(genderVal || '').trim().toUpperCase();
+      pill.classList.remove('male', 'female');
+      if (g === 'L' || g === 'MALE' || g === 'LAKI-LAKI' || g === 'PRIA') {
+        pill.textContent = '♂️';
+        pill.classList.add('male');
+      } else if (g === 'P' || g === 'FEMALE' || g === 'PEREMPUAN' || g === 'WANITA') {
+        pill.textContent = '♀️';
+        pill.classList.add('female');
+      } else {
+        pill.textContent = '-';
+      }
+    }
+
     function updateSetMultiSummary(type) {
       if (type !== 'role') return;
       const checked = Array.from(document.querySelectorAll('.set-role-cb:checked')).map(cb => cb.value);
       const el = document.getElementById('set-role-summary');
       const wrap = document.getElementById('set-col-role-wrap');
-      if (el) el.textContent = checked.length ? checked.join(', ') : 'Pilih Role...';
+      if (el) el.textContent = checked.length ? checked.join(', ') : 'Jabatan Karyawan';
       if (wrap) wrap.classList.toggle('has-many', checked.length >= 2);
     }
 
     function setSegStatus(val) {
-      setCurrentStatus = val;
-      document.getElementById('set-status-aktif')?.classList.toggle('active-ok', val === 'AKTIF');
-      document.getElementById('set-status-nonaktif')?.classList.toggle('active-no', val !== 'AKTIF');
+      setCurrentStatus = val || '';
+      const a = document.getElementById('set-status-aktif');
+      const n = document.getElementById('set-status-nonaktif');
+      a?.classList.remove('active-ok', 'active-no', 'is-neutral');
+      n?.classList.remove('active-ok', 'active-no', 'is-neutral');
+      if (val === 'AKTIF') {
+        a?.classList.add('active-ok');
+      } else if (val === 'NONAKTIF') {
+        n?.classList.add('active-no');
+      } else {
+        a?.classList.add('is-neutral');
+        n?.classList.add('is-neutral');
+      }
     }
 
     function setSegNotif(val) {
-      setCurrentNotif = val;
-      const isYes = (val === 'YA' || val === 'YES');
-      document.getElementById('set-notif-ya')?.classList.toggle('active-ok', isYes);
-      document.getElementById('set-notif-tidak')?.classList.toggle('active-no', !isYes);
+      setCurrentNotif = val || '';
+      const y = document.getElementById('set-notif-ya');
+      const t = document.getElementById('set-notif-tidak');
+      y?.classList.remove('active-ok', 'active-no', 'is-neutral');
+      t?.classList.remove('active-ok', 'active-no', 'is-neutral');
+      if (val === 'YA' || val === 'YES') {
+        y?.classList.add('active-ok');
+      } else if (val === 'TIDAK' || val === 'NO') {
+        t?.classList.add('active-no');
+      } else {
+        y?.classList.add('is-neutral');
+        t?.classList.add('is-neutral');
+      }
     }
 
     function resetSettingsForm(btnEl) {
@@ -3447,6 +3618,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         sel.selectedIndex = 0;
         if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
       }
+      updateGenderPill('');
       document.getElementById('set-id-karyawan-txt').textContent = '-';
       document.getElementById('set-nama-user').value = '';
       document.getElementById('set-pin-pass').value = '';
@@ -3457,11 +3629,12 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         const cb = lbl.querySelector('input');
         if (cb) cb.checked = false;
       });
-      setSegStatus('AKTIF');
-      setSegNotif('TIDAK');
+      setSegStatus('');
+      setSegNotif('');
+      setSettingsControlsEnabled(false);
       const alEl = document.getElementById('set-alert');
       if (alEl) { alEl.style.display = 'none'; alEl.textContent = ''; }
-      loadSettingsUsers(true);
+      if (btnEl) loadSettingsUsers(true);
     }
 
     async function loadSettingsUsers(forceRefresh = false) {
@@ -3484,21 +3657,14 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const sel = document.getElementById('set-user-select');
       const rawVal = sel?.value;
       if (rawVal === '' || rawVal === null || rawVal === undefined) {
-        document.getElementById('set-id-karyawan-txt').textContent = '-';
-        document.getElementById('set-nama-user').value = '';
-        document.getElementById('set-pin-pass').value = '';
-        document.querySelectorAll('.set-role-cb').forEach(cb => cb.checked = false);
-        updateSetMultiSummary('role');
-        document.querySelectorAll('.set-dot-pill').forEach(lbl => {
-          lbl.classList.remove('active');
-          const cb = lbl.querySelector('input');
-          if (cb) cb.checked = false;
-        });
+        resetSettingsForm(null);
         return;
       }
       const u = settingsUsersCache[Number(rawVal)];
       if (!u) return;
 
+      setSettingsControlsEnabled(true);
+      updateGenderPill(u.gender);
       document.getElementById('set-id-karyawan-txt').textContent = u.idKaryawan || '-';
       document.getElementById('set-nama-user').value = u.nama || u.namaKaryawan || '';
       document.getElementById('set-pin-pass').value = u.pin || '';
@@ -3521,14 +3687,17 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         lbl.classList.toggle('active', isChecked);
       });
 
-      setSegStatus(u.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF');
-      setSegNotif((u.notifTelegram === 'YA' || u.notifTelegram === 'YES') ? 'YA' : 'TIDAK');
+      setSegStatus(u.status === 'NONAKTIF' ? 'NONAKTIF' : (u.status === 'AKTIF' ? 'AKTIF' : ''));
+      setSegNotif((u.notifTelegram === 'YA' || u.notifTelegram === 'YES') ? 'YA' : ((u.notifTelegram === 'TIDAK' || u.notifTelegram === 'NO') ? 'TIDAK' : ''));
     }
 
     async function saveSettingsUserAccess() {
       const sel = document.getElementById('set-user-select');
       const rawVal = sel?.value;
-      if (rawVal === '' || rawVal === null) return showAlert('set-alert', 'Pilih Nama Karyawan terlebih dahulu.', false);
+      const idTxt = document.getElementById('set-id-karyawan-txt')?.textContent?.trim();
+      if (rawVal === '' || rawVal === null || (!idTxt || idTxt === '-') && !document.getElementById('set-nama-user').value.trim()) {
+        return showAlert('set-alert', 'Nama Karyawan dan ID Karyawan belum dipilih / kosong.', false);
+      }
       const u = settingsUsersCache[Number(rawVal)];
       if (!u) return showAlert('set-alert', 'Data karyawan tidak ditemukan.', false);
 
@@ -3559,28 +3728,87 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         u.access = accessList.join(', ');
         u.status = setCurrentStatus;
         u.notifTelegram = setCurrentNotif;
+        resetSettingsForm(null);
       }
       showAlert('set-alert', res.message || 'Tersimpan.', res.ok);
     }
 
+    function applyKdGenderButtons(genderVal) {
+      const g = String(genderVal || '').trim().toUpperCase();
+      currentKdGender = g;
+      const btnMale = document.getElementById('kd-btn-save-male');
+      const btnFemale = document.getElementById('kd-btn-save-female');
+      const isMale = (g === 'L' || g === 'MALE' || g === 'LAKI-LAKI' || g === 'PRIA');
+      const isFemale = (g === 'P' || g === 'FEMALE' || g === 'PEREMPUAN' || g === 'WANITA');
+      if (btnMale) btnMale.disabled = isFemale;
+      if (btnFemale) btnFemale.disabled = isMale;
+    }
+
     async function openKaryawanDetailModal() {
-      const idKaryawan = document.getElementById('set-id-karyawan-txt')?.textContent?.trim();
-      if (!idKaryawan || idKaryawan === '-') return showWarnModal('INFO', 'User ini belum memiliki ID Karyawan.');
+      const sel = document.getElementById('set-user-select');
+      if (!sel || sel.value === '') return showWarnModal('INFO', 'Pilih Nama Karyawan terlebih dahulu.');
+      const u = settingsUsersCache[Number(sel.value)];
+      if (!u) return;
+      currentKdUser = u;
 
       const modal = document.getElementById('karyawan-detail-modal');
       const bodyEl = document.getElementById('kd-modal-body');
-      document.getElementById('kd-modal-title').textContent = 'Data Diri — ' + idKaryawan;
+      document.getElementById('kd-modal-title').textContent = 'Data Diri — ' + (u.idKaryawan || '-');
       bodyEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:16px;">Memuat data dari tab KARYAWAN...</div>';
+      applyKdGenderButtons(u.gender);
       modal?.classList.add('show');
 
-      const res = await callApi({ action: 'getKaryawanDetail', idKaryawan });
+      const res = await callApi({ action: 'getKaryawanDetail', idKaryawan: u.idKaryawan });
       if (!res.ok) {
         bodyEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#fca5a5; padding:16px;">${res.message || 'Data tidak ditemukan.'}</div>`;
         return;
       }
-      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v]) =>
-        `<div class="karyawan-detail-item"><small>${k}</small><strong>${v}</strong></div>`
-      ).join('');
+      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v]) => {
+        if (k.toUpperCase() === 'GENDER') {
+          const val = String(v || '').toUpperCase();
+          applyKdGenderButtons(val);
+          return `<div class="karyawan-detail-item"><small>${k}</small>
+            <select data-kd-key="${k}" onchange="applyKdGenderButtons(this.value)">
+              <option value="" ${!val ? 'selected' : ''}>-</option>
+              <option value="MALE" ${(val==='MALE'||val==='L'||val==='LAKI-LAKI') ? 'selected' : ''}>MALE (♂️)</option>
+              <option value="FEMALE" ${(val==='FEMALE'||val==='P'||val==='PEREMPUAN') ? 'selected' : ''}>FEMALE (♀️)</option>
+            </select></div>`;
+        }
+        return `<div class="karyawan-detail-item"><small>${k}</small><input type="text" data-kd-key="${k}" value="${String(v || '').replace(/"/g, '&quot;')}" /></div>`;
+      }).join('');
+    }
+
+    function resetKaryawanModalFields() {
+      document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
+        const key = el.getAttribute('data-kd-key').toUpperCase();
+        if (key === 'NO' || key.includes('ID')) return;
+        el.value = '';
+      });
+      applyKdGenderButtons('');
+    }
+
+    async function saveKaryawanDetail(clickedGender) {
+      if (!currentKdUser) return;
+      const detail = {};
+      document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
+        detail[el.getAttribute('data-kd-key').toUpperCase()] = el.value.trim();
+      });
+      if (!detail['GENDER']) detail['GENDER'] = clickedGender;
+
+      const res = await callApi({
+        action: 'saveKaryawanDetail',
+        idKaryawan: currentKdUser.idKaryawan,
+        namaKaryawan: currentKdUser.namaKaryawan,
+        detail: detail
+      });
+      if (res.ok) {
+        currentKdUser.gender = detail['GENDER'];
+        updateGenderPill(detail['GENDER']);
+        closeKaryawanDetailModal();
+        showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
+      } else {
+        showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
+      }
     }
 
     function closeKaryawanDetailModal() {
