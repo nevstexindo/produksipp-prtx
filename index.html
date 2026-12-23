@@ -922,14 +922,13 @@ select.cs-native-hidden { display:none !important; }
     }
     .pin-ovr-btn-ok:disabled { opacity: 0.6; cursor: wait; }
 
-        /* ===== ANIMASI PIN SALAH (GOYANG + MERAH) ===== */
+    /* ===== ANIMASI PIN SALAH (GOYANG + MERAH) ===== */
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-10px); }
-      36% { transform: translateX(10px); }
-      54% { transform: translateX(-7px); }
-      72% { transform: translateX(7px); }
-      90% { transform: translateX(-3px); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
     .pin-ovr-card.is-error {
       border-color: rgba(239, 68, 68, 0.85) !important;
@@ -937,7 +936,7 @@ select.cs-native-hidden { display:none !important; }
         0 24px 60px rgba(0, 0, 0, 0.65),
         0 0 38px rgba(239, 68, 68, 0.45),
         inset 0 1px 0 rgba(254, 202, 202, 0.25) !important;
-      animation: pinShake 0.42s ease;
+      animation: pinShake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
     .pin-ovr-card.is-error .pin-ovr-lock-wrap {
       border-color: rgba(239, 68, 68, 0.8);
@@ -2913,7 +2912,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       return ['TEAM LEADER', 'PRODUCTION ADMINISTRATOR', 'WAREHOUSE ADMINISTRATOR', 'PJ', 'PENANGGUNG JAWAB'].some(r => role.includes(r));
     }
 
-    function toggleDivOverride(divKey, btnEl) {
+        function toggleDivOverride(divKey, btnEl) {
       if (!isOverrideRoleAllowed()) {
         if (typeof showWarnModal === 'function') {
           showWarnModal('AKSES DITOLAK', 'Fitur timpa data PO hanya dapat diakses oleh Role TEAM LEADER, PRODUCTION ADMINISTRATOR, WAREHOUSE ADMINISTRATOR, atau PJ / PENANGGUNG JAWAB.');
@@ -2931,7 +2930,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       openPinOverrideModal();
     }
 
-        let isVerifyingPinOvr = false;
+    let isVerifyingPinOvr = false;
 
     function clearPinBoxesAndFocus() {
       for (let i = 0; i < 6; i++) {
@@ -2996,21 +2995,60 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       pendingOvrBtnEl = null;
     }
 
-    async function submitPinOverride() {
-      const pin = [0, 1, 2, 3, 4, 5]
-        .map(i => (document.getElementById('pin-b' + i)?.value || '').trim())
-        .join('');
+    function triggerPinError() {
       const card = document.getElementById('pin-ovr-card');
       const errEl = document.getElementById('pin-ovr-err');
+      if (card) {
+        card.classList.remove('is-error');
+        void card.offsetWidth;
+        card.classList.add('is-error');
+      }
+      if (errEl) errEl.textContent = 'PIN SALAH';
+
+      // Setelah shake selesai (380ms): kosongkan kotak & kembalikan warna ke awal
+      setTimeout(() => {
+        clearPinBoxesAndFocus();
+        if (card) card.classList.remove('is-error');
+        if (errEl) errEl.textContent = '';
+        isVerifyingPinOvr = false;
+      }, 380);
+    }
+
+    async function submitPinOverride() {
+      const pin = [0, 1, 2, 3, 4, 5]
+        .map(i => (document.getElementById('pin-b' + i)?.value || '').trim().toUpperCase())
+        .join('');
       if (pin.length < 6 || isVerifyingPinOvr) return;
 
       isVerifyingPinOvr = true;
-      if (errEl) errEl.textContent = 'Memeriksa PIN...';
-
-      // Amankan target ke variabel lokal agar tidak ter-reset saat modal ditutup
       const targetDivKey = pendingOvrDivKey;
       const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
 
+      const unlockSuccess = () => {
+        divOverrideAllowed[targetDivKey] = true;
+        if (targetBtnEl) {
+          targetBtnEl.classList.add('is-unlocked');
+          targetBtnEl.textContent = '🔓';
+        }
+        const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
+        if (typeof showAlert === 'function' && alertMap[targetDivKey]) {
+          showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
+        }
+        closePinOverrideModal();
+      };
+
+      // 1. Cek INSTAN di memori browser (tanpa jeda/loading ke server)
+      const localPin = String(currentUser?.pin || currentUser?.pinPassword || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      if (localPin && localPin.length === 6) {
+        if (pin === localPin && targetDivKey) {
+          unlockSuccess();
+        } else {
+          triggerPinError();
+        }
+        return;
+      }
+
+      // 2. Cadangan: jika PIN belum tersimpan di memori, cek ke server tanpa tulisan "Memeriksa"
       try {
         const res = await callApi({
           action: 'verifyOverridePin',
@@ -3018,38 +3056,14 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           namaUser: currentUser?.nama || '',
           pin: pin
         });
-
         if (res.ok && targetDivKey) {
-          divOverrideAllowed[targetDivKey] = true;
-          if (targetBtnEl) {
-            targetBtnEl.classList.add('is-unlocked');
-            targetBtnEl.textContent = '🔓';
-          }
-          const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
-          if (typeof showAlert === 'function' && alertMap[targetDivKey]) {
-            showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
-          }
-          closePinOverrideModal();
+          if (currentUser) currentUser.pin = pin; // simpan di memori agar berikutnya instan
+          unlockSuccess();
         } else {
-          // PIN SALAH: goyang + merah + kosongkan kembali
-          if (card) {
-            card.classList.remove('is-error');
-            void card.offsetWidth;
-            card.classList.add('is-error');
-          }
-          if (errEl) errEl.textContent = 'PIN SALAH';
-          setTimeout(() => {
-            clearPinBoxesAndFocus();
-            isVerifyingPinOvr = false;
-          }, 550);
+          triggerPinError();
         }
       } catch (e) {
-        if (card) card.classList.add('is-error');
-        if (errEl) errEl.textContent = 'GAGAL CEK PIN';
-        setTimeout(() => {
-          clearPinBoxesAndFocus();
-          isVerifyingPinOvr = false;
-        }, 550);
+        triggerPinError();
       }
     }
 
