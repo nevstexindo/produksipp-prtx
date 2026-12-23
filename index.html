@@ -521,6 +521,102 @@ select.cs-native-hidden { display:none !important; }
   opacity: 1 !important;
 }
 
+        /* ===== UPDATE TAB PRINT OPERATOR & BADGE DEADLINE ===== */
+    #pr-panjang {
+      color: #c084fc !important;
+      font-weight: 700 !important;
+    }
+    .pr-unit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .pr-unit-wrap input {
+      padding-right: 68px !important;
+    }
+    .pr-unit-tag {
+      position: absolute;
+      right: 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #c084fc;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: 0.4px;
+    }
+    .custom-file-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.28);
+      background: rgba(15,23,42,0.65);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .custom-file-box:hover {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(6,182,212,0.18);
+    }
+    .custom-file-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.75), rgba(6,182,212,0.65));
+      border: 1px solid rgba(167,224,255,0.45);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .custom-file-name {
+      font-size: 0.86rem;
+      color: rgba(148,163,184,0.68);
+      font-style: italic;
+      text-transform: none !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .custom-file-name.has-file {
+      color: #f8fafc;
+      font-style: normal;
+      font-weight: 600;
+    }
+    #pr-preview {
+      justify-content: center !important;
+    }
+    #pr-meta {
+      color: #f472b6 !important;
+      text-align: center;
+      font-weight: 600;
+    }
+    .dl-badge-late {
+      background: rgba(239,68,68,0.22) !important;
+      color: #fca5a5 !important;
+      border: 1px solid rgba(239,68,68,0.55) !important;
+    }
+    .pr-sk-wrap {
+      position: relative;
+    }
+    .pr-sk-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(30,41,59,0.92) 25%, rgba(71,85,105,0.85) 50%, rgba(30,41,59,0.92) 75%);
+      background-size: 200% 100%;
+      animation: skShimmer 1.2s ease-in-out infinite;
+      border: 1px solid rgba(148,163,184,0.25);
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    .pr-sk-wrap.is-loading .pr-sk-overlay {
+      display: block;
+    }
 
   </style>
 </head>
@@ -712,7 +808,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div><label for="cs-no">Nomor Urut</label><input type="text" id="cs-no" readonly placeholder="1" /></div>
-            <div><label for="cs-nomor-order">Nomor Order</label><input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" /></div>
+            <div><label for="cs-nomor-order">NOMOR ORDER / PO</label><input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" /></div>
           </div>
           <div class="grid-2">
             <div><label for="cs-invoice">Invoice</label><input type="text" id="cs-invoice" placeholder="Masukkan Nomor Invoice" /></div>
@@ -828,7 +924,7 @@ select.cs-native-hidden { display:none !important; }
           <div id="cs-alert" class="alert"></div>
         </div>
 
-        <div id="div-panel-print" class="div-panel hidden">
+            <div id="div-panel-print" class="div-panel hidden">
           <div class="mp-header" style="margin-bottom:8px;">
             <h3>🖨️ Print Operator</h3>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -838,30 +934,62 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="pr-po">Nomor Order / PO</label>
+              <label for="pr-po">Nomor Order / PO <span style="color:#f87171;">*</span></label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="pr-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('print', this.value)" onblur="lookupOrderForDiv('print', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
               </div>
             </div>
             <div>
-              <label for="pr-mesin">Pilih Mesin</label>
-              <select id="pr-mesin"><option value="">-- Pilih Mesin --</option><option value="MESIN 1">MESIN 1</option><option value="MESIN 2">MESIN 2</option></select>
+              <label for="pr-mesin">Jenis Mesin <span style="color:#f87171;">*</span></label>
+              <div class="pr-sk-wrap" id="sk-pr-mesin">
+                <select id="pr-mesin" onchange="validatePrintForm()"><option value="">-- Pilih Mesin --</option><option value="MESIN 1">MESIN 1</option><option value="MESIN 2">MESIN 2</option></select>
+                <div class="pr-sk-overlay"></div>
+              </div>
             </div>
           </div>
           <div class="grid-2">
-            <div><label for="pr-kertas">Kode / Jenis Kertas</label><select id="pr-kertas"></select></div>
-            <div><label for="pr-panjang">Panjang Kertas Aktual (M)</label><input type="text" id="pr-panjang" inputmode="decimal" placeholder="Input manual (M)" oninput="filterAngkaKoma(this)" /></div>
+            <div>
+              <label for="pr-kertas">Kode / Jenis Kertas</label>
+              <div class="pr-sk-wrap" id="sk-pr-kertas">
+                <input type="text" id="pr-kertas" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
+                <div class="pr-sk-overlay"></div>
+              </div>
+            </div>
+            <div>
+              <label for="pr-panjang">Panjang Kertas Aktual (M) <span style="color:#f87171;">*</span></label>
+              <div class="pr-sk-wrap pr-unit-wrap" id="sk-pr-panjang">
+                <input type="text" id="pr-panjang" inputmode="decimal" placeholder="Masukkan Panjang Kertas" oninput="filterAngkaKoma(this); updatePrPanjangUnit(); validatePrintForm();" />
+                <span class="pr-unit-tag" id="pr-panjang-unit" style="display:none;">METER</span>
+                <div class="pr-sk-overlay"></div>
+              </div>
+            </div>
           </div>
           <div class="grid-2">
-            <div><label for="pr-nama-order">Info Order / Customer</label><input type="text" id="pr-nama-order" readonly placeholder="Otomatis terisi.." /></div>
-            <div><label>Operator / Login</label><input type="text" id="pr-operator" readonly /></div>
+            <div>
+              <label for="pr-nama-order">Customer / Order</label>
+              <div class="pr-sk-wrap" id="sk-pr-nama">
+                <input type="text" id="pr-nama-order" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
+                <div class="pr-sk-overlay"></div>
+              </div>
+            </div>
+            <div>
+              <label for="pr-operator">Operator</label>
+              <div class="pr-sk-wrap" id="sk-pr-operator">
+                <input type="text" id="pr-operator" readonly style="cursor:default;" />
+                <div class="pr-sk-overlay"></div>
+              </div>
+            </div>
           </div>
-          <label>Foto Proses Print (Opsional, Maks 1 Foto)</label>
-          <input type="file" id="pr-file" accept="image/*" capture="environment" onchange="handleDivPhoto(event, 'print', 1)" />
+          <label>FOTO PROSES PRINT / LKP <span style="text-transform:none !important; color:#94a3b8;">(opsional)</span></label>
+          <div class="custom-file-box" onclick="document.getElementById('pr-file').click()">
+            <span class="custom-file-btn">Pilih File</span>
+            <span class="custom-file-name" id="pr-file-name">-- Tidak ada file yang dipilih.. --</span>
+          </div>
+          <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
           <div id="pr-preview" class="preview-grid"></div>
-          <div id="pr-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
+          <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
+          <button class="btn" id="btn-save-print" onclick="submitDivPrint()" disabled>💾 Simpan Hasil Print</button>
           <div id="pr-alert" class="alert"></div>
         </div>
 
@@ -875,7 +1003,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="hs-po">Nomor Order / PO</label>
+              <label for="hs-po">NOMOR ORDER / PO / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="hs-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('press', this.value)" onblur="lookupOrderForDiv('press', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
@@ -915,7 +1043,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="ct-po">Nomor Order / PO</label>
+              <label for="ct-po">NOMOR ORDER / PO / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="ct-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('cutting', this.value)" onblur="lookupOrderForDiv('cutting', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
@@ -940,7 +1068,7 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div>
-              <label for="qc-po">Nomor Order / PO</label>
+              <label for="qc-po">NOMOR ORDER / PO / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="qc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('qc', this.value)" onblur="lookupOrderForDiv('qc', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
@@ -978,7 +1106,7 @@ select.cs-native-hidden { display:none !important; }
           <div class="grid-2">
             <div><label for="acc-cs">Customer Service</label><input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." /></div>
             <div>
-              <label for="acc-po">Nomor Order / PO</label>
+              <label for="acc-po">NOMOR ORDER / PO / PO</label>
               <div style="display:flex; gap:6px;">
                 <input type="text" id="acc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('accountant', this.value)" onblur="lookupOrderForDiv('accountant', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
                 <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
@@ -990,7 +1118,7 @@ select.cs-native-hidden { display:none !important; }
             <div><label for="acc-cust-order">Customer / Order</label><input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." /></div>
           </div>
           <div id="acc-detail-box" class="acc-detail-box">
-            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>
+            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>
           </div>
           <div id="acc-total-card" class="acc-total-card">
             <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
@@ -1371,7 +1499,7 @@ select.cs-native-hidden { display:none !important; }
       const target = String(noOrder || '').trim().toUpperCase();
       const list = (Array.isArray(allOrders) && allOrders.length > 0) ? allOrders : (Array.isArray(window.prontexOrders) ? window.prontexOrders : []);
       const o = list.find(item => String(item.noOrder || '').trim().toUpperCase() === target);
-      if (!o) return showWarnModal('Data Tidak Ditemukan', 'Nomor order tidak ditemukan dalam sistem.');
+      if (!o) return showWarnModal('Data Tidak Ditemukan', 'NOMOR ORDER / PO tidak ditemukan dalam sistem.');
       const fmtDeadlineLkp = val => {
         const raw = String(val || '').trim();
         if (!raw || raw === '-') return '-';
@@ -1562,7 +1690,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     async function submitProduksi() {
       const nomorOrder = document.getElementById('prod-order').value.trim(), stage = document.getElementById('prod-stage').value;
-      if (!nomorOrder) return showAlert('prod-alert', 'Nomor Order / PO wajib diisi.', false);
+      if (!nomorOrder) return showAlert('prod-alert', 'NOMOR ORDER / PO / PO wajib diisi.', false);
       if (stage === 'PRESS' && !prodPhotos.length) return showAlert('prod-alert', 'Tahap PRESS wajib melampirkan minimal 1 foto timbangan!', false);
       const btn = document.getElementById('btn-save-prod'); btn.disabled = true; btn.textContent = 'Mengunggah...';
       try {
@@ -1984,12 +2112,49 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     }
 
     function populateDivMasterDropdowns() {
-      const kertasOpts = `<option value="">-- Pilih Kertas --</option>` + csMasterKertas.map(k=>`<option value="${k.kode} / ${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
-      const kainOpts = `<option value="">-- Pilih Kain --</option>` + csMasterKain.map(k=>`<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
+      const kainOpts = `<option value="">-- Pilih Kain --</option>` + csMasterKain.map(k => `<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
       const accCs = document.getElementById('acc-cs'); if (accCs && currentUser && !accCs.value) accCs.value = currentUser.nama || currentUser.username || '';
-      const prK = document.getElementById('pr-kertas'); if (prK) prK.innerHTML = kertasOpts;
-      ['hs-kain-1','hs-kain-2','hs-kain-3','qc-ganti-kain'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = kainOpts; });
+      ['hs-kain-1', 'hs-kain-2', 'hs-kain-3', 'qc-ganti-kain'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = kainOpts; });
       const prOp = document.getElementById('pr-operator'); if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username;
+    }
+
+    function setDlBadgeStatus(badgeId, dlText) {
+      const el = document.getElementById(badgeId);
+      if (!el) return;
+      const raw = String(dlText || '').trim();
+      el.textContent = 'DL: ' + (raw || '-');
+      el.classList.remove('dl-badge-late');
+      el.classList.add('badge-opt');
+      if (!raw || raw === '-') return;
+      const dlYmd = normalizeDateToYMD(raw);
+      if (!dlYmd) return;
+      const now = new Date();
+      const todayYmd = toYMD(now.getFullYear(), now.getMonth(), now.getDate());
+      if (dlYmd < todayYmd) {
+        el.classList.remove('badge-opt');
+        el.classList.add('dl-badge-late');
+      }
+    }
+
+    function setPrintSkeleton(isLoading) {
+      ['sk-pr-mesin','sk-pr-kertas','sk-pr-panjang','sk-pr-nama','sk-pr-operator'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('is-loading', !!isLoading);
+      });
+    }
+
+    function updatePrPanjangUnit() {
+      const inp = document.getElementById('pr-panjang');
+      const unit = document.getElementById('pr-panjang-unit');
+      if (inp && unit) unit.style.display = inp.value.trim() ? 'inline' : 'none';
+    }
+
+    function validatePrintForm() {
+      const po = (document.getElementById('pr-po')?.value || '').trim();
+      const mesin = (document.getElementById('pr-mesin')?.value || '').trim();
+      const panjangVal = parseFloat(String(document.getElementById('pr-panjang')?.value || '0').replace(',', '.')) || 0;
+      const namaOrder = (document.getElementById('pr-nama-order')?.value || '').trim();
+      const btn = document.getElementById('btn-save-print');
+      if (btn) btn.disabled = !(po && mesin && panjangVal > 0 && namaOrder);
     }
 
     function clearDivData(div) {
@@ -2014,7 +2179,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     function resetDivAccountant() {
       document.getElementById('acc-po').value = ''; clearDivData('accountant');
       const box = document.getElementById('acc-detail-box');
-      if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`;
+      if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>`;
       if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
     }
 
@@ -2028,10 +2193,13 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const po = String(rawPo||'').trim().toUpperCase();
       if (!po) {
         clearDivData(div);
+        if (div === 'print') setPrintSkeleton(false);
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`; }
         return;
       }
-      clearDivData(div); if (div === 'accountant') showAccSkeleton();
+      clearDivData(div);
+      if (div === 'print') setPrintSkeleton(true);
+      if (div === 'accountant') showAccSkeleton();
     }
 
     function lookupOrderForDiv(div, rawPo, showNotFound = false) {
@@ -2042,19 +2210,36 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const o = allOrders.find(x => String(x.noOrder||'').trim().toUpperCase() === po);
       if (!o) {
         clearDivData(div);
+        if (div === 'print') setPrintSkeleton(false);
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`; }
-        if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `Nomor Order "${po}" tidak ada di Database.`);
+        if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ada di Database.`);
         return;
       }
       if (div === 'print') {
-        setTxt('dl-badge-print','DL: '+(o.dlPrint||'-')); setVal('pr-nama-order',`${o.nama} — ${o.namaOrder}`); if (o.mesin) setVal('pr-mesin',o.mesin);
-        const prK = document.getElementById('pr-kertas');
-        if (prK && o.kertas) { const match = Array.from(prK.options).find(opt=>opt.value.toUpperCase().includes(o.kertas.toUpperCase())); if (match) prK.value = match.value; }
+        setPrintSkeleton(false);
+        setDlBadgeStatus('dl-badge-print', o.dlPrint || '-');
+        setVal('pr-nama-order', `${o.nama} — ${o.namaOrder}`);
+        const pm = document.getElementById('pr-mesin');
+        if (pm && o.mesin && o.mesin !== '-') { pm.value = o.mesin; syncCustomDropdown(pm); }
+        setVal('pr-kertas', o.kertas && o.kertas !== '-' ? o.kertas : '');
+        const pLen = parseFloat(o.panjang || 0);
+        setVal('pr-panjang', pLen > 0 ? String(pLen).replace('.', ',') : '');
+        updatePrPanjangUnit();
+        validatePrintForm();
         playDivStagger('div-panel-print');
-      } else if (div === 'press') { setTxt('dl-badge-press','DL: '+(o.dlPress||'-')); setVal('hs-info',`${o.nama} — ${o.namaOrder}`); playDivStagger('div-panel-press'); }
-      else if (div === 'cutting') { setTxt('dl-badge-cutting','DL: '+(o.dlCut||'-')); setVal('ct-info',`${o.nama} — ${o.produksi}`); playDivStagger('div-panel-cutting'); }
-      else if (div === 'qc') { setTxt('dl-badge-qc','DL: '+(o.dlQc||'-')); setVal('qc-info',`${o.nama} — ${o.namaOrder}`); playDivStagger('div-panel-qc'); }
-      else if (div === 'accountant') {
+      } else if (div === 'press') {
+        setDlBadgeStatus('dl-badge-press', o.dlPress || '-');
+        setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
+        playDivStagger('div-panel-press');
+      } else if (div === 'cutting') {
+        setDlBadgeStatus('dl-badge-cutting', o.dlCut || '-');
+        setVal('ct-info', `${o.nama} — ${o.produksi}`);
+        playDivStagger('div-panel-cutting');
+      } else if (div === 'qc') {
+        setDlBadgeStatus('dl-badge-qc', o.dlQc || '-');
+        setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
+        playDivStagger('div-panel-qc');
+      } else if (div === 'accountant') {
         setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama||'-'} - ${o.namaOrder||'-'}`);
@@ -2096,10 +2281,17 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const files = Array.from(event.target.files || []), arr = divPhotos[div];
       for (const f of files) { if (arr.length >= maxCount) break; arr.push(await compressImage(f)); }
       event.target.value = '';
-      const box = document.getElementById(div==='print'?'pr-preview':div==='press'?'hs-preview':'qc-preview');
-      if (box) box.innerHTML = arr.map((p,i)=>`<div class="preview-item"><img src="${p.base64Data}" /><button type="button" onclick="divPhotos['${div}'].splice(${i},1); this.parentElement.remove();">×</button></div>`).join('');
-      const meta = document.getElementById(div==='print'?'pr-meta':div==='press'?'hs-meta':'qc-meta');
-      if (meta) meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${currentUser?(currentUser.nama||currentUser.username):'-'}`;
+      if (div === 'print') {
+        const fnEl = document.getElementById('pr-file-name');
+        if (fnEl) {
+          fnEl.textContent = arr.length ? arr[0].name : '-- Tidak ada file yang dipilih.. --';
+          fnEl.classList.toggle('has-file', arr.length > 0);
+        }
+      }
+      const box = document.getElementById(div === 'print' ? 'pr-preview' : div === 'press' ? 'hs-preview' : 'qc-preview');
+      if (box) box.innerHTML = arr.map((p, i) => `<div class="preview-item"><img src="${p.base64Data}" /><button type="button" onclick="divPhotos['${div}'].splice(${i},1); this.parentElement.remove(); ${div === 'print' ? "document.getElementById('pr-file-name').textContent='-- Tidak ada file yang dipilih.. --'; document.getElementById('pr-file-name').classList.remove('has-file');" : ''}">×</button></div>`).join('');
+      const meta = document.getElementById(div === 'print' ? 'pr-meta' : div === 'press' ? 'hs-meta' : 'qc-meta');
+      if (meta) meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${currentUser ? (currentUser.nama || currentUser.username) : '-'}`;
     }
 
     function openDivScanner(targetInputId, divKey) {
@@ -2276,12 +2468,27 @@ function playDivStagger(panelIdOrEl) {
       panel.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; if (typeof syncCustomDropdown === 'function') syncCustomDropdown(el); });
       panel.querySelectorAll('.preview-grid').forEach(el => el.innerHTML = '');
       if (divKey && typeof divPhotos === 'object' && Array.isArray(divPhotos[divKey])) divPhotos[divKey] = [];
-      const dlBadge = document.getElementById('dl-badge-' + divKey); if (dlBadge) dlBadge.textContent = 'DL: -';
-      ['pr-meta','hs-meta','ct-meta','qc-meta'].forEach(id => { const el = document.getElementById(id); if (el && panel.contains(el)) el.textContent = ''; });
+      const dlBadge = document.getElementById('dl-badge-' + divKey);
+      if (dlBadge) {
+        dlBadge.textContent = 'DL: -';
+        dlBadge.classList.remove('dl-badge-late');
+        dlBadge.classList.add('badge-opt');
+      }
+      if (divKey === 'print') {
+        if (typeof setPrintSkeleton === 'function') setPrintSkeleton(false);
+        const fnEl = document.getElementById('pr-file-name');
+        if (fnEl) {
+          fnEl.textContent = '-- Tidak ada file yang dipilih.. --';
+          fnEl.classList.remove('has-file');
+        }
+        if (typeof updatePrPanjangUnit === 'function') updatePrPanjangUnit();
+        if (typeof validatePrintForm === 'function') validatePrintForm();
+      }
+      ['pr-meta', 'hs-meta', 'ct-meta', 'qc-meta'].forEach(id => { const el = document.getElementById(id); if (el && panel.contains(el)) el.textContent = ''; });
       if (divKey === 'press' && typeof toggleNextKainPress === 'function') toggleNextKainPress();
       if (divKey === 'qc' && typeof toggleQcRijek === 'function') toggleQcRijek();
       if (typeof showAlert === 'function') {
-        const alertIdMap = { print:'pr-alert', press:'hs-alert', cutting:'ct-alert', qc:'qc-alert', accountant:'acc-alert' };
+        const alertIdMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert', accountant: 'acc-alert' };
         const alEl = document.getElementById(alertIdMap[divKey]); if (alEl) { alEl.style.display = 'none'; alEl.textContent = ''; }
       }
       panel.classList.remove('form-reset-flash'); void panel.offsetWidth; panel.classList.add('form-reset-flash');
