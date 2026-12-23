@@ -2885,15 +2885,29 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }).catch(() => { el.style.display = 'none'; showWarnModal('Kamera Gagal', 'Izinkan akses kamera pada browser untuk scan QR Code.'); });
     }
 
-    // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI PIN XX-XXXX + AUTO-LOCK) =====
+    // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI PIN XX-XXXX + LOCK EKSPLISIT) =====
     const divOverrideAllowed = { print: false, press: false, cutting: false, qc: false };
     let pendingOvrDivKey = null;
     let pendingOvrBtnEl = null;
 
-    function lockDivOverride(divKey, showNotice = false) {
+    let __divOverrideUnlockTs = {};
+    let __lastLockReason = '';
+
+    const EXPLICIT_LOCK_REASONS = ['tab-change', 'reset-data', 'save-success', 'app-close', 'toggle-lock'];
+
+    function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
       if (!divKey || !(divKey in divOverrideAllowed)) return;
       const wasUnlocked = !!divOverrideAllowed[divKey];
+
+      // Cegah lock otomatis liar / tidak eksplisit
+      if (wasUnlocked && !EXPLICIT_LOCK_REASONS.includes(reason)) {
+        return;
+      }
+
       divOverrideAllowed[divKey] = false;
+      delete __divOverrideUnlockTs[divKey];
+      __lastLockReason = reason;
+
       const ovrBtn = document.getElementById('btn-ovr-' + divKey);
       if (ovrBtn) {
         ovrBtn.classList.remove('is-unlocked');
@@ -2902,13 +2916,24 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       if (showNotice && wasUnlocked && typeof showAlert === 'function') {
         const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
         if (alertMap[divKey]) {
-          showAlert(alertMap[divKey], '🔒 Mode edit otomatis dikunci kembali.', false);
+          showAlert(alertMap[divKey], '🔒 Mode edit dikunci kembali.', false);
         }
       }
     }
 
-    function lockAllDivOverrides() {
-      Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false));
+    function lockAllDivOverrides(reason = 'app-close') {
+      Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false, reason));
+    }
+
+    function markDivOverrideUnlocked(divKey) {
+      if (!divKey || !(divKey in divOverrideAllowed)) return;
+      divOverrideAllowed[divKey] = true;
+      __divOverrideUnlockTs[divKey] = Date.now();
+      const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+      if (ovrBtn) {
+        ovrBtn.classList.add('is-unlocked');
+        ovrBtn.textContent = '🔓';
+      }
     }
 
     function isOverrideRoleAllowed() {
@@ -2916,7 +2941,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       return ['TEAM LEADER', 'PRODUCTION ADMINISTRATOR', 'WAREHOUSE ADMINISTRATOR', 'PJ', 'PENANGGUNG JAWAB'].some(r => role.includes(r));
     }
 
-        function toggleDivOverride(divKey, btnEl) {
+    function toggleDivOverride(divKey, btnEl) {
       if (!isOverrideRoleAllowed()) {
         if (typeof showWarnModal === 'function') {
           showWarnModal('AKSES DITOLAK', 'Fitur timpa data PO hanya dapat diakses oleh Role TEAM LEADER, PRODUCTION ADMINISTRATOR, WAREHOUSE ADMINISTRATOR, atau PJ / PENANGGUNG JAWAB.');
@@ -2925,7 +2950,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       }
       // Jika sedang terbuka, klik ulang untuk langsung mengunci kembali
       if (divOverrideAllowed[divKey]) {
-        lockDivOverride(divKey, true);
+        lockDivOverride(divKey, true, 'toggle-lock');
         return;
       }
       // Jika terkunci, wajib tampilkan modal verifikasi PIN 2-4
@@ -2933,6 +2958,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       pendingOvrBtnEl = btnEl;
       openPinOverrideModal();
     }
+
+    // Kunci otomatis saat aplikasi ditutup / di-reload (bukan saat berpindah sebentar)
+    window.addEventListener('pagehide', () => lockAllDivOverrides('app-close'));
+    window.addEventListener('beforeunload', () => lockAllDivOverrides('app-close'));
 
     let isVerifyingPinOvr = false;
 
@@ -2944,7 +2973,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       setTimeout(() => document.getElementById('pin-b0')?.focus(), 40);
     }
 
-        let cachedUserPin = '';
+    let cachedUserPin = '';
 
     // Pre-load PIN di background (sama seperti cache PO) agar saat ngetik langsung 0 ms
     async function preloadCurrentUserPin() {
@@ -3073,14 +3102,14 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
 
       const unlockSuccess = () => {
-        divOverrideAllowed[targetDivKey] = true;
-        if (targetBtnEl) {
+        markDivOverrideUnlocked(targetDivKey);
+        if (targetBtnEl && targetBtnEl.id !== 'btn-ovr-' + targetDivKey) {
           targetBtnEl.classList.add('is-unlocked');
           targetBtnEl.textContent = '🔓';
         }
         const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
         if (typeof showAlert === 'function' && alertMap[targetDivKey]) {
-          showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
+          showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan terkunci setelah simpan, reset data, pindah tab, atau tutup aplikasi.', true);
         }
         closePinOverrideModal();
       };
