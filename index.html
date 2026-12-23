@@ -234,13 +234,13 @@
 
     /* SIDEBAR CLOCK */
     .sidebar-clock-card { width:100%; box-sizing:border-box; background:transparent !important; border:none !important; padding:0 2px; margin:0 0 18px 0; box-shadow:none !important; display:flex; flex-direction:column; gap:5px; }
-    .clock-header { display:flex; align-items:center; gap:8px; font-size:0.72rem; font-weight:700; letter-spacing:0.06em; color:#ffffff !important; text-transform:uppercase; white-space:nowrap; }
+    .clock-header { display:flex; align-items:center; gap:8px; font-size:0.60rem; font-weight:700; letter-spacing:0.06em; color:#ffffff !important; text-transform:uppercase; white-space:nowrap; }
     .clock-led { display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e,0 0 14px rgba(34,197,94,0.7); animation:ledPulseSlow 2.2s ease-in-out infinite; flex-shrink:0; }
     @keyframes ledPulseSlow { 0%,100%{opacity:1;box-shadow:0 0 8px #22c55e,0 0 16px rgba(34,197,94,0.85);} 50%{opacity:0.25;box-shadow:0 0 2px #22c55e;} }
     .clock-time-row { display:flex; align-items:baseline; gap:6px; line-height:1.1; white-space:nowrap; }
-    .clock-time { font-size:1.48rem; font-weight:800; color:#22c55e; letter-spacing:0.02em; text-shadow:0 0 14px rgba(34,197,94,0.45); font-variant-numeric:tabular-nums; }
-    .clock-tz { font-size:0.72rem; font-weight:700; color:#4ade80; opacity:0.9; }
-    .clock-date { font-size:0.76rem; font-weight:700; color:#e2e8f0; letter-spacing:0.02em; white-space:nowrap; }
+    .clock-time { font-size:1.65rem; font-weight:800; color:#22c55e; letter-spacing:0.02em; text-shadow:0 0 14px rgba(34,197,94,0.45); font-variant-numeric:tabular-nums; }
+    .clock-tz { font-size:0.70rem; font-weight:700; color:#4ade80; opacity:0.9; }
+    .clock-date { font-size:0.80rem; font-weight:700; color:#e2e8f0; letter-spacing:0.02em; white-space:nowrap; }
 
     /* STAGGER ANIMATIONS */
     .tab-reveal .glass { opacity:0; transform:translate3d(0,14px,0) scale(0.99); will-change:transform,opacity; animation:cascadeFadeUp 0.52s cubic-bezier(0.16,1,0.3,1) forwards; }
@@ -488,11 +488,11 @@ select.cs-native-hidden { display:none !important; }
       .ord-pay-badge.belum { background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); }
       .sidebar-footer { padding-right:14px; margin-top:20px; }
       .sidebar-greeting { margin-bottom:12px; line-height:1.25; }
-      .sidebar-greeting .hi { font-size:0.78rem; color:var(--text-muted); }
+      .sidebar-greeting .hi { font-size:0.60rem; color:var(--text-muted); }
       .sidebar-greeting .name-row { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
-      .sidebar-greeting .uname { font-size:1.35rem; font-weight:800; color:#ffffff; }
-      .sidebar-greeting .urole { font-size:0.72rem; font-style:italic; color:#67e8f9; }
-      .sidebar-greeting .work { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+      .sidebar-greeting .uname { font-size:1.5rem; font-weight:800; color:#ffffff; }
+      .sidebar-greeting .urole { font-size:0.5rem; font-style:italic; color:#67e8f9; }
+      .sidebar-greeting .work { font-size:0.60rem; color:var(--text-muted); margin-top:2px; }
       .btn-logout-sidebar { width:100%; padding:9px 12px; border-radius:999px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.2s ease; }
       .btn-logout-sidebar:hover { background:rgba(239,68,68,0.28); color:#fff; }
       .company-address { font-size:0.72rem; color:var(--text-muted); margin-top:3px; }
@@ -2339,7 +2339,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
     document.addEventListener('DOMContentLoaded', () => disableAllAutocomplete());
     document.addEventListener('focusin', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) e.target.setAttribute('autocomplete','off'); });
 
-    function resetPanelUniversal(panel) {
+        function resetPanelUniversal(panel) {
       if (!panel) return;
       if (panel.id === 'div-panel-print') {
         resetGenericTabForm('div-panel-print', null, 'print');
@@ -2350,8 +2350,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       else if (panel.id === 'div-panel-qc' && typeof resetDivQc === 'function') resetDivQc();
       else if (panel.id === 'div-panel-accountant' && typeof resetDivAccountant === 'function') resetDivAccountant();
       else {
-        panel.querySelectorAll('input, textarea').forEach(el => { if (el.type==='checkbox'||el.type==='radio') el.checked=false; else el.value=''; });
-        panel.querySelectorAll('select').forEach(sel => { sel.selectedIndex=0; if (typeof syncCustomDropdown==='function') syncCustomDropdown(sel); });
+        panel.querySelectorAll('input, textarea').forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') el.checked = false; else el.value = ''; });
+        panel.querySelectorAll('select').forEach(sel => { sel.selectedIndex = 0; if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel); });
       }
       if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns(panel);
       if (panel.id && typeof playDivStagger === 'function') playDivStagger(panel.id);
@@ -2368,7 +2368,13 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       if (btn && !btn.classList.contains('btn-save-success')) {
         const defTxt = btn.dataset.origHtml || btn.innerHTML;
         btn.classList.remove('btn-is-saving'); btn.disabled = true; btn.classList.add('btn-save-success'); btn.textContent = '✅ DATA BERHASIL DISIMPAN';
-        setTimeout(() => { btn.classList.remove('btn-save-success'); btn.disabled = false; btn.innerHTML = defTxt; delete btn.dataset.origHtml; resetPanelUniversal(panel); }, 3000);
+        setTimeout(() => {
+          btn.classList.remove('btn-save-success');
+          btn.innerHTML = defTxt;
+          delete btn.dataset.origHtml;
+          btn.disabled = (panel && panel.id === 'div-panel-print'); // Tetap disabled untuk Print sampai PO baru diisi
+          resetPanelUniversal(panel);
+        }, 3000);
       }
     };
 
@@ -2479,11 +2485,20 @@ function playDivStagger(panelIdOrEl) {
       }
       if (divKey === 'print') {
         if (typeof setPrintSkeleton === 'function') setPrintSkeleton(false);
+        if (typeof divPhotos === 'object') divPhotos.print = [];
+        const fileInp = document.getElementById('pr-file');
+        if (fileInp) fileInp.value = '';
+        const prPrev = document.getElementById('pr-preview');
+        if (prPrev) prPrev.innerHTML = '';
+        const prMeta = document.getElementById('pr-meta');
+        if (prMeta) prMeta.textContent = '';
         const fnEl = document.getElementById('pr-file-name');
         if (fnEl) {
           fnEl.textContent = '-- Tidak ada file yang dipilih.. --';
           fnEl.classList.remove('has-file');
         }
+        const prOp = document.getElementById('pr-operator');
+        if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username || '';
         if (typeof updatePrPanjangUnit === 'function') updatePrPanjangUnit();
         if (typeof validatePrintForm === 'function') validatePrintForm();
       }
@@ -2497,7 +2512,7 @@ function playDivStagger(panelIdOrEl) {
       panel.classList.remove('form-reset-flash'); void panel.offsetWidth; panel.classList.add('form-reset-flash');
       if (typeof playDivStagger === 'function') playDivStagger(panelId);
     }
-
+    
     function updateSidebarClock() {
       const timeEl = document.getElementById('sidebar-clock-time'), dateEl = document.getElementById('sidebar-clock-date');
       if (!timeEl || !dateEl) return;
