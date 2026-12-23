@@ -922,6 +922,39 @@ select.cs-native-hidden { display:none !important; }
     }
     .pin-ovr-btn-ok:disabled { opacity: 0.6; cursor: wait; }
 
+        /* ===== ANIMASI PIN SALAH (GOYANG + MERAH) ===== */
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px); }
+      36% { transform: translateX(10px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(7px); }
+      90% { transform: translateX(-3px); }
+    }
+    .pin-ovr-card.is-error {
+      border-color: rgba(239, 68, 68, 0.85) !important;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 38px rgba(239, 68, 68, 0.45),
+        inset 0 1px 0 rgba(254, 202, 202, 0.25) !important;
+      animation: pinShake 0.42s ease;
+    }
+    .pin-ovr-card.is-error .pin-ovr-lock-wrap {
+      border-color: rgba(239, 68, 68, 0.8);
+      background: rgba(239, 68, 68, 0.22);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.5);
+    }
+    .pin-ovr-card.is-error .pin-ovr-box {
+      border-color: rgba(239, 68, 68, 0.8);
+      color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .pin-ovr-card.is-error .pin-ovr-err {
+      color: #f87171;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
         /* ===== TAB SETTINGS (GALAXY GLASSMORPHISM) ===== */
     .set-id-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -1722,10 +1755,10 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-    <!-- MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM) -->
+      <!-- MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM - AUTO VERIFY) -->
   <div id="pin-ovr-modal" class="pin-ovr-overlay" onclick="if(event.target===this) closePinOverrideModal()">
-    <div class="pin-ovr-card">
-      <div class="pin-ovr-lock-wrap">🔐</div>
+    <div class="pin-ovr-card" id="pin-ovr-card">
+      <div class="pin-ovr-lock-wrap" id="pin-ovr-lock-icon">🔐</div>
       <div class="pin-ovr-title">Verifikasi PIN Override</div>
       <div class="pin-ovr-sub">Masukkan 2 huruf inisial & 4 angka PIN Anda</div>
       <div class="pin-ovr-boxes">
@@ -1738,10 +1771,6 @@ select.cs-native-hidden { display:none !important; }
         <input type="text" id="pin-b5" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
       </div>
       <div class="pin-ovr-err" id="pin-ovr-err"></div>
-      <div class="pin-ovr-actions">
-        <button type="button" class="pin-ovr-btn-cancel" onclick="closePinOverrideModal()">Batal</button>
-        <button type="button" class="pin-ovr-btn-ok" id="pin-ovr-submit" onclick="submitPinOverride()">Buka Akses</button>
-      </div>
     </div>
   </div>
 
@@ -2902,28 +2931,58 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       openPinOverrideModal();
     }
 
-    function openPinOverrideModal() {
-      const modal = document.getElementById('pin-ovr-modal');
-      const err = document.getElementById('pin-ovr-err');
-      if (err) err.textContent = '';
+        let isVerifyingPinOvr = false;
+
+    function clearPinBoxesAndFocus() {
       for (let i = 0; i < 6; i++) {
         const el = document.getElementById('pin-b' + i);
-        if (el) {
-          el.value = '';
-          el.oninput = () => {
-            el.value = (i < 2)
-              ? el.value.toUpperCase().replace(/[^A-Z]/g, '')
-              : el.value.replace(/[^0-9]/g, '');
-            if (el.value && i < 5) document.getElementById('pin-b' + (i + 1))?.focus();
-          };
-          el.onkeydown = (e) => {
-            if (e.key === 'Backspace' && !el.value && i > 0) {
-              document.getElementById('pin-b' + (i - 1))?.focus();
-            } else if (e.key === 'Enter') {
-              submitPinOverride();
-            }
-          };
-        }
+        if (el) el.value = '';
+      }
+      setTimeout(() => document.getElementById('pin-b0')?.focus(), 40);
+    }
+
+    function openPinOverrideModal() {
+      const modal = document.getElementById('pin-ovr-modal');
+      const card = document.getElementById('pin-ovr-card');
+      const err = document.getElementById('pin-ovr-err');
+      isVerifyingPinOvr = false;
+      if (card) card.classList.remove('is-error');
+      if (err) err.textContent = '';
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById('pin-b' + i);
+        if (!el) continue;
+        el.value = '';
+        el.oninput = () => {
+          el.value = (i < 2)
+            ? el.value.toUpperCase().replace(/[^A-Z]/g, '')
+            : el.value.replace(/[^0-9]/g, '');
+
+          // Normalkan warna merah saat user mulai mengetik ulang
+          if (card?.classList.contains('is-error')) {
+            card.classList.remove('is-error');
+            if (err) err.textContent = '';
+          }
+
+          if (el.value && i < 5) {
+            document.getElementById('pin-b' + (i + 1))?.focus();
+          }
+
+          // Otomatis cek PIN begitu kotak ke-6 terisi
+          const fullPin = [0, 1, 2, 3, 4, 5]
+            .map(k => (document.getElementById('pin-b' + k)?.value || '').trim())
+            .join('');
+          if (fullPin.length === 6 && !isVerifyingPinOvr) {
+            submitPinOverride();
+          }
+        };
+        el.onkeydown = (e) => {
+          if (e.key === 'Backspace' && !el.value && i > 0) {
+            document.getElementById('pin-b' + (i - 1))?.focus();
+          } else if (e.key === 'Enter') {
+            submitPinOverride();
+          }
+        };
       }
       modal?.classList.add('show');
       setTimeout(() => document.getElementById('pin-b0')?.focus(), 80);
@@ -2931,20 +2990,27 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     function closePinOverrideModal() {
       document.getElementById('pin-ovr-modal')?.classList.remove('show');
+      document.getElementById('pin-ovr-card')?.classList.remove('is-error');
+      isVerifyingPinOvr = false;
       pendingOvrDivKey = null;
       pendingOvrBtnEl = null;
     }
 
-        async function submitPinOverride() {
-      const pin = [0, 1, 2, 3, 4, 5].map(i => (document.getElementById('pin-b' + i)?.value || '').trim()).join('');
+    async function submitPinOverride() {
+      const pin = [0, 1, 2, 3, 4, 5]
+        .map(i => (document.getElementById('pin-b' + i)?.value || '').trim())
+        .join('');
+      const card = document.getElementById('pin-ovr-card');
       const errEl = document.getElementById('pin-ovr-err');
-      const btnOk = document.getElementById('pin-ovr-submit');
-      if (pin.length < 6) {
-        if (errEl) errEl.textContent = 'Lengkapi 2 huruf inisial dan 4 angka PIN.';
-        return;
-      }
-      if (errEl) errEl.textContent = '';
-      if (btnOk) { btnOk.disabled = true; btnOk.textContent = 'Memeriksa...'; }
+      if (pin.length < 6 || isVerifyingPinOvr) return;
+
+      isVerifyingPinOvr = true;
+      if (errEl) errEl.textContent = 'Memeriksa PIN...';
+
+      // Amankan target ke variabel lokal agar tidak ter-reset saat modal ditutup
+      const targetDivKey = pendingOvrDivKey;
+      const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
+
       try {
         const res = await callApi({
           action: 'verifyOverridePin',
@@ -2952,24 +3018,38 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           namaUser: currentUser?.nama || '',
           pin: pin
         });
-        if (res.ok && pendingOvrDivKey) {
-          divOverrideAllowed[pendingOvrDivKey] = true;
-          if (pendingOvrBtnEl) {
-            pendingOvrBtnEl.classList.add('is-unlocked');
-            pendingOvrBtnEl.textContent = '🔓';
+
+        if (res.ok && targetDivKey) {
+          divOverrideAllowed[targetDivKey] = true;
+          if (targetBtnEl) {
+            targetBtnEl.classList.add('is-unlocked');
+            targetBtnEl.textContent = '🔓';
           }
           const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
-          if (typeof showAlert === 'function' && alertMap[pendingOvrDivKey]) {
-            showAlert(alertMap[pendingOvrDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
+          if (typeof showAlert === 'function' && alertMap[targetDivKey]) {
+            showAlert(alertMap[targetDivKey], '🔓 Akses dibuka! Silakan edit / input data PO. Gembok akan otomatis terkunci setelah simpan atau pindah tab.', true);
           }
           closePinOverrideModal();
-        } else if (errEl) {
-          errEl.textContent = res.message || 'PIN tidak sesuai.';
+        } else {
+          // PIN SALAH: goyang + merah + kosongkan kembali
+          if (card) {
+            card.classList.remove('is-error');
+            void card.offsetWidth;
+            card.classList.add('is-error');
+          }
+          if (errEl) errEl.textContent = 'PIN SALAH';
+          setTimeout(() => {
+            clearPinBoxesAndFocus();
+            isVerifyingPinOvr = false;
+          }, 550);
         }
       } catch (e) {
-        if (errEl) errEl.textContent = 'Gagal memverifikasi PIN ke server.';
-      } finally {
-        if (btnOk) { btnOk.disabled = false; btnOk.textContent = 'Buka Akses'; }
+        if (card) card.classList.add('is-error');
+        if (errEl) errEl.textContent = 'GAGAL CEK PIN';
+        setTimeout(() => {
+          clearPinBoxesAndFocus();
+          isVerifyingPinOvr = false;
+        }, 550);
       }
     }
 
