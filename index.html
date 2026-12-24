@@ -1434,6 +1434,163 @@ select.cs-native-hidden { display:none !important; }
   }
 }
 
+    /* Input MULAI BEKERJA dengan ikon kalender */
+.kd-date-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.kd-date-wrap input {
+  width: 100%;
+  padding-right: 38px !important;
+  cursor: pointer;
+}
+.kd-date-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #38bdf8;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.kd-date-icon:hover {
+  background: rgba(56, 189, 248, 0.15);
+  transform: translateY(-50%) scale(1.06);
+}
+
+/* Popover Kalender Kustom Latar Solid (Dark Theme) */
+.kd-cal-popover {
+  position: fixed;
+  z-index: 99999;
+  width: 278px;
+  background: #0f172a; /* latar solid */
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
+  padding: 12px;
+  color: #e2e8f0;
+  font-family: inherit;
+  user-select: none;
+  display: none;
+}
+.kd-cal-popover.show {
+  display: block;
+}
+.kd-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.kd-cal-nav {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.kd-cal-nav:hover {
+  background: #334155;
+  border-color: #38bdf8;
+}
+.kd-cal-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kd-cal-title select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+.kd-cal-weekdays,
+.kd-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.kd-cal-weekdays div {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 4px 0;
+}
+.kd-cal-day {
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.kd-cal-day:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+.kd-cal-day.is-other {
+  color: #475569;
+}
+.kd-cal-day.is-today {
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+}
+.kd-cal-day.is-selected {
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: #ffffff;
+  font-weight: 800;
+  border: none;
+}
+.kd-cal-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+.kd-cal-foot button {
+  background: transparent;
+  border: none;
+  color: #38bdf8;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.kd-cal-foot button:hover {
+  background: rgba(56, 189, 248, 0.15);
+}
+.kd-cal-foot button.is-clear {
+  color: #f87171;
+}
+.kd-cal-foot button.is-clear:hover {
+  background: rgba(248, 113, 113, 0.15);
+}
+
   </style>
 </head>
 <body>
@@ -3937,33 +4094,147 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       reader.readAsDataURL(file);
     }
 
-    function openKdCalendar(textInput) {
-      let picker = document.getElementById('kd-hidden-date-picker');
-      if (!picker) {
-        picker = document.createElement('input');
-        picker.type = 'date';
-        picker.id = 'kd-hidden-date-picker';
-        picker.style.position = 'fixed';
-        picker.style.opacity = '0';
-        picker.style.pointerEvents = 'none';
-        picker.style.colorScheme = 'dark';
-        document.body.appendChild(picker);
-      }
-      picker.onchange = function() {
-        if (!this.value) return;
-        const [y, m, d] = this.value.split('-');
-        textInput.value = `${d}-${m}-${y}`;
-      };
-      const cur = _kdCleanDash(textInput.value);
-      if (/^\d{2}-\d{2}-\d{4}$/.test(cur)) {
-        const [d, m, y] = cur.split('-');
-        picker.value = `${y}-${m}-${d}`;
-      }
-      if (picker.showPicker) picker.showPicker();
-      else picker.click();
+        let _kdCalTarget = null;
+    let _kdCalYear = new Date().getFullYear();
+    let _kdCalMonth = new Date().getMonth();
+
+    function _kdEnsureCalPopover() {
+      let pop = document.getElementById('kd-cal-popover');
+      if (pop) return pop;
+      pop = document.createElement('div');
+      pop.id = 'kd-cal-popover';
+      pop.className = 'kd-cal-popover';
+      pop.addEventListener('click', (e) => e.stopPropagation());
+      document.body.appendChild(pop);
+
+      document.addEventListener('click', () => {
+        pop.classList.remove('show');
+      });
+      return pop;
     }
 
-            function _kdRenderSkeleton() {
+    function _kdRenderCalendar() {
+      const pop = _kdEnsureCalPopover();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const curYear = new Date().getFullYear();
+      const years = [];
+      for (let y = curYear + 2; y >= 1980; y--) years.push(y);
+
+      const selectedStr = _kdCalTarget ? _kdCleanDash(_kdCalTarget.value) : '';
+      let selD = null, selM = null, selY = null;
+      if (/^\d{2}-\d{2}-\d{4}$/.test(selectedStr)) {
+        const parts = selectedStr.split('-').map(Number);
+        selD = parts[0]; selM = parts[1] - 1; selY = parts[2];
+      }
+
+      const today = new Date();
+      const firstDay = new Date(_kdCalYear, _kdCalMonth, 1).getDay(); // 0 = Min
+      const startOffset = (firstDay + 6) % 7; // Mulai dari Senin
+      const daysInMonth = new Date(_kdCalYear, _kdCalMonth + 1, 0).getDate();
+      const prevDays = new Date(_kdCalYear, _kdCalMonth, 0).getDate();
+
+      let daysHtml = '';
+      for (let i = startOffset - 1; i >= 0; i--) {
+        daysHtml += `<button type="button" class="kd-cal-day is-other" onclick="_kdShiftCalMonth(-1)">${prevDays - i}</button>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today.getDate() && _kdCalMonth === today.getMonth() && _kdCalYear === today.getFullYear();
+        const isSel = d === selD && _kdCalMonth === selM && _kdCalYear === selY;
+        const cls = ['kd-cal-day', isToday ? 'is-today' : '', isSel ? 'is-selected' : ''].join(' ').trim();
+        daysHtml += `<button type="button" class="${cls}" onclick="_kdPickCalDate(${d})">${d}</button>`;
+      }
+      const totalCells = startOffset + daysInMonth;
+      const remain = (7 - (totalCells % 7)) % 7;
+      for (let i = 1; i <= remain; i++) {
+        daysHtml += `<button type="button" class="kd-cal-day is-other" onclick="_kdShiftCalMonth(1)">${i}</button>`;
+      }
+
+      pop.innerHTML = `
+        <div class="kd-cal-head">
+          <button type="button" class="kd-cal-nav" onclick="_kdShiftCalMonth(-1)">&#8249;</button>
+          <div class="kd-cal-title">
+            <select onchange="_kdSetCalMonth(this.value)">
+              ${months.map((m, i) => `<option value="${i}" ${i === _kdCalMonth ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <select onchange="_kdSetCalYear(this.value)">
+              ${years.map(y => `<option value="${y}" ${y === _kdCalYear ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+          </div>
+          <button type="button" class="kd-cal-nav" onclick="_kdShiftCalMonth(1)">&#8250;</button>
+        </div>
+        <div class="kd-cal-weekdays">
+          <div>Sn</div><div>Sl</div><div>Rb</div><div>Km</div><div>Jm</div><div>Sb</div><div>Mg</div>
+        </div>
+        <div class="kd-cal-days">${daysHtml}</div>
+        <div class="kd-cal-foot">
+          <button type="button" class="is-clear" onclick="_kdClearCalDate()">Hapus</button>
+          <button type="button" onclick="_kdPickToday()">Hari Ini</button>
+        </div>
+      `;
+    }
+
+    function _kdShiftCalMonth(delta) {
+      _kdCalMonth += delta;
+      if (_kdCalMonth < 0) { _kdCalMonth = 11; _kdCalYear--; }
+      if (_kdCalMonth > 11) { _kdCalMonth = 0; _kdCalYear++; }
+      _kdRenderCalendar();
+    }
+    function _kdSetCalMonth(m) { _kdCalMonth = Number(m); _kdRenderCalendar(); }
+    function _kdSetCalYear(y) { _kdCalYear = Number(y); _kdRenderCalendar(); }
+
+    function _kdPickCalDate(day) {
+      if (!_kdCalTarget) return;
+      const dd = String(day).padStart(2, '0');
+      const mm = String(_kdCalMonth + 1).padStart(2, '0');
+      _kdCalTarget.value = `${dd}-${mm}-${_kdCalYear}`;
+      _kdEnsureCalPopover().classList.remove('show');
+    }
+    function _kdPickToday() {
+      const t = new Date();
+      _kdCalYear = t.getFullYear();
+      _kdCalMonth = t.getMonth();
+      _kdPickCalDate(t.getDate());
+    }
+    function _kdClearCalDate() {
+      if (_kdCalTarget) _kdCalTarget.value = '';
+      _kdEnsureCalPopover().classList.remove('show');
+    }
+
+    function openKdCalendar(textInput, ev) {
+      if (ev) ev.stopPropagation();
+      _kdCalTarget = textInput;
+      const cur = _kdCleanDash(textInput.value);
+      if (/^\d{2}-\d{2}-\d{4}$/.test(cur)) {
+        const [, m, y] = cur.split('-').map(Number);
+        _kdCalMonth = m - 1;
+        _kdCalYear = y;
+      } else {
+        const now = new Date();
+        _kdCalMonth = now.getMonth();
+        _kdCalYear = now.getFullYear();
+      }
+
+      const pop = _kdEnsureCalPopover();
+      _kdRenderCalendar();
+      pop.classList.add('show');
+
+      // Posisikan tepat di bawah/atas input agar tidak keluar layar
+      const rect = textInput.getBoundingClientRect();
+      const popH = pop.offsetHeight || 310;
+      const popW = pop.offsetWidth || 278;
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 10) {
+        top = Math.max(10, rect.top - popH - 8);
+      }
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 10) {
+        left = Math.max(10, window.innerWidth - popW - 10);
+      }
+      pop.style.top = top + 'px';
+      pop.style.left = left + 'px';
+    }
+
+    function _kdRenderSkeleton() {
       const fields = Array.from({ length: 14 }, () => `
         <div class="kd-skel-item">
           <div class="kd-skel-label"></div>
@@ -4056,10 +4327,20 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             </select></div>`;
         }
 
-        // MULAI BEKERJA (Kolom L) -> Kalender tema gelap
+        // MULAI BEKERJA (Kolom L) -> Ikon + Kalender Kustom Latar Solid
         if (key.includes('MULAI BEKERJA')) {
           return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
-            <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="dd-mm-yyy" readonly onclick="openKdCalendar(this)" style="cursor:pointer;" /></div>`;
+            <div class="kd-date-wrap">
+              <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="dd-mm-yyyy" readonly onclick="openKdCalendar(this, event)" />
+              <span class="kd-date-icon" title="Pilih Tanggal" onclick="openKdCalendar(this.previousElementSibling, event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+            </div></div>`;
         }
 
         // FOTO (Kolom O) -> Upload ke Drive + Tampilan GANTI FOTO jika sudah ada (ungu-cyan)
