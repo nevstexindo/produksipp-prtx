@@ -332,12 +332,13 @@ body.login-busy * {
     .mp-view-wrap { position:relative; flex-shrink:0; }
     .mp-view-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:12px; border:1px solid rgba(148,163,184,0.24); background:rgba(9,14,34,0.72); color:#e2e8f0; font-size:0.74rem; font-weight:700; letter-spacing:0.4px; cursor:pointer; transition:all 0.2s ease; white-space:nowrap; }
     .mp-view-btn:hover, .mp-view-btn.active { border-color:#38bdf8; color:#7dd3fc; box-shadow:0 0 12px rgba(56,189,248,0.25); }
-    .mp-view-popover { position:absolute; top:calc(100% + 8px); right:0; width:225px; background:#0f172a; border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:12px; box-shadow:0 16px 36px rgba(0,0,0,0.55); z-index:60; display:none; flex-direction:column; gap:10px; }
+    .mp-view-popover { position:absolute; top:calc(100% + 8px); right:0; width:260px; background:#0f172a; border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:12px; box-shadow:0 16px 36px rgba(0,0,0,0.55); z-index:60; display:none; flex-direction:column; gap:10px; }
     .mp-view-popover.show { display:flex; }
     .mp-vp-lbl { font-size:0.62rem; font-weight:800; color:#94a3b8; letter-spacing:0.7px; margin-bottom:5px; }
-    .mp-vp-row { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .mp-vp-row { display:flex; gap:5px; flex-wrap:nowrap; }
+    .mp-vp-row .mp-vp-opt { flex:1; white-space:nowrap; }
     .mp-vp-stages { display:flex; flex-wrap:wrap; gap:5px; }
-    .mp-vp-opt { padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); background:rgba(30,41,59,0.75); color:#cbd5e1; font-size:0.66rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:all 0.15s ease; }
+    .mp-vp-opt { padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); background:rgba(30,41,59,0.75); color:#cbd5e1; font-size:0.66rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:all 0.15s ease; white-space:nowrap; }
     .mp-vp-opt:hover { border-color:rgba(148,163,184,0.55); color:#fff; }
     .mp-vp-opt.active { background:linear-gradient(90deg,rgba(168,85,247,0.35),rgba(56,189,248,0.35)); border-color:#38bdf8; color:#fff; }
     .mp-vp-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
@@ -355,6 +356,10 @@ body.login-busy * {
     .order-list.view-compact .ord-v2:hover .ord-v2-po { max-height:28px; opacity:1; margin-top:4px !important; }
     .order-list.view-compact .ord-v2:hover .ord-v2-specs-row { max-height:60px; opacity:1; margin-top:8px !important; }
     .order-list.view-compact .stepper { display:none !important; }
+    .ord-compact-dl { display:none; }
+    .order-list.view-compact .ord-compact-dl { display:inline-flex; align-items:center; gap:6px; margin-left:6px; font-size:0.78rem; font-weight:700; color:#f87171; opacity:1; max-width:220px; transform:translateY(0); overflow:hidden; white-space:nowrap; transition:opacity 0.18s ease,transform 0.24s ease,max-width 0.22s ease; }
+    .order-list.view-compact .ord-compact-dl .dl-sep { color:#64748b; font-weight:600; }
+    .order-list.view-compact .ord-v2:hover .ord-compact-dl { opacity:0; transform:translateY(14px); max-width:0; margin-left:0; }
     .ord-stage-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.62rem; font-weight:800; letter-spacing:0.3px; margin-left:6px; }
     .ord-stage-pill.print { background:rgba(14,165,233,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
     .ord-stage-pill.press { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(52,211,153,0.45); }
@@ -3357,7 +3362,7 @@ function handleLogout() {
         const stBayar = String(o.statusBayar || '').toUpperCase().trim();
         const payBadgeHtml = (stBayar.includes('LUNAS') && !stBayar.includes('BELUM')) ? `<span class="ord-pay-badge lunas">LUNAS</span>` : stBayar === 'DP' ? `<span class="ord-pay-badge dp">DP ${o.dpNominal ? 'Rp ' + Number(o.dpNominal).toLocaleString('id-ID') : 'Rp 0'}</span>` : `<span class="ord-pay-badge belum">BELUM LUNAS</span>`;
         const stagePillHtml = (!o.isSelesai && currentOrderView === 'compact')
-          ? `<span class="ord-stage-pill ${activeStage.toLowerCase()}">${activeStage}</span>`
+          ? `<span class="ord-stage-pill ${activeStage.toLowerCase()}">${activeStage}</span><span class="ord-compact-dl"><span class="dl-sep">|</span>Deadline: ${o.deadline||'-'}</span>`
           : '';
         const safeNoOrder = String(o.noOrder || '').trim();
         // Animasi stagger cascade (hanya jalan jika skipAnim = false)
