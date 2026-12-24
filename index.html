@@ -1885,6 +1885,21 @@ select.cs-native-hidden { display:none !important; }
 .lkp-stamp{position:absolute;top:8px;right:10px;padding:1.5px 6px;border-radius:4px;font-size:8px;font-weight:900;letter-spacing:.8px;transform:rotate(-10deg) scale(1);border:1.5px solid currentColor;opacity:.92;pointer-events:none;animation:lkpStampIn .35s cubic-bezier(.22,1.4,.36,1) both}
 .lkp-page.pdf-mode .lkp-stamp{animation:none!important;transform:none!important;top:6px!important;right:8px!important;opacity:1!important}
 
+    @keyframes ordStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.ord-v2.ord-stagger {
+  opacity: 0;
+  animation: ordStaggerIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
   </style>
 </head>
 <body>
@@ -3064,16 +3079,50 @@ function handleLogout() {
       document.getElementById('bar-telat').style.width = `${(tJml/totalBar)*100}%`;
     }
 
-    async function loadMonitoringOrders() {
+    async function loadMonitoringOrders(forceRefresh = false) {
       const box = document.getElementById('order-list-container');
-      if (box) box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>';
+      const CACHE_KEY = 'prontex_orders_cache_v1';
+      let hasCache = false;
+
+      // 1. Tampilkan data dari cache localStorage terlebih dahulu (instan 0 detik)
+      if (!forceRefresh) {
+        try {
+          const cachedRaw = localStorage.getItem(CACHE_KEY);
+          if (cachedRaw) {
+            const cachedOrders = JSON.parse(cachedRaw);
+            if (Array.isArray(cachedOrders) && cachedOrders.length > 0) {
+              allOrders = cachedOrders;
+              renderOrderList();
+              hasCache = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Hanya tampilkan tulisan "Memuat data order..." jika belum ada cache sama sekali
+      if (!hasCache && box) {
+        box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>';
+      }
+
+      // 3. Tetap ambil data terbaru dari server di belakang layar
       try {
         const res = await callApi({ action: 'getOrders' });
-        if (res.ok) { allOrders = res.orders || []; renderOrderList(); }
-        else if (box) box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat order.'}</div>`;
-      } catch (e) { if (box) box.innerHTML = '<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">Gagal terhubung ke server API.</div>'; }
+        if (res.ok) {
+          allOrders = res.orders || [];
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(allOrders));
+          } catch (e) {}
+          renderOrderList();
+        } else if (!hasCache && box) {
+          box.innerHTML = `<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">${res.message || 'Gagal memuat order.'}</div>`;
+        }
+      } catch (e) {
+        if (!hasCache && box) {
+          box.innerHTML = '<div style="text-align:center; padding:20px; color:#fca5a5; font-size:0.82rem;">Gagal terhubung ke server API.</div>';
+        }
+      }
     }
-
+    
     function renderOrderList() {
       const box = document.getElementById('order-list-container');
       if (!box) return;
@@ -3090,7 +3139,7 @@ function handleLogout() {
         return;
       }
       const stageClassMap = { PRINT:'st-print', PRESS:'st-press', CUT:'st-cut', QC:'st-qc' };
-      box.innerHTML = filtered.map(o => {
+      box.innerHTML = filtered.map((o, cardIdx) => {
         const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
         let stages = prodType.includes('CUT') ? ['PRINT','PRESS','CUT','QC'] : prodType === 'PRINT' ? ['PRINT','QC'] : ['PRINT','PRESS','QC'];
 
@@ -3114,7 +3163,9 @@ function handleLogout() {
         const stBayar = String(o.statusBayar || '').toUpperCase().trim();
         const payBadgeHtml = (stBayar.includes('LUNAS') && !stBayar.includes('BELUM')) ? `<span class="ord-pay-badge lunas">LUNAS</span>` : stBayar === 'DP' ? `<span class="ord-pay-badge dp">DP ${o.dpNominal ? 'Rp ' + Number(o.dpNominal).toLocaleString('id-ID') : 'Rp 0'}</span>` : `<span class="ord-pay-badge belum">BELUM LUNAS</span>`;
         const safeNoOrder = String(o.noOrder || '').trim();
-        return `<div class="ord-v2 ${o.isSelesai?'done':(o.isTelat?'late':'')}" data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
+        // Animasi stagger cascade (maksimal delay 450ms agar kartu paling bawah tidak terlalu lama muncul)
+        const staggerDelay = Math.min(cardIdx * 45, 450);
+        return `<div class="ord-v2 ord-stagger ${o.isSelesai?'done':(o.isTelat?'late':'')}" style="animation-delay:${staggerDelay}ms" data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
           <div class="ord-v2-top"><div><div class="ord-v2-name">${String(o.nama||o.namaCustomer||'-').toUpperCase()} — ${String(o.namaOrder||'-').toUpperCase()}</div><div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder||'-'}</strong> ${o.tglOrder?'• '+o.tglOrder:''}</div></div></div>
           <div class="ord-v2-specs-row"><div class="ord-v2-specs"><span>Kertas: <strong>${o.panjang||0} M</strong></span><span>Kain: <strong>${o.berat||0} KG</strong></span><span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f472b6;">Deadline: ${o.deadline||'-'}</span></div>${payBadgeHtml}</div>
           <div class="stepper">${stepperHtml}</div>
