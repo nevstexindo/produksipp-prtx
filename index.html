@@ -117,7 +117,7 @@
 .cal-popover, #cal-popover {
   display:none;
   position:absolute;
-  top:calc(100%  8px);
+  top:calc(100% + 8px);
   right:0;
   width:520px;
   max-width:calc(100vw - 24px);
@@ -279,7 +279,7 @@ div:has(> .g-select.open), .form-group:has(.g-select.open), .cs-field:has(.g-sel
 .g-select-trigger.is-placeholder { color:rgba(148,163,184,0.55); font-style:italic; }
 .g-select-trigger::after { content:'▾'; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#67e8f9; font-size:0.9rem; transition:transform 0.2s; }
 .g-select.open .g-select-trigger::after { transform:translateY(-50%) rotate(180deg); }
-.g-select .g-select-menu, .g-select .g-select-list, .g-select .g-select-options { position:absolute !important; top:calc(100%  6px); left:0; right:0; max-height:220px; overflow-y:auto; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid #1e3a5f !important; border-radius:12px !important; padding:6px; box-shadow:0 16px 36px rgba(0,0,0,0.95) !important; z-index:999999 !important; display:none; opacity:1 !important; visibility:hidden; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; }
+.g-select .g-select-menu, .g-select .g-select-list, .g-select .g-select-options { position:absolute !important; top:calc(100% + 6px); left:0; right:0; max-height:220px; overflow-y:auto; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid #1e3a5f !important; border-radius:12px !important; padding:6px; box-shadow:0 16px 36px rgba(0,0,0,0.95) !important; z-index:999999 !important; display:none; opacity:1 !important; visibility:hidden; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; }
 .g-select.open .g-select-menu, .g-select.open .g-select-list, .g-select.open .g-select-options { display:block !important; opacity:1 !important; visibility:visible !important; }
 .g-option { padding:9px 11px; border-radius:9px; font-size:0.88rem; color:#f8fafc; cursor:pointer; transition:0.15s; }
 .g-option:hover { background:linear-gradient(90deg,rgba(124,58,237,0.42),rgba(6,182,212,0.28)); }
@@ -2427,6 +2427,7 @@ select.cs-native-hidden { display:none !important; }
         <div id="set-alert" class="alert"></div>
       </div>
     </div>
+  </div>
 
   <div id="warn-modal" class="warn-overlay" onclick="if(event.target===this) closeWarnModal()">
     <div class="warn-box">
@@ -3917,7 +3918,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const btn = document.getElementById('btn-save-settings');
       if (!btn) return;
       btn.disabled = false;
-      btn.classList.remove('is-saving', 'is-saved', 'success');
+      btn.classList.remove('btn-is-saving', 'btn-save-success', 'is-saving', 'is-saved', 'success');
       btn.innerHTML = '💾 Simpan Pengaturan User';
     }
     
@@ -4152,28 +4153,34 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
       const btn = document.getElementById('btn-save-settings');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'saveUserSettings',
-        idKaryawan: u.idKaryawan,
-        namaKaryawanLama: u.namaKaryawan || u.nama,
-        namaUser: newNama,
-        pin: newPin,
-        roles: roles,
-        accessList: accessList,
-        status: setCurrentStatus,
-        notifTelegram: setCurrentNotif
-      });
-      if (res.ok) {
-        u.nama = newNama;
-        u.namaKaryawan = newNama;
-        u.pin = newPin;
-        u.role = roles.join(', ');
-        u.access = accessList.join(', ');
-        u.status = setCurrentStatus;
-        u.notifTelegram = setCurrentNotif;
-        resetSettingsForm(null);
+      try {
+        const res = await callApi({
+          action: 'saveUserSettings',
+          idKaryawan: u.idKaryawan,
+          namaKaryawanLama: u.namaKaryawan || u.nama,
+          namaUser: newNama,
+          pin: newPin,
+          roles: roles,
+          accessList: accessList,
+          status: setCurrentStatus,
+          notifTelegram: setCurrentNotif
+        });
+        if (res.ok) {
+          u.nama = newNama;
+          u.namaKaryawan = newNama;
+          u.pin = newPin;
+          u.role = roles.join(', ');
+          u.access = accessList.join(', ');
+          u.status = setCurrentStatus;
+          u.notifTelegram = setCurrentNotif;
+          resetSettingsForm(null);
+        }
+        showAlert('set-alert', res.message || 'Tersimpan.', res.ok);
+      } catch (err) {
+        showAlert('set-alert', 'Gagal terhubung ke server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
       }
-      showAlert('set-alert', res.message || 'Tersimpan.', res.ok);
     }
 
     function applyKdGenderButtons(genderVal) {
@@ -4882,24 +4889,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         applyKdGenderButtons(currentKdGender);
       }
     }
-
-    function closeKaryawanDetailModal() {
-      document.getElementById('karyawan-detail-modal')?.classList.remove('show');
-    }
-
-    function _triggerSettingsStagger() {
-      const panel = document.getElementById('tab-settings');
-      if (!panel) return;
-      const items = panel.querySelectorAll('.settings-card, .form-group, .access-group, .access-row, .set-row, .set-grid > div, .btn-group');
-      const targets = items.length ? items : Array.from(panel.children);
-      targets.forEach((el, idx) => {
-        el.classList.remove('kd-cascade-in');
-        el.style.animationDelay = '';
-        void el.offsetWidth; // paksa reflow agar animasi ulang dari awal
-        el.style.animationDelay = `${idx * 35}ms`;
-        el.classList.add('kd-cascade-in');
-      });
-    }
     
     function closeKaryawanDetailModal() {
       document.getElementById('karyawan-detail-modal')?.classList.remove('show');
@@ -4961,12 +4950,12 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         action: 'uploadLogProduksi',
         nomorOrder: po,
         stage: 'PRESS',
-        kain1: document.getElementById('press-kain-1')?.value || '',
-        berat1: document.getElementById('press-berat-1')?.value || '',
-        kain2: document.getElementById('press-kain-2')?.value || '',
-        berat2: document.getElementById('press-berat-2')?.value || '',
-        kain3: document.getElementById('press-kain-3')?.value || '',
-        berat3: document.getElementById('press-berat-3')?.value || '',
+        kain1: document.getElementById('hs-kain-1')?.value || '',
+        berat1: document.getElementById('hs-berat-1')?.value || '',
+        kain2: document.getElementById('hs-kain-2')?.value || '',
+        berat2: document.getElementById('hs-berat-2')?.value || '',
+        kain3: document.getElementById('hs-kain-3')?.value || '',
+        berat3: document.getElementById('hs-berat-3')?.value || '',
         photos: divPhotos.press,
         operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : ''),
         allowOverwrite: !!divOverrideAllowed.press
