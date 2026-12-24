@@ -4416,12 +4416,17 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       });
       if (!detail['GENDER']) detail['GENDER'] = clickedGender;
 
-      // Munculkan popup loading logo Prontex tanpa mengubah teks tombol ikon
+            // Munculkan popup loading logo Prontex (kirim null agar teks tombol ikon tidak berubah)
       const btnMale = document.getElementById('kd-btn-save-male');
       const btnFemale = document.getElementById('kd-btn-save-female');
       if (btnMale) btnMale.disabled = true;
       if (btnFemale) btnFemale.disabled = true;
-      document.getElementById('prtx-save-overlay')?.classList.add('show');
+      if (typeof setGlobalSaveLoading === 'function') {
+        setGlobalSaveLoading(null, true);
+      } else {
+        const ov = document.getElementById('prtx-save-overlay');
+        if (ov) { ov.style.display = 'flex'; ov.classList.add('show'); }
+      }
 
       try {
         const res = await callApi({
@@ -4448,7 +4453,12 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         }
       } finally {
         // Matikan popup loading logo Prontex & kembalikan status tombol
-        document.getElementById('prtx-save-overlay')?.classList.remove('show');
+        if (typeof setGlobalSaveLoading === 'function') {
+          setGlobalSaveLoading(null, false);
+        } else {
+          const ov = document.getElementById('prtx-save-overlay');
+          if (ov) { ov.classList.remove('show'); ov.style.display = 'none'; }
+        }
         applyKdGenderButtons(currentKdGender);
       }
     }
