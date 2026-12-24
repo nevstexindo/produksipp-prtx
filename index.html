@@ -4062,7 +4062,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="dd-mm-yyy" readonly onclick="openKdCalendar(this)" style="cursor:pointer;" /></div>`;
         }
 
-        // FOTO (Kolom O) -> Upload ke Drive + Tampilan PILIH FILE seragam (ungu-cyan)
+        // FOTO (Kolom O) -> Upload ke Drive + Tampilan GANTI FOTO jika sudah ada (ungu-cyan)
         if (key === 'FOTO') {
           _kdFotoState.existingUrl = rawVal;
           const hasFoto = !!rawVal;
@@ -4070,8 +4070,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           return `<div class="karyawan-detail-item kd-cascade-in" style="grid-column:1/-1; ${delayStyle}"><small>${k}</small>
             <input type="hidden" data-kd-key="${k}" value="${safeVal}" />
             <label class="kd-file-wrap" for="kd-foto-file">
-              <span class="kd-file-btn">PILIH FILE</span>
-              <span id="kd-foto-filename" class="kd-file-name ${hasFoto ? 'has-file' : ''}">${hasFoto ? 'Foto tersimpan di Google Drive' : '-- Tidak ada file yang dipilih.. --'}</span>
+              <span id="kd-foto-btn-label" class="kd-file-btn">${hasFoto ? 'GANTI FOTO' : 'PILIH FILE'}</span>
+              <span id="kd-foto-filename" class="kd-file-name">-- Tidak ada file yang dipilih.. --</span>
             </label>
             <input type="file" id="kd-foto-file" accept="image/*" style="display:none;" onchange="handleKdFotoSelect(this)" />
             <div id="kd-foto-preview-wrap" style="margin-top:8px; display:${hasFoto ? 'flex' : 'none'}; align-items:center; gap:10px;">
@@ -4119,6 +4119,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         nameEl.textContent = '-- Tidak ada file yang dipilih.. --';
         nameEl.classList.remove('has-file');
       }
+      const btnLabel = document.getElementById('kd-foto-btn-label');
+      if (btnLabel) btnLabel.textContent = 'PILIH FILE';
       applyKdGenderButtons('');
     }
 
