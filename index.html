@@ -40,6 +40,38 @@
     .login-eyebrow { font-size:0.72rem; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:#67e8f9; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
     .login-card h1 { font-size:1.9rem; font-weight:700; color:#f8fafc; letter-spacing:-0.3px; }
     .login-subtitle { font-size:0.84rem; color:var(--text-muted); margin-top:6px; margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.2); }
+    /* Animasi getar (shake) untuk kotak login & input */
+@keyframes loginShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.login-shake {
+  animation: loginShake 0.42s ease-in-out;
+}
+.login-card.is-error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5), 0 0 24px rgba(239, 68, 68, 0.25) !important;
+}
+.login-card input.input-error {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+}
+/* Pesan error inline di bawah tombol MASUK APLIKASI */
+#login-alert.login-inline-err {
+  display: block !important;
+  margin-top: 12px;
+  text-align: center;
+  color: #f87171;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
     .pass-wrap { position:relative; }
     .pass-wrap input { padding-right:42px; }
     .toggle-pass { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1rem; padding:4px; }
@@ -2533,23 +2565,80 @@ select.cs-native-hidden { display:none !important; }
       setTimeout(() => { overlay.classList.remove('show'); setTimeout(() => { if (typeof callback === 'function') callback(); }, 350); }, 2150);
     }
 
-    async function handleLogin() {
-      const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value.trim(), btn = document.getElementById('btn-login');
-      if (!u || !p) return showAlert('login-alert', 'Username & password wajib diisi.', false);
-      btn.disabled = true; btn.textContent = 'Memeriksa...';
-      try {
-        const res = await callApi({ action: 'login', username: u, password: p });
-        if (res.ok) {
-          currentUser = res.user;
-          localStorage.setItem('prtx_user', JSON.stringify(currentUser));
-          applyUserAccessUI();
-          showWelcomeAnimation(currentUser, enterApp);
-        } else {
-          showAlert('login-alert', res.message || 'Login gagal.', false);
-        }
-      } catch (e) { showAlert('login-alert', 'Gagal terhubung ke server API. Cek URL Web App.', false); }
-      finally { btn.disabled = false; btn.textContent = 'Masuk Aplikasi →'; }
+    let _loginErrTimer = null;
+
+function showLoginError(msg, clearFields = false) {
+  const card = document.querySelector('.login-card');
+  const userEl = document.getElementById('login-user');
+  const passEl = document.getElementById('login-pass');
+  const alertEl = document.getElementById('login-alert');
+
+  if (_loginErrTimer) clearTimeout(_loginErrTimer);
+
+  // Kosongkan input jika login salah
+  if (clearFields) {
+    if (userEl) userEl.value = '';
+    if (passEl) passEl.value = '';
+  }
+
+  // Restart animasi shake & beri warna merah
+  if (card) {
+    card.classList.remove('login-shake');
+    void card.offsetWidth; // trigger reflow agar animasi bisa berulang
+    card.classList.add('login-shake', 'is-error');
+  }
+  if (userEl) userEl.classList.add('input-error');
+  if (passEl) passEl.classList.add('input-error');
+
+  // Tampilkan pesan kesalahan di bawah tombol
+  if (alertEl) {
+    alertEl.textContent = msg || 'Username atau password salah.';
+    alertEl.className = 'alert login-inline-err';
+  }
+
+  // Fokus kembali ke username jika input dikosongkan
+  if (clearFields && userEl) userEl.focus();
+
+  // Kembalikan ke default otomatis setelah 3 detik
+  _loginErrTimer = setTimeout(() => {
+    if (card) card.classList.remove('login-shake', 'is-error');
+    if (userEl) userEl.classList.remove('input-error');
+    if (passEl) passEl.classList.remove('input-error');
+    if (alertEl) {
+      alertEl.textContent = '';
+      alertEl.className = 'alert';
     }
+  }, 3000);
+}
+
+async function handleLogin() {
+  const u = document.getElementById('login-user').value.trim(),
+        p = document.getElementById('login-pass').value.trim(),
+        btn = document.getElementById('btn-login');
+
+  if (!u || !p) {
+    return showLoginError('Username & password wajib diisi.', false);
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+  try {
+    const res = await callApi({ action: 'login', username: u, password: p });
+    if (res.ok) {
+      currentUser = res.user;
+      localStorage.setItem('prtx_user', JSON.stringify(currentUser));
+      applyUserAccessUI();
+      showWelcomeAnimation(currentUser, enterApp);
+    } else {
+      showLoginError(res.message || 'Login gagal.', true);
+    }
+  } catch (e) {
+    showLoginError('Gagal terhubung ke server API. Cek URL Web App.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk Aplikasi →';
+  }
+}
 
     function handleLogout() {
       localStorage.removeItem('prtx_user'); currentUser = null;
