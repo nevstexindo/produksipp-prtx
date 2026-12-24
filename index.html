@@ -322,7 +322,36 @@ body.login-busy * {
     .mp-metric-item.blue .mp-metric-sub { color:#7dd3fc; }
     .mp-metric-item.green .mp-metric-sub { color:#6ee7b7; }
     .mp-metric-item.red .mp-metric-sub { color:#fca5a5; }
-    .mp-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+            <div class="mp-toolbar">
+          <div class="mp-search"><span>🔍</span><input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" /></div>
+          <div class="mp-toggle">
+            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">IN PROGRESS</button>
+            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">COMPLETED</button>
+          </div>
+          <div class="mp-view-wrap" id="mp-view-wrap">
+            <button type="button" class="mp-view-btn" id="btn-view-label" onclick="toggleViewPopover(event)">⊞ VIEW</button>
+            <div class="mp-view-popover" id="mp-view-popover">
+              <div>
+                <div class="mp-vp-lbl">MODE TAMPILAN</div>
+                <div class="mp-vp-row">
+                  <button type="button" class="mp-vp-opt active" id="vopt-list" onclick="setOrderViewMode('list')">☰ LIST</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">≡ RINGKAS</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-grid" onclick="setOrderViewMode('grid')">⊞ GRID</button>
+                </div>
+              </div>
+              <div>
+                <div class="mp-vp-lbl">FILTER TAHAP AKTIF</div>
+                <div class="mp-vp-stages">
+                  <button type="button" class="mp-vp-opt active" id="sopt-ALL" onclick="setOrderStageFilter('ALL')">SEMUA</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-PRINT" onclick="setOrderStageFilter('PRINT')"><span class="mp-vp-dot print"></span>PRINT</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-PRESS" onclick="setOrderStageFilter('PRESS')"><span class="mp-vp-dot press"></span>PRESS</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-CUT" onclick="setOrderStageFilter('CUT')"><span class="mp-vp-dot cut"></span>CUT</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-QC" onclick="setOrderStageFilter('QC')"><span class="mp-vp-dot qc"></span>QC</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
     .mp-search { flex:1; min-width:180px; position:relative; }
     .mp-search input { padding:9px 14px 9px 34px; border-radius:12px; font-size:0.84rem; background:rgba(9,14,34,0.65); }
     .mp-search span { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:0.82rem; opacity:0.65; }
@@ -1900,6 +1929,76 @@ select.cs-native-hidden { display:none !important; }
   animation: ordStaggerIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+    /* === TOMBOL VIEW & FILTER POPOVER === */
+.mp-view-wrap { position: relative; flex-shrink: 0; }
+.mp-view-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 999px;
+  border: 1px solid rgba(148,163,184,0.28);
+  background: rgba(15,23,42,0.72); color: #e2e8f0;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+}
+.mp-view-btn:hover, .mp-view-btn.active {
+  border-color: #38bdf8; color: #7dd3fc;
+  box-shadow: 0 0 12px rgba(56,189,248,0.28);
+}
+.mp-view-popover {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 225px;
+  background: #0f172a; border: 1px solid rgba(148,163,184,0.28);
+  border-radius: 14px; padding: 12px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+  z-index: 60; display: none; flex-direction: column; gap: 10px;
+}
+.mp-view-popover.show { display: flex; }
+.mp-vp-lbl {
+  font-size: 0.62rem; font-weight: 800; color: #94a3b8;
+  letter-spacing: 0.7px; margin-bottom: 5px;
+}
+.mp-vp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.mp-vp-stages { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp-vp-opt {
+  padding: 6px 8px; border-radius: 8px;
+  border: 1px solid rgba(148,163,184,0.22);
+  background: rgba(30,41,59,0.75); color: #cbd5e1;
+  font-size: 0.66rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all 0.15s ease;
+}
+.mp-vp-opt:hover { border-color: rgba(148,163,184,0.55); color: #fff; }
+.mp-vp-opt.active {
+  background: linear-gradient(90deg, rgba(168,85,247,0.35), rgba(56,189,248,0.35));
+  border-color: #38bdf8; color: #fff;
+}
+.mp-vp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.mp-vp-dot.print { background: #38bdf8; }
+.mp-vp-dot.press { background: #34d399; }
+.mp-vp-dot.cut   { background: #c084fc; }
+.mp-vp-dot.qc    { background: #f472b6; }
+
+/* === MODE TAMPILAN: GRID & COMPACT === */
+.order-list.view-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+.order-list.view-compact .ord-v2 {
+  padding: 8px 12px !important;
+  gap: 4px !important;
+}
+.order-list.view-compact .ord-v2-name { font-size: 0.84rem !important; }
+.order-list.view-compact .ord-v2-po { font-size: 0.7rem !important; }
+.order-list.view-compact .ord-v2-specs-row { margin-top: 2px !important; }
+.order-list.view-compact .stepper { display: none !important; }
+.ord-stage-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.3px; margin-left: 6px;
+}
+.ord-stage-pill.print { background: rgba(14,165,233,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+.ord-stage-pill.press { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
+.ord-stage-pill.cut   { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(192,132,252,0.45); }
+.ord-stage-pill.qc    { background: rgba(236,72,153,0.18); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.45); }
+
   </style>
 </head>
 <body>
@@ -3133,25 +3232,63 @@ function handleLogout() {
       }
     }
 
+        let currentOrderView = localStorage.getItem('prontex_order_view') || 'list';
+    let currentStageFilter = 'ALL';
+
+    function toggleViewPopover(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('mp-view-popover')?.classList.toggle('show');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('mp-view-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('mp-view-popover')?.classList.remove('show');
+      }
+    });
+
+    function updateViewBtnState() {
+      const btn = document.getElementById('btn-view-label');
+      if (btn) {
+        const modeLabel = currentOrderView === 'grid' ? 'GRID' : (currentOrderView === 'compact' ? 'RINGKAS' : 'VIEW');
+        btn.textContent = currentStageFilter === 'ALL' ? `⊞ ${modeLabel}` : `⊞ ${currentStageFilter}`;
+        btn.classList.toggle('active', currentStageFilter !== 'ALL' || currentOrderView !== 'list');
+      }
+      ['list','compact','grid'].forEach(m => {
+        document.getElementById('vopt-' + m)?.classList.toggle('active', currentOrderView === m);
+      });
+      ['ALL','PRINT','PRESS','CUT','QC'].forEach(s => {
+        document.getElementById('sopt-' + s)?.classList.toggle('active', currentStageFilter === s);
+      });
+    }
+
+    function setOrderViewMode(mode) {
+      currentOrderView = mode;
+      try { localStorage.setItem('prontex_order_view', mode); } catch (e) {}
+      updateViewBtnState();
+      renderOrderList(false);
+    }
+
+    function setOrderStageFilter(stage) {
+      currentStageFilter = stage;
+      updateViewBtnState();
+      document.getElementById('mp-view-popover')?.classList.remove('show');
+      renderOrderList(false);
+    }
+
     function renderOrderList(skipAnim = false) {
       const box = document.getElementById('order-list-container');
       if (!box) return;
+      updateViewBtnState();
+      box.classList.toggle('view-grid', currentOrderView === 'grid');
+      box.classList.toggle('view-compact', currentOrderView === 'compact');
+
       const q = (document.getElementById('search-order')?.value || '').toLowerCase().trim();
       const dateFiltered = selectedFilterDate ? allOrders.filter(o => normalizeDateToYMD(o.deadline || o.DEADLINE) === selectedFilterDate) : allOrders;
       updateKpiDisplay(dateFiltered);
-      const filtered = dateFiltered.filter(o => {
-        const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
-        const matchQ = !q || (o.nama||'').toLowerCase().includes(q) || (o.namaOrder||'').toLowerCase().includes(q) || (o.noOrder||'').toLowerCase().includes(q);
-        return matchTab && matchQ;
-      });
-      if (!filtered.length) {
-        box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">${selectedFilterDate ? `Tidak ada order pada tanggal ${formatYMDtoDMY(selectedFilterDate)}.` : 'Belum ada data order pada tab ini.'}</div>`;
-        return;
-      }
-      const stageClassMap = { PRINT:'st-print', PRESS:'st-press', CUT:'st-cut', QC:'st-qc' };
-      box.innerHTML = filtered.map((o, cardIdx) => {
+
+      const getOrderStageInfo = (o) => {
         const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
-        let stages = prodType.includes('CUT') ? ['PRINT','PRESS','CUT','QC'] : prodType === 'PRINT' ? ['PRINT','QC'] : ['PRINT','PRESS','QC'];
+        const stages = prodType.includes('CUT') ? ['PRINT','PRESS','CUT','QC'] : prodType === 'PRINT' ? ['PRINT','QC'] : ['PRINT','PRESS','QC'];
 
         // Prioritaskan PROGRESS dari tab LOG PRODUKSI (mis. "ANTRI QC"), fallback ke status ORDER
         const st = String(o.progress || o.status || '').toUpperCase().trim();
@@ -3165,6 +3302,26 @@ function handleLogout() {
         }
         if (stIdx === -1 && !o.isSelesai) stIdx = 0;
 
+        const activeStage = o.isSelesai ? 'SELESAI' : (stages[stIdx] || 'PRINT');
+        return { stages, stIdx, activeStage };
+      };
+
+      const filtered = dateFiltered.filter(o => {
+        const matchTab = currentOrderTab === 'selesai' ? o.isSelesai : !o.isSelesai;
+        const matchQ = !q || (o.nama||'').toLowerCase().includes(q) || (o.namaOrder||'').toLowerCase().includes(q) || (o.noOrder||'').toLowerCase().includes(q);
+        const matchStage = (currentStageFilter === 'ALL' || o.isSelesai) ? true : (getOrderStageInfo(o).activeStage === currentStageFilter);
+        return matchTab && matchQ && matchStage;
+      });
+
+      if (!filtered.length) {
+        const stageMsg = currentStageFilter !== 'ALL' ? ` yang sedang di tahap ${currentStageFilter}` : '';
+        box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem; grid-column:1/-1;">${selectedFilterDate ? `Tidak ada order${stageMsg} pada tanggal ${formatYMDtoDMY(selectedFilterDate)}.` : `Belum ada data order${stageMsg} pada tab ini.`}</div>`;
+        return;
+      }
+
+      const stageClassMap = { PRINT:'st-print', PRESS:'st-press', CUT:'st-cut', QC:'st-qc' };
+      box.innerHTML = filtered.map((o, cardIdx) => {
+        const { stages, stIdx, activeStage } = getOrderStageInfo(o);
         const stepperHtml = stages.map((s, idx) => {
           const isDone = o.isSelesai || idx < stIdx, isActive = !o.isSelesai && idx === stIdx;
           const colorCls = stageClassMap[s] || '';
@@ -3172,12 +3329,15 @@ function handleLogout() {
         }).join('');
         const stBayar = String(o.statusBayar || '').toUpperCase().trim();
         const payBadgeHtml = (stBayar.includes('LUNAS') && !stBayar.includes('BELUM')) ? `<span class="ord-pay-badge lunas">LUNAS</span>` : stBayar === 'DP' ? `<span class="ord-pay-badge dp">DP ${o.dpNominal ? 'Rp ' + Number(o.dpNominal).toLocaleString('id-ID') : 'Rp 0'}</span>` : `<span class="ord-pay-badge belum">BELUM LUNAS</span>`;
+        const stagePillHtml = (!o.isSelesai && currentOrderView === 'compact')
+          ? `<span class="ord-stage-pill ${activeStage.toLowerCase()}">${activeStage}</span>`
+          : '';
         const safeNoOrder = String(o.noOrder || '').trim();
         // Animasi stagger cascade (hanya jalan jika skipAnim = false)
         const staggerCls = skipAnim ? '' : 'ord-stagger';
         const staggerStyle = skipAnim ? '' : `style="animation-delay:${Math.min(cardIdx * 45, 450)}ms"`;
         return `<div class="ord-v2 ${staggerCls} ${o.isSelesai?'done':(o.isTelat?'late':'')}" ${staggerStyle} data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
-          <div class="ord-v2-top"><div><div class="ord-v2-name">${String(o.nama||o.namaCustomer||'-').toUpperCase()} — ${String(o.namaOrder||'-').toUpperCase()}</div><div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder||'-'}</strong> ${o.tglOrder?'• '+o.tglOrder:''}</div></div></div>
+          <div class="ord-v2-top"><div><div class="ord-v2-name">${String(o.nama||o.namaCustomer||'-').toUpperCase()} — ${String(o.namaOrder||'-').toUpperCase()}${stagePillHtml}</div><div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder||'-'}</strong> ${o.tglOrder?'• '+o.tglOrder:''}</div></div></div>
           <div class="ord-v2-specs-row"><div class="ord-v2-specs"><span>Kertas: <strong>${o.panjang||0} M</strong></span><span>Kain: <strong>${o.berat||0} KG</strong></span><span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f87171;">Deadline: ${o.deadline||'-'}</span></div>${payBadgeHtml}</div>
           <div class="stepper">${stepperHtml}</div>
         </div>`;
