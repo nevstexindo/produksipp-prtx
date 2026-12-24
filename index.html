@@ -1837,6 +1837,52 @@ select.cs-native-hidden { display:none !important; }
   }
 }
 
+    /* Stempel Status di dalam kotak Sign LKP */
+.lkp-sign-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.lkp-sign-filled {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.3px;
+  text-align: center;
+}
+
+.lkp-stamp {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transform: rotate(-10deg) scale(1);
+  border: 2px solid currentColor;
+  opacity: 0.9;
+  pointer-events: none;
+  animation: lkpStampIn 0.35s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.lkp-stamp.aman {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.lkp-stamp.telat {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+@keyframes lkpStampIn {
+  0% { opacity: 0; transform: rotate(-18deg) scale(2.2); }
+  100% { opacity: 0.9; transform: rotate(-10deg) scale(1); }
+}
+
   </style>
 </head>
 <body>
@@ -3127,16 +3173,49 @@ function handleLogout() {
       const rawLayouts = (Array.isArray(o.gambarLinks) && o.gambarLinks.length) ? o.gambarLinks : (Array.isArray(o.gambarBase64List) ? o.gambarBase64List : []);
       const layoutUrls = rawLayouts.map(toDirectImg).filter(Boolean);
       const layoutHtml = layoutUrls.length ? layoutUrls.map(u => `<img src="${u}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="Gambar Layout" onerror="this.style.display='none';">`).join('') : `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
+
+      // Helper untuk membuat isi kotak Sign Bawah (PRTX-[USER] | [TANGGAL & JAM FINISH] + stempel AMAN/TELAT)
+      const buildSignBox = (divName, dlRaw, opUser, finishStr, statusStr) => {
+        const cleanOp = String(opUser || '').trim().toUpperCase();
+        const cleanFin = String(finishStr || '').trim();
+        const cleanSt = String(statusStr || '').trim().toUpperCase();
+        const hasDone = (cleanFin && cleanFin !== '-') || (cleanOp && cleanOp !== '-');
+        const stampCls = cleanSt.includes('TELAT') || cleanSt.includes('LATE') ? 'telat' : 'aman';
+        const stampHtml = (hasDone && cleanSt) ? `<div class="lkp-stamp ${stampCls}">${cleanSt}</div>` : '';
+        const midHtml = hasDone
+          ? `<div class="lkp-sign-filled">PRTX-${cleanOp || '-'} &nbsp;|&nbsp; ${cleanFin || '-'}</div>`
+          : '';
+        return `<div class="sign-box">${stampHtml}<div class="div-name">${divName}</div>${midHtml}<div class="div-dl">DEADLINE : ${fmtDeadlineLkp(dlRaw)}</div></div>`;
+      };
+
       const signCards = [
-        `<div class="sign-box"><div class="div-name">PRINT</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlPrint||o.deadline)}</div></div>`,
-        prodNorm.includes('PRESS') ? `<div class="sign-box"><div class="div-name">PRESS</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlPress||o.deadline)}</div></div>` : '',
-        prodNorm.includes('CUT') ? `<div class="sign-box"><div class="div-name">CUTTING</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlCut||o.deadline)}</div></div>` : '',
-        `<div class="sign-box"><div class="div-name">QC</div><div class="div-dl">DEADLINE : ${fmtDeadlineLkp(o.dlQc||o.deadline)}</div></div>`
+        buildSignBox('PRINT',   o.dlPrint || o.deadline, o.opPrint, o.finishPrint, o.statusPrint),
+        prodNorm.includes('PRESS') ? buildSignBox('PRESS',   o.dlPress || o.deadline, o.opPress, o.finishPress, o.statusPress) : '',
+        prodNorm.includes('CUT')   ? buildSignBox('CUTTING', o.dlCut   || o.deadline, o.opCut,   o.finishCut,   o.statusCut)   : '',
+        buildSignBox('QC',      o.dlQc    || o.deadline, o.opQc,    o.finishQc,    o.statusQc)
       ].filter(Boolean);
+
+      // Isi otomatis PANJANG KERTAS di kotak titik-titik jika divisi PRINT sudah menginput
+      const hasFinishPrint = String(o.finishPrint || '').trim() !== '' && String(o.finishPrint || '').trim() !== '-';
+      const panjangPrintVal = (o.panjangPrint !== undefined && o.panjangPrint !== '' && o.panjangPrint !== null)
+        ? String(o.panjangPrint).trim()
+        : (hasFinishPrint && o.panjang ? String(o.panjang).trim() : '');
+      const panjangDotsHtml = panjangPrintVal
+        ? `<span class="lkp-fill-dots is-filled">${panjangPrintVal}</span>`
+        : `<span class="lkp-fill-dots"></span>`;
+
       const invoiceVal = (!o.invoice || String(o.invoice).trim() === '-') ? '' : String(o.invoice).trim().toUpperCase();
       const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(String(o.noOrder||''))}`;
       const kainItems = (Array.isArray(o.kainList)?o.kainList:[]).map(k=>String(k?.nama||'').trim().toUpperCase()).filter(Boolean).slice(0,3);
-      const kainStripHtml = kainItems.length ? `<div class="lkp-kain-strip" style="grid-template-columns:repeat(${kainItems.length},minmax(0,1fr));">${kainItems.map((n,i)=>`<div class="lkp-kain-card"><div class="lkp-kain-lbl">KAIN ${i+1}</div><div class="lkp-kain-line"><span class="lkp-kain-name">${n}</span><span class="lkp-fill-dots"></span><span class="lkp-fill-unit">KG</span></div></div>`).join('')}</div>` : '';
+
+      // Isi otomatis BERAT KAIN 1/2/3 di kotak titik-titik jika divisi PRESS sudah menginput
+      const pressWeights = [o.berat1Press, o.berat2Press, o.berat3Press];
+      const kainStripHtml = kainItems.length ? `<div class="lkp-kain-strip" style="grid-template-columns:repeat(${kainItems.length},minmax(0,1fr));">${kainItems.map((n,i)=>{
+        const w = String(pressWeights[i] || '').trim();
+        const dotsHtml = w ? `<span class="lkp-fill-dots is-filled">${w}</span>` : `<span class="lkp-fill-dots"></span>`;
+        return `<div class="lkp-kain-card"><div class="lkp-kain-lbl">KAIN ${i+1}</div><div class="lkp-kain-line"><span class="lkp-kain-name">${n}</span>${dotsHtml}<span class="lkp-fill-unit">KG</span></div></div>`;
+      }).join('')}</div>` : '';
+
       const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>LKP - ${o.noOrder}</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
 <style>
@@ -3172,14 +3251,18 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 .spec-table{width:100%;border-collapse:collapse;border:1px solid #cbd5e1}.spec-table th{background:#0d1333;color:#fff;font-size:9.5px;font-weight:700;padding:7px 10px}
 .lkp-footer{padding:10px 20px 8px;display:flex;gap:10px;border-top:1px solid #e2e8f0}
 .sign-boxes{display:grid;grid-template-columns:repeat(${signCards.length},minmax(0,1fr));gap:8px;flex:1}
-.sign-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;min-height:70px}
+.sign-box{position:relative;overflow:hidden;border:1px solid #cbd5e1;border-radius:6px;padding:6px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;min-height:70px}
 .sign-box .div-name{font-size:9.5px;font-weight:800;color:#0f172a}.sign-box .div-dl{font-size:8.5px;font-style:italic;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:3px}
+.lkp-sign-filled{font-size:9px;font-weight:800;color:#0f172a;letter-spacing:.2px;text-align:center;margin:4px 0;line-height:1.25}
+.lkp-stamp{position:absolute;top:6px;right:6px;padding:1.5px 6px;border-radius:4px;font-size:8px;font-weight:900;letter-spacing:.8px;transform:rotate(-10deg) scale(1);border:1.5px solid currentColor;opacity:.92;pointer-events:none;animation:lkpStampIn .35s cubic-bezier(.22,1.4,.36,1) both}
+.lkp-stamp.aman{color:#16a34a;background:rgba(22,163,74,.1)}.lkp-stamp.telat{color:#dc2626;background:rgba(220,38,38,.1)}
+@keyframes lkpStampIn{0%{opacity:0;transform:rotate(-18deg) scale(2)}100%{opacity:.92;transform:rotate(-10deg) scale(1)}}
 .total-box{border:1.5px solid #16a34a;background:#f0fdf4;border-radius:8px;padding:8px 14px;min-width:175px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .total-box .t-lbl{font-size:8.5px;font-weight:800;color:#15803d}.total-box .t-val{font-size:19px;font-weight:900;color:#0f766e;margin-top:3px}
 .lkp-kain-strip{display:grid;gap:8px;margin-bottom:2px;width:100%}.lkp-kain-card{min-width:0;overflow:hidden;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:6px 10px;display:flex;flex-direction:column;gap:2px}
 .lkp-kain-lbl{font-size:7.5px;font-weight:800;font-style:italic;color:#64748b;letter-spacing:.4px}.lkp-kain-line{display:flex;align-items:baseline;gap:4px;min-width:0;width:100%}
 .lkp-kain-name{font-size:9.5px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.lkp-fill-dots{flex:1 0 18px;border-bottom:1.2px dotted #cbd5e1}.lkp-fill-unit{font-size:8.5px;font-weight:800;color:#64748b;white-space:nowrap;flex-shrink:0}
+.lkp-fill-dots{flex:1 0 18px;border-bottom:1.2px dotted #cbd5e1;text-align:center;font-size:10px;font-weight:800;color:#0f172a;line-height:1.1}.lkp-fill-dots.is-filled{border-bottom:1.2px solid #0f172a;padding-bottom:1px}.lkp-fill-unit{font-size:8.5px;font-weight:800;color:#64748b;white-space:nowrap;flex-shrink:0}
 .lkp-catatan-wrap{padding:0 20px 12px;display:flex;gap:10px;align-items:stretch;width:100%;overflow:hidden}
 .lkp-catatan-box{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:10px;padding:6px 12px;min-height:48px;background:#fff;overflow:hidden}
 .lkp-catatan-lbl{font-size:9.5px;font-weight:800;color:#dc2626;margin-bottom:2px}.lkp-catatan-val{font-size:10px;font-weight:600;color:#0f172a;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
@@ -3202,7 +3285,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder||'-').toUpperCase()}</span></div>
 </div>${kainStripHtml}<div class="layout-box">${layoutHtml}</div><table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table></div>
 <div class="lkp-footer"><div class="sign-boxes">${signCards.join('')}</div><div class="total-box"><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan||0)}</div></div></div>
-<div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div><div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span><span class="lkp-fill-dots"></span><span class="lkp-fill-unit">M</span></div></div>
+<div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div><div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
 </div>
 <script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el)return;const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder||'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');});}<\/script></body></html>`;
       const win = window.open('', '_blank');
