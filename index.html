@@ -2667,14 +2667,36 @@ select.cs-native-hidden { display:none !important; }
     }
 
     function showWelcomeAnimation(user, callback) {
-      const overlay = document.getElementById('welcome-overlay'), bar = document.getElementById('welcome-bar-fill');
-      document.getElementById('welcome-name').textContent = 'Halo, ' + (user.nama || user.username) + '!';
-      document.getElementById('welcome-role').textContent = 'Role: ' + (user.role || 'OPERATOR') + ' • Menyiapkan dashboard...';
-      bar.style.transition = 'none'; bar.style.width = '0%';
-      overlay.classList.add('show');
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width 2s cubic-bezier(0.22,1,0.36,1)'; bar.style.width = '100%'; }));
-      setTimeout(() => { overlay.classList.remove('show'); setTimeout(() => { if (typeof callback === 'function') callback(); }, 350); }, 2150);
-    }
+  const overlay = document.getElementById('welcome-overlay'),
+        bar = document.getElementById('welcome-bar-fill');
+
+  // Baris atas: Hai, [USER]!
+  const displayName = user.user || user.namaUser || user.nama || user.username || '';
+  document.getElementById('welcome-name').textContent = 'Hai, ' + displayName + '!';
+
+  // Baris bawah: [IDKARYAWAN] • [ROLE]
+  const idKaryawan = user.idKaryawan || user.id || '';
+  const role = user.role || 'OPERATOR';
+  document.getElementById('welcome-role').textContent = idKaryawan ? `${idKaryawan} • ${role}` : role;
+
+  // Animasi progress bar diperlambat menjadi 3 detik
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  overlay.classList.add('show');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = 'width 3s cubic-bezier(0.22,1,0.36,1)';
+    bar.style.width = '100%';
+  }));
+
+  // Tutup overlay setelah 3.3 detik
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    setTimeout(() => {
+      if (typeof callback === 'function') callback();
+    }, 350);
+  }, 3300);
+}
+
 
 let _loginErrTimer = null;
 const _loginWait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -2807,32 +2829,48 @@ async function handleLogin() {
 }
 
 function handleLogout() {
-      localStorage.removeItem('prtx_user'); currentUser = null;
-      document.getElementById('view-app').classList.add('hidden');
-      document.getElementById('tab-bar').classList.add('hidden');
-      document.getElementById('view-login').classList.remove('hidden');
-      const btn = document.getElementById('btn-login');
-      if (btn) {
-        btn.disabled = false;
-        btn.classList.remove('is-loading', 'is-check', 'is-welcome');
-        btn.innerHTML = 'Masuk Aplikasi →';
-      }
-      document.body.classList.remove('login-busy');
-    }
+  localStorage.removeItem('prtx_user');
+  currentUser = null;
+
+  // Bersihkan semua kolom input login & pesan error
+  const userEl = document.getElementById('login-user');
+  const passEl = document.getElementById('login-pass');
+  const alertEl = document.getElementById('login-alert');
+  const card = document.querySelector('.login-card');
+  if (userEl) { userEl.value = ''; userEl.classList.remove('input-error'); }
+  if (passEl) { passEl.value = ''; passEl.classList.remove('input-error'); }
+  if (alertEl) { alertEl.textContent = ''; alertEl.className = 'alert'; }
+  if (card) card.classList.remove('login-shake', 'is-error');
+
+  // Reset tombol login ke default
+  const btn = document.getElementById('btn-login');
+  if (btn) {
+    btn.disabled = false;
+    btn.classList.remove('is-loading', 'is-check', 'is-welcome');
+    btn.innerHTML = 'Masuk Aplikasi →';
+  }
+  document.body.classList.remove('login-busy');
+
+  document.getElementById('view-app').classList.add('hidden');
+  document.getElementById('tab-bar').classList.add('hidden');
+  document.getElementById('view-login').classList.remove('hidden');
+}
 
     function enterApp() {
-      document.getElementById('view-login').classList.add('hidden');
-      document.getElementById('view-app').classList.remove('hidden');
-      document.getElementById('tab-bar').classList.remove('hidden');
-      document.getElementById('user-greeting').textContent = `Halo, ${currentUser.nama} (${currentUser.role})`;
-      const sbName = document.getElementById('sb-user-name'), sbRole = document.getElementById('sb-user-role');
-      if (sbName) sbName.textContent = currentUser.nama;
-      if (sbRole) sbRole.textContent = 'as ' + currentUser.role;
-      if (typeof applyUserAccessUI === 'function') {
-        applyUserAccessUI();
-      }
-      loadInitData(); loadMonitoringOrders();
-    }
+  document.getElementById('view-login').classList.add('hidden');
+  document.getElementById('view-app').classList.remove('hidden');
+  document.getElementById('tab-bar').classList.remove('hidden');
+  const displayName = currentUser.user || currentUser.namaUser || currentUser.nama || currentUser.username || '';
+  document.getElementById('user-greeting').textContent = `Hai, ${displayName} (${currentUser.role})`;
+  const sbName = document.getElementById('sb-user-name'),
+        sbRole = document.getElementById('sb-user-role');
+  if (sbName) sbName.textContent = displayName;
+  if (sbRole) sbRole.textContent = 'as ' + currentUser.role;
+  if (typeof applyUserAccessUI === 'function') {
+    applyUserAccessUI();
+  }
+  loadInitData(); loadMonitoringOrders();
+}
 
     async function loadInitData() {
       try {
