@@ -3216,6 +3216,12 @@ function handleLogout() {
         return `<div class="lkp-kain-card"><div class="lkp-kain-lbl">KAIN ${i+1}</div><div class="lkp-kain-line"><span class="lkp-kain-name">${n}</span>${dotsHtml}<span class="lkp-fill-unit">KG</span></div></div>`;
       }).join('')}</div>` : '';
 
+      // Baca hasil QC dari LOG PRODUKSI (LOLOS / RIJEK)
+      const qcHasilRaw = String(o.hasilQc || o.qcStatus || o.statusQc || '').toUpperCase().trim();
+      const isQcLolos = qcHasilRaw.includes('LOLOS') || qcHasilRaw.includes('PASS') || qcHasilRaw.includes('OK');
+      const isQcRijek = qcHasilRaw.includes('RIJEK') || qcHasilRaw.includes('REJECT') || qcHasilRaw.includes('GAGAL');
+      const qcCheckBoxHtml = `<div class="lkp-qc-check-box"><div class="lkp-qc-opt lolos"><span class="lkp-qc-circle">${isQcLolos ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>LOLOS</span></div><div class="lkp-qc-sep"></div><div class="lkp-qc-opt rijek"><span class="lkp-qc-circle">${isQcRijek ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>RIJEK</span></div></div>`;
+
       const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>LKP - ${o.noOrder}</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
 <style>
@@ -3268,6 +3274,13 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 .lkp-catatan-lbl{font-size:9.5px;font-weight:800;color:#dc2626;margin-bottom:2px}.lkp-catatan-val{font-size:10px;font-weight:600;color:#0f172a;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
 .lkp-kertas-box{width:175px;flex-shrink:0;border:1px solid #cbd5e1;border-radius:10px;padding:6px 12px;min-height:48px;background:#fff;display:flex;align-items:flex-end;justify-content:center;gap:5px}
 .lkp-kertas-lbl{font-size:9px;font-weight:900;color:#0f172a;white-space:nowrap;flex-shrink:0}
+.lkp-qc-check-box{flex-shrink:0;border:1px solid #cbd5e1;border-radius:10px;padding:6px 14px;min-height:48px;background:#fff;display:flex;align-items:center;justify-content:center;gap:12px}
+.lkp-qc-opt{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;font-style:italic;letter-spacing:.3px;white-space:nowrap}
+.lkp-qc-opt.lolos{color:#16a34a}
+.lkp-qc-opt.rijek{color:#dc2626}
+.lkp-qc-circle{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:visible}
+.lkp-qc-circle .qc-check{font-size:18px;font-weight:900;color:#0f172a;line-height:1;position:relative;top:-2px;left:2px;font-style:normal}
+.lkp-qc-sep{width:1px;height:20px;background:#cbd5e1;flex-shrink:0}
 </style></head><body>
 <div class="lkp-toolbar"><button class="btn-tool btn-pdf" onclick="saveLkpAsPdf()">SAVE TO PDF</button><button class="btn-tool btn-close" onclick="window.close()">TUTUP</button></div>
 <div class="lkp-page" id="lkp-page-content">
@@ -3285,7 +3298,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder||'-').toUpperCase()}</span></div>
 </div>${kainStripHtml}<div class="layout-box">${layoutHtml}</div><table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table></div>
 <div class="lkp-footer"><div class="sign-boxes">${signCards.join('')}</div><div class="total-box"><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan||0)}</div></div></div>
-<div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div><div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
+<div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div>${qcCheckBoxHtml}<div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
 </div>
 <script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el)return;const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder||'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');});}<\/script></body></html>`;
       const win = window.open('', '_blank');
