@@ -3133,7 +3133,6 @@ function handleLogout() {
       }
     }
 
-    
     function renderOrderList(skipAnim = false) {
       const box = document.getElementById('order-list-container');
       if (!box) return;
@@ -3179,7 +3178,7 @@ function handleLogout() {
         const staggerStyle = skipAnim ? '' : `style="animation-delay:${Math.min(cardIdx * 45, 450)}ms"`;
         return `<div class="ord-v2 ${staggerCls} ${o.isSelesai?'done':(o.isTelat?'late':'')}" ${staggerStyle} data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
           <div class="ord-v2-top"><div><div class="ord-v2-name">${String(o.nama||o.namaCustomer||'-').toUpperCase()} — ${String(o.namaOrder||'-').toUpperCase()}</div><div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder||'-'}</strong> ${o.tglOrder?'• '+o.tglOrder:''}</div></div></div>
-          <div class="ord-v2-specs-row"><div class="ord-v2-specs"><span>Kertas: <strong>${o.panjang||0} M</strong></span><span>Kain: <strong>${o.berat||0} KG</strong></span><span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f472b6;">Deadline: ${o.deadline||'-'}</span></div>${payBadgeHtml}</div>
+          <div class="ord-v2-specs-row"><div class="ord-v2-specs"><span>Kertas: <strong>${o.panjang||0} M</strong></span><span>Kain: <strong>${o.berat||0} KG</strong></span><span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f87171;">Deadline: ${o.deadline||'-'}</span></div>${payBadgeHtml}</div>
           <div class="stepper">${stepperHtml}</div>
         </div>`;
       }).join('');
