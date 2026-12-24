@@ -1591,7 +1591,7 @@ select.cs-native-hidden { display:none !important; }
   background: rgba(248, 113, 113, 0.15);
 }
 
-    /* Header Profil Atas Modal Data Diri (Foto Kiri + Info Kanan) */
+  /* Header Profil Atas Modal Data Diri (Foto Kiri + Info Kanan Grid 2 Kolom) */
 .kd-profile-hero {
   grid-column: 1 / -1;
   display: flex;
@@ -1630,15 +1630,24 @@ select.cs-native-hidden { display:none !important; }
 }
 .kd-profile-info {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 14px 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.14);
 }
 .kd-info-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+/* NAMA LENGKAP (5) & JABATAN (6) memanjang penuh 2 kolom */
+.kd-info-row:nth-child(5),
+.kd-info-row:nth-child(6) {
+  grid-column: 1 / -1;
 }
 .kd-info-label {
   font-size: 11px;
@@ -1674,6 +1683,7 @@ select.cs-native-hidden { display:none !important; }
   }
   .kd-profile-info {
     width: 100%;
+    padding: 14px;
   }
 }
 
