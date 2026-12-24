@@ -1394,6 +1394,46 @@ select.cs-native-hidden { display:none !important; }
   font-style: normal;
 }
 
+    /* Skeleton loading untuk Modal Data Diri */
+.kd-skel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kd-skel-label,
+.kd-skel-box {
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.26) 50%, rgba(148,163,184,0.12) 75%);
+  background-size: 200% 100%;
+  animation: kdShimmer 1.3s infinite linear;
+}
+.kd-skel-label {
+  width: 45%;
+  height: 11px;
+}
+.kd-skel-box {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+}
+@keyframes kdShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Animasi Stagger Cascade saat data masuk */
+.kd-cascade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: kdCascadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes kdCascadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
   </style>
 </head>
 <body>
@@ -3923,7 +3963,23 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       else picker.click();
     }
 
-        async function openKaryawanDetailModal() {
+            function _kdRenderSkeleton() {
+      const fields = Array.from({ length: 14 }, () => `
+        <div class="kd-skel-item">
+          <div class="kd-skel-label"></div>
+          <div class="kd-skel-box"></div>
+        </div>
+      `).join('');
+      const foto = `
+        <div class="kd-skel-item" style="grid-column:1/-1;">
+          <div class="kd-skel-label" style="width:20%;"></div>
+          <div class="kd-skel-box" style="height:46px;"></div>
+        </div>
+      `;
+      return fields + foto;
+    }
+
+    async function openKaryawanDetailModal() {
       const sel = document.getElementById('set-user-select');
       if (!sel || sel.value === '') return showWarnModal('INFO', 'Pilih Nama Karyawan terlebih dahulu.');
       const u = settingsUsersCache[Number(sel.value)];
@@ -3934,8 +3990,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const modal = document.getElementById('karyawan-detail-modal');
       const bodyEl = document.getElementById('kd-modal-body');
       document.getElementById('kd-modal-title').textContent = 'DATA DIRI  |  ' + (u.idKaryawan || '-');
-      bodyEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:16px;">Memuat data dari tab KARYAWAN...</div>';
       applyKdGenderButtons(u.gender);
+
+      // Buka modal 0ms langsung dengan skeleton loading
+      bodyEl.innerHTML = _kdRenderSkeleton();
       modal?.classList.add('show');
 
       const res = await callApi({ action: 'getKaryawanDetail', idKaryawan: u.idKaryawan });
@@ -3944,16 +4002,17 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         return;
       }
 
-      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v]) => {
+      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v], idx) => {
         const key = String(k || '').trim().toUpperCase();
         const rawVal = _kdCleanDash(v);
         const safeVal = rawVal.replace(/"/g, '&quot;');
+        const delayStyle = `animation-delay:${idx * 35}ms;`;
 
         // GENDER tetap seperti semula
         if (key === 'GENDER') {
           const val = rawVal.toUpperCase();
           applyKdGenderButtons(val);
-          return `<div class="karyawan-detail-item"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <select data-kd-key="${k}" onchange="applyKdGenderButtons(this.value)">
               <option value="" ${!val ? 'selected' : ''}>-</option>
               <option value="MALE" ${(val==='MALE'||val==='L'||val==='LAKI-LAKI') ? 'selected' : ''}>MALE (♂️)</option>
@@ -3976,12 +4035,12 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           let colorStyle = '';
           if (up === 'AKTIF') colorStyle = 'color:#22c55e; font-weight:700;';
           else if (up.includes('NON')) colorStyle = 'color:#ef4444; font-weight:700;';
-          return `<div class="karyawan-detail-item"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <input type="text" data-kd-key="${k}" value="${safeVal}" readonly tabindex="-1" style="cursor:not-allowed; opacity:0.85; ${colorStyle}" /></div>`;
         }
 
         if (isReadonly) {
-          return `<div class="karyawan-detail-item"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <input type="text" data-kd-key="${k}" value="${safeVal}" readonly tabindex="-1" style="cursor:not-allowed; opacity:0.78;" /></div>`;
         }
 
@@ -3990,7 +4049,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           const opts = ['PKWT', 'PKWTT', 'PENSIUN', 'RESIGN', 'PHK', 'FREELANCE'];
           const curUp = rawVal.toUpperCase();
           const optHtml = opts.map(o => `<option value="${o}" ${curUp === o ? 'selected' : ''}>${o}</option>`).join('');
-          return `<div class="karyawan-detail-item"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <select data-kd-key="${k}">
               <option value="" ${!curUp ? 'selected' : ''}>-- Pilih salah satu --</option>
               ${optHtml}
@@ -3999,7 +4058,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
         // MULAI BEKERJA (Kolom L) -> Kalender tema gelap
         if (key.includes('MULAI BEKERJA')) {
-          return `<div class="karyawan-detail-item"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="dd-mm-yyy" readonly onclick="openKdCalendar(this)" style="cursor:pointer;" /></div>`;
         }
 
@@ -4008,7 +4067,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           _kdFotoState.existingUrl = rawVal;
           const hasFoto = !!rawVal;
           const thumbSrc = hasFoto ? _kdDrivePreviewUrl(rawVal) : '';
-          return `<div class="karyawan-detail-item" style="grid-column:1/-1;"><small>${k}</small>
+          return `<div class="karyawan-detail-item kd-cascade-in" style="grid-column:1/-1; ${delayStyle}"><small>${k}</small>
             <input type="hidden" data-kd-key="${k}" value="${safeVal}" />
             <label class="kd-file-wrap" for="kd-foto-file">
               <span class="kd-file-btn">PILIH FILE</span>
@@ -4032,7 +4091,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           placeholder = 'karyawan@email.com';
         }
 
-        return `<div class="karyawan-detail-item"><small>${k}</small>
+        return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
           <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="${placeholder}" /></div>`;
       }).join('');
     }
@@ -4062,7 +4121,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       applyKdGenderButtons('');
     }
 
-    async function saveKaryawanDetail(clickedGender) {
+        async function saveKaryawanDetail(clickedGender) {
       if (!currentKdUser) return;
       const detail = {};
       document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
@@ -4071,23 +4130,46 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       });
       if (!detail['GENDER']) detail['GENDER'] = clickedGender;
 
-      const res = await callApi({
-        action: 'saveKaryawanDetail',
-        idKaryawan: currentKdUser.idKaryawan,
-        namaKaryawan: currentKdUser.namaKaryawan,
-        detail: detail,
-        fotoBase64: _kdFotoState.base64,
-        fotoName: _kdFotoState.name,
-        fotoMime: _kdFotoState.mime,
-        existingFoto: _kdFotoState.existingUrl
-      });
-      if (res.ok) {
-        currentKdUser.gender = detail['GENDER'];
-        updateGenderPill(detail['GENDER']);
-        closeKaryawanDetailModal();
-        showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
+      // Munculkan popup loading logo Prontex
+      const btnMale = document.getElementById('kd-btn-save-male');
+      const btnFemale = document.getElementById('kd-btn-save-female');
+      const activeBtn = (clickedGender === 'FEMALE') ? btnFemale : btnMale;
+      if (typeof setGlobalSaveLoading === 'function') {
+        setGlobalSaveLoading(activeBtn, true);
       } else {
-        showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
+        document.getElementById('prtx-save-overlay')?.classList.add('show');
+      }
+
+      try {
+        const res = await callApi({
+          action: 'saveKaryawanDetail',
+          idKaryawan: currentKdUser.idKaryawan,
+          namaKaryawan: currentKdUser.namaKaryawan,
+          detail: detail,
+          fotoBase64: _kdFotoState.base64,
+          fotoName: _kdFotoState.name,
+          fotoMime: _kdFotoState.mime,
+          existingFoto: _kdFotoState.existingUrl
+        });
+
+        if (res.ok) {
+          currentKdUser.gender = detail['GENDER'];
+          _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
+
+          // Tutup modal & kembalikan Tab Settings ke tampilan default (kosong semua)
+          closeKaryawanDetailModal();
+          resetSettingsForm(null);
+          showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
+        } else {
+          showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
+        }
+      } finally {
+        // Matikan popup loading logo Prontex
+        if (typeof setGlobalSaveLoading === 'function') {
+          setGlobalSaveLoading(activeBtn, false);
+        } else {
+          document.getElementById('prtx-save-overlay')?.classList.remove('show');
+        }
       }
     }
 
