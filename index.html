@@ -347,10 +347,13 @@ body.login-busy * {
     .mp-vp-dot.qc { background:#f472b6; }
     .order-list { display:flex; flex-direction:column; gap:10px; max-height:68vh; min-height:360px; overflow-y:auto; padding-right:4px; }
     .order-list.view-grid { display:grid !important; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
-    .order-list.view-compact .ord-v2 { padding:8px 12px !important; gap:4px !important; }
-    .order-list.view-compact .ord-v2-name { font-size:0.84rem !important; }
-    .order-list.view-compact .ord-v2-po { font-size:0.7rem !important; }
-    .order-list.view-compact .ord-v2-specs-row { margin-top:2px !important; }
+    .order-list.view-compact .ord-v2 { padding:10px 14px !important; gap:0 !important; transition:transform 0.16s ease,border-color 0.2s ease,box-shadow 0.2s ease,padding 0.22s ease; }
+    .order-list.view-compact .ord-v2:hover { padding:12px 14px !important; transform:translateY(-2px); border-color:rgba(103,232,249,0.55); box-shadow:0 8px 24px rgba(6,182,212,0.18); }
+    .order-list.view-compact .ord-v2-name { font-size:0.86rem !important; }
+    .order-list.view-compact .ord-v2-po,
+    .order-list.view-compact .ord-v2-specs-row { max-height:0; opacity:0; overflow:hidden; margin-top:0 !important; transition:max-height 0.26s ease,opacity 0.22s ease,margin-top 0.22s ease; }
+    .order-list.view-compact .ord-v2:hover .ord-v2-po { max-height:28px; opacity:1; margin-top:4px !important; }
+    .order-list.view-compact .ord-v2:hover .ord-v2-specs-row { max-height:60px; opacity:1; margin-top:8px !important; }
     .order-list.view-compact .stepper { display:none !important; }
     .ord-stage-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.62rem; font-weight:800; letter-spacing:0.3px; margin-left:6px; }
     .ord-stage-pill.print { background:rgba(14,165,233,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
@@ -2172,7 +2175,7 @@ select.cs-native-hidden { display:none !important; }
                 <div class="mp-vp-lbl">MODE TAMPILAN</div>
                 <div class="mp-vp-row">
                   <button type="button" class="mp-vp-opt active" id="vopt-list" onclick="setOrderViewMode('list')">☰ LIST</button>
-                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">≡ RINGKAS</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">⫴ SHORT</button>
                   <button type="button" class="mp-vp-opt" id="vopt-grid" onclick="setOrderViewMode('grid')">⊞ GRID</button>
                 </div>
               </div>
