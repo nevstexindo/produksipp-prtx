@@ -2175,7 +2175,7 @@ select.cs-native-hidden { display:none !important; }
                 <div class="mp-vp-lbl">MODE TAMPILAN</div>
                 <div class="mp-vp-row">
                   <button type="button" class="mp-vp-opt active" id="vopt-list" onclick="setOrderViewMode('list')">☰ LIST</button>
-                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">⫴ SHORT</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">◧ DOWN</button>
                   <button type="button" class="mp-vp-opt" id="vopt-grid" onclick="setOrderViewMode('grid')">⊞ GRID</button>
                 </div>
               </div>
@@ -3276,7 +3276,7 @@ function handleLogout() {
     function updateViewBtnState() {
       const btn = document.getElementById('btn-view-label');
       if (btn) {
-        const modeLabel = currentOrderView === 'grid' ? 'GRID' : (currentOrderView === 'compact' ? 'RINGKAS' : 'VIEW');
+        const modeLabel = currentOrderView === 'grid' ? 'GRID' : (currentOrderView === 'compact' ? 'DOWN' : 'VIEW');
         btn.textContent = currentStageFilter === 'ALL' ? `⊞ ${modeLabel}` : `⊞ ${currentStageFilter}`;
         btn.classList.toggle('active', currentStageFilter !== 'ALL' || currentOrderView !== 'list');
       }
