@@ -4405,7 +4405,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       applyKdGenderButtons('');
     }
 
-    async function saveKaryawanDetail(clickedGender) {
+        async function saveKaryawanDetail(clickedGender) {
       if (!currentKdUser) return;
       const detail = {};
       document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
@@ -4416,7 +4416,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       });
       if (!detail['GENDER']) detail['GENDER'] = clickedGender;
 
-            // Munculkan popup loading logo Prontex (kirim null agar teks tombol ikon tidak berubah)
+      // Munculkan popup loading logo Prontex (kirim null agar teks tombol ikon tidak berubah)
       const btnMale = document.getElementById('kd-btn-save-male');
       const btnFemale = document.getElementById('kd-btn-save-female');
       if (btnMale) btnMale.disabled = true;
@@ -4444,9 +4444,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           currentKdUser.gender = detail['GENDER'];
           _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
 
-          // Tutup modal & kembalikan Tab Settings ke tampilan default (kosong semua)
+          // Tutup modal, kembalikan Tab Settings ke default, lalu jalankan stagger cascade
           closeKaryawanDetailModal();
           resetSettingsForm(null);
+          _triggerSettingsStagger();
           showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
         } else {
           showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
@@ -4467,6 +4468,19 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       document.getElementById('karyawan-detail-modal')?.classList.remove('show');
     }
 
+    function _triggerSettingsStagger() {
+      const panel = document.getElementById('tab-settings');
+      if (!panel) return;
+      const items = panel.querySelectorAll('.settings-card, .form-group, .access-group, .access-row, .set-row, .set-grid > div, .btn-group');
+      const targets = items.length ? items : Array.from(panel.children);
+      targets.forEach((el, idx) => {
+        el.classList.remove('kd-cascade-in');
+        el.style.animationDelay = '';
+        void el.offsetWidth; // paksa reflow agar animasi ulang dari awal
+        el.style.animationDelay = `${idx * 35}ms`;
+        el.classList.add('kd-cascade-in');
+      });
+    }
     // ===== BATAS LOGIKA =====
     
     async function submitDivPrint() {
