@@ -3045,10 +3045,19 @@ function handleLogout() {
       box.innerHTML = filtered.map(o => {
         const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
         let stages = prodType.includes('CUT') ? ['PRINT','PRESS','CUT','QC'] : prodType === 'PRINT' ? ['PRINT','QC'] : ['PRINT','PRESS','QC'];
-        const st = String(o.status || '').toUpperCase().trim();
+
+        // Prioritaskan PROGRESS dari tab LOG PRODUKSI (mis. "ANTRI QC"), fallback ke status ORDER
+        const st = String(o.progress || o.status || '').toUpperCase().trim();
         let stIdx = stages.findIndex(s => st.includes(s));
         if (stIdx === -1 && st.includes('CUTTING')) stIdx = stages.indexOf('CUT');
+
+        // Jika masih di index 0 (PRINT) tapi FINISH Print di LOG PRODUKSI sudah terisi, majukan ke tahap berikutnya (QC / PRESS)
+        const hasFinishPrint = String(o.finishPrint || '').trim() !== '' && String(o.finishPrint || '').trim() !== '-';
+        if (hasFinishPrint && stIdx <= 0 && !o.isSelesai && stages.length > 1) {
+          stIdx = 1;
+        }
         if (stIdx === -1 && !o.isSelesai) stIdx = 0;
+
         const stepperHtml = stages.map((s, idx) => {
           const isDone = o.isSelesai || idx < stIdx, isActive = !o.isSelesai && idx === stIdx;
           const colorCls = stageClassMap[s] || '';
