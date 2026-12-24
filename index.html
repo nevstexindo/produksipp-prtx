@@ -117,7 +117,7 @@
 .cal-popover, #cal-popover {
   display:none;
   position:absolute;
-  top:calc(100% + 8px);
+  top:calc(100%  8px);
   right:0;
   width:520px;
   max-width:calc(100vw - 24px);
@@ -279,7 +279,7 @@ div:has(> .g-select.open), .form-group:has(.g-select.open), .cs-field:has(.g-sel
 .g-select-trigger.is-placeholder { color:rgba(148,163,184,0.55); font-style:italic; }
 .g-select-trigger::after { content:'▾'; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#67e8f9; font-size:0.9rem; transition:transform 0.2s; }
 .g-select.open .g-select-trigger::after { transform:translateY(-50%) rotate(180deg); }
-.g-select .g-select-menu, .g-select .g-select-list, .g-select .g-select-options { position:absolute !important; top:calc(100% + 6px); left:0; right:0; max-height:220px; overflow-y:auto; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid #1e3a5f !important; border-radius:12px !important; padding:6px; box-shadow:0 16px 36px rgba(0,0,0,0.95) !important; z-index:999999 !important; display:none; opacity:1 !important; visibility:hidden; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; }
+.g-select .g-select-menu, .g-select .g-select-list, .g-select .g-select-options { position:absolute !important; top:calc(100%  6px); left:0; right:0; max-height:220px; overflow-y:auto; background:#0b1224 !important; background-color:#0b1224 !important; border:1px solid #1e3a5f !important; border-radius:12px !important; padding:6px; box-shadow:0 16px 36px rgba(0,0,0,0.95) !important; z-index:999999 !important; display:none; opacity:1 !important; visibility:hidden; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; }
 .g-select.open .g-select-menu, .g-select.open .g-select-list, .g-select.open .g-select-options { display:block !important; opacity:1 !important; visibility:visible !important; }
 .g-option { padding:9px 11px; border-radius:9px; font-size:0.88rem; color:#f8fafc; cursor:pointer; transition:0.15s; }
 .g-option:hover { background:linear-gradient(90deg,rgba(124,58,237,0.42),rgba(6,182,212,0.28)); }
@@ -2314,7 +2314,7 @@ select.cs-native-hidden { display:none !important; }
         <div class="mp-header" style="margin-bottom:14px;">
           <h3>⚙️ SETTINGS — MANAJEMEN KARYAWAN</h3>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" id="btn-add-karyawan" title="Tambah Karyawan Baru" onclick="openKaryawanBaruModal()" style="width:36px; height:36px; border-radius:10px; border:1px solid rgba(56,189,248,0.45); background:rgba(15,23,42,0.75); color:#38bdf8; font-size:20px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1;">+</button>
+            <button type="button" id="btn-add-karyawan" title="Tambah Karyawan Baru" onclick="openKaryawanBaruModal()" style="width:36px; height:36px; border-radius:10px; border:1px solid rgba(16,185,129,0.45); background:rgba(16,185,129,0.14); color:#34d399; box-shadow:0 0 12px rgba(16,185,129,0.18); font-size:20px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1; transition:all 0.2s ease;">+</button>
             <button type="button" class="btn-reset-tab" onclick="resetSettingsForm(this)"><span class="reset-icon">↻</span> Reset Data</button>
           </div>
         </div>
