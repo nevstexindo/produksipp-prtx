@@ -4088,7 +4088,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         } else if (key.includes('HP') || key.includes('TELP') || key.includes('WHATSAPP')) {
           placeholder = '+62';
         } else if (key.includes('EMAIL')) {
-          placeholder = 'karyawan@email.com';
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
+            <input type="email" data-kd-key="${k}" value="${safeVal.toLowerCase()}" placeholder="karyawan@email.com" style="text-transform:none !important;" oninput="this.value = this.value.toLowerCase();" /></div>`;
         }
 
         return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
@@ -4121,24 +4122,23 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       applyKdGenderButtons('');
     }
 
-        async function saveKaryawanDetail(clickedGender) {
+    async function saveKaryawanDetail(clickedGender) {
       if (!currentKdUser) return;
       const detail = {};
       document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
-        const val = String(el.value || '').trim();
-        detail[el.getAttribute('data-kd-key').toUpperCase()] = val === '-' ? '' : val;
+        const key = el.getAttribute('data-kd-key').toUpperCase();
+        let val = String(el.value || '').trim();
+        if (key.includes('EMAIL')) val = val.toLowerCase();
+        detail[key] = val === '-' ? '' : val;
       });
       if (!detail['GENDER']) detail['GENDER'] = clickedGender;
 
-      // Munculkan popup loading logo Prontex
+      // Munculkan popup loading logo Prontex tanpa mengubah teks tombol ikon
       const btnMale = document.getElementById('kd-btn-save-male');
       const btnFemale = document.getElementById('kd-btn-save-female');
-      const activeBtn = (clickedGender === 'FEMALE') ? btnFemale : btnMale;
-      if (typeof setGlobalSaveLoading === 'function') {
-        setGlobalSaveLoading(activeBtn, true);
-      } else {
-        document.getElementById('prtx-save-overlay')?.classList.add('show');
-      }
+      if (btnMale) btnMale.disabled = true;
+      if (btnFemale) btnFemale.disabled = true;
+      document.getElementById('prtx-save-overlay')?.classList.add('show');
 
       try {
         const res = await callApi({
@@ -4164,12 +4164,9 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
         }
       } finally {
-        // Matikan popup loading logo Prontex
-        if (typeof setGlobalSaveLoading === 'function') {
-          setGlobalSaveLoading(activeBtn, false);
-        } else {
-          document.getElementById('prtx-save-overlay')?.classList.remove('show');
-        }
+        // Matikan popup loading logo Prontex & kembalikan status tombol
+        document.getElementById('prtx-save-overlay')?.classList.remove('show');
+        applyKdGenderButtons(currentKdGender);
       }
     }
 
