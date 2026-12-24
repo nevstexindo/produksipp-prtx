@@ -1591,6 +1591,92 @@ select.cs-native-hidden { display:none !important; }
   background: rgba(248, 113, 113, 0.15);
 }
 
+    /* Header Profil Atas Modal Data Diri (Foto Kiri + Info Kanan) */
+.kd-profile-hero {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  padding: 6px 4px 18px 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+.kd-profile-photo-box {
+  width: 195px;
+  min-width: 195px;
+  height: 255px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+.kd-profile-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kd-profile-photo-empty {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  letter-spacing: 0.5px;
+}
+.kd-profile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.kd-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kd-info-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.kd-info-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  padding-left: 8px;
+  letter-spacing: 0.2px;
+}
+.kd-info-val.is-pink {
+  color: #f472b6;
+}
+.kd-info-val.is-cyan {
+  color: #38bdf8;
+}
+
+/* Responsif HP */
+@media (max-width: 600px) {
+  .kd-profile-hero {
+    flex-direction: column;
+    align-items: center;
+  }
+  .kd-profile-photo-box {
+    width: 160px;
+    min-width: 160px;
+    height: 210px;
+  }
+  .kd-profile-info {
+    width: 100%;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -4059,7 +4145,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : s;
     }
 
-    function handleKdFotoSelect(input) {
+        function handleKdFotoSelect(input) {
       const file = input.files && input.files[0];
       const nameEl = document.getElementById('kd-foto-filename');
       if (!file) {
@@ -4085,6 +4171,10 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         const thumb = document.getElementById('kd-foto-thumb');
         const link = document.getElementById('kd-foto-link');
         if (thumb) thumb.src = dataUrl;
+        const heroImg = document.getElementById('kd-hero-photo');
+        const heroEmpty = document.getElementById('kd-hero-photo-empty');
+        if (heroImg) { heroImg.src = dataUrl; heroImg.style.display = 'block'; }
+        if (heroEmpty) heroEmpty.style.display = 'none';
         if (link) {
           link.removeAttribute('href');
           link.textContent = file.name + ' (siap diupload)';
@@ -4094,7 +4184,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       reader.readAsDataURL(file);
     }
 
-        let _kdCalTarget = null;
+    let _kdCalTarget = null;
     let _kdCalYear = new Date().getFullYear();
     let _kdCalMonth = new Date().getMonth();
 
@@ -4273,11 +4363,86 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         return;
       }
 
-      bodyEl.innerHTML = Object.entries(res.detail).map(([k, v], idx) => {
+      // Pisahkan field untuk bagian atas (Profil Hero) vs grid bawah
+      const entries = Object.entries(res.detail);
+      const findVal = (matcher) => {
+        const hit = entries.find(([k]) => matcher(String(k || '').trim().toUpperCase()));
+        return hit ? { key: hit[0], val: _kdCleanDash(hit[1]) } : { key: '', val: '' };
+      };
+
+      const fNo     = findVal(k => k === 'NO');
+      const fId     = findVal(k => k.includes('ID KARYAWAN') || k === 'ID');
+      const fUser   = findVal(k => k === 'USER' || k === 'NAMA USER');
+      const fPin    = findVal(k => k.includes('PIN') || k.includes('PASSWORD'));
+      const fNama   = findVal(k => k.includes('NAMA LENGKAP'));
+      const fRole   = findVal(k => k === 'ROLE' || k === 'JABATAN');
+      const fFoto   = findVal(k => k === 'FOTO');
+
+      _kdFotoState.existingUrl = fFoto.val;
+      const hasFoto = !!fFoto.val;
+      const heroThumbSrc = hasFoto ? _kdDrivePreviewUrl(fFoto.val) : '';
+
+      // 1. HTML Bagian Atas (Foto Besar Kiri + Info Profil Kanan)
+      const heroHiddenInputs = [fNo, fId, fUser, fPin, fNama, fRole]
+        .filter(f => f.key)
+        .map(f => `<input type="hidden" data-kd-key="${f.key}" value="${f.val.replace(/"/g, '&quot;')}" />`)
+        .join('');
+
+      const heroHtml = `
+        <div class="kd-profile-hero kd-cascade-in" style="animation-delay:0ms;">
+          ${heroHiddenInputs}
+          <div class="kd-profile-photo-box">
+            <img id="kd-hero-photo" src="${heroThumbSrc}" alt="Foto Profil" style="display:${hasFoto ? 'block' : 'none'};" />
+            <div id="kd-hero-photo-empty" class="kd-profile-photo-empty" style="display:${hasFoto ? 'none' : 'block'};">BELUM ADA<br>FOTO</div>
+          </div>
+          <div class="kd-profile-info">
+            <div class="kd-info-row">
+              <span class="kd-info-label">NO</span>
+              <span class="kd-info-val">${fNo.val || '-'}</span>
+            </div>
+            <div class="kd-info-row">
+              <span class="kd-info-label">ID KARYAWAN</span>
+              <span class="kd-info-val is-pink">${fId.val || u.idKaryawan || '-'}</span>
+            </div>
+            <div class="kd-info-row">
+              <span class="kd-info-label">USER</span>
+              <span class="kd-info-val is-cyan">${fUser.val || '-'}</span>
+            </div>
+            <div class="kd-info-row">
+              <span class="kd-info-label">PIN PASSWORD</span>
+              <span class="kd-info-val is-cyan">${fPin.val || '-'}</span>
+            </div>
+            <div class="kd-info-row">
+              <span class="kd-info-label">NAMA LENGKAP</span>
+              <span class="kd-info-val">${fNama.val || '-'}</span>
+            </div>
+            <div class="kd-info-row">
+              <span class="kd-info-label">JABATAN</span>
+              <span class="kd-info-val">${fRole.val || '-'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 2. HTML Bagian Bawah (Grid 2 Kolom untuk field sisanya)
+      let gridIdx = 1;
+      const fieldsHtml = entries.map(([k, v]) => {
         const key = String(k || '').trim().toUpperCase();
+        // Lewati field yang sudah ditampilkan di Profil Hero atas
+        if (
+          key === 'NO' ||
+          key.includes('ID KARYAWAN') || key === 'ID' ||
+          key === 'USER' || key === 'NAMA USER' ||
+          key.includes('PIN') || key.includes('PASSWORD') ||
+          key.includes('NAMA LENGKAP') ||
+          key === 'ROLE' || key === 'JABATAN'
+        ) {
+          return '';
+        }
+
         const rawVal = _kdCleanDash(v);
         const safeVal = rawVal.replace(/"/g, '&quot;');
-        const delayStyle = `animation-delay:${idx * 35}ms;`;
+        const delayStyle = `animation-delay:${(gridIdx++) * 35}ms;`;
 
         // GENDER tetap seperti semula
         if (key === 'GENDER') {
@@ -4291,16 +4456,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             </select></div>`;
         }
 
-        // NO, ID KARYAWAN, USER, PIN PASSWORD, ROLE, STATUS -> TIDAK BISA DIEDIT
-        const isReadonly = (
-          key === 'NO' ||
-          key.includes('ID KARYAWAN') || key === 'ID' ||
-          key === 'USER' || key === 'NAMA USER' ||
-          key.includes('PIN') || key.includes('PASSWORD') ||
-          key === 'ROLE' || key === 'STATUS'
-        );
-
-        // STATUS -> Hijau jika AKTIF, Merah jika NONAKTIF
+        // STATUS -> Hijau jika AKTIF, Merah jika NONAKTIF (readonly)
         if (key === 'STATUS') {
           const up = rawVal.toUpperCase();
           let colorStyle = '';
@@ -4308,11 +4464,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           else if (up.includes('NON')) colorStyle = 'color:#ef4444; font-weight:700;';
           return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
             <input type="text" data-kd-key="${k}" value="${safeVal}" readonly tabindex="-1" style="cursor:not-allowed; opacity:0.85; ${colorStyle}" /></div>`;
-        }
-
-        if (isReadonly) {
-          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
-            <input type="text" data-kd-key="${k}" value="${safeVal}" readonly tabindex="-1" style="cursor:not-allowed; opacity:0.78;" /></div>`;
         }
 
         // KETERANGAN (Kolom N) -> Dropdown
@@ -4345,9 +4496,6 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
         // FOTO (Kolom O) -> Upload ke Drive + Tampilan GANTI FOTO jika sudah ada (ungu-cyan)
         if (key === 'FOTO') {
-          _kdFotoState.existingUrl = rawVal;
-          const hasFoto = !!rawVal;
-          const thumbSrc = hasFoto ? _kdDrivePreviewUrl(rawVal) : '';
           return `<div class="karyawan-detail-item kd-cascade-in" style="grid-column:1/-1; ${delayStyle}"><small>${k}</small>
             <input type="hidden" data-kd-key="${k}" value="${safeVal}" />
             <label class="kd-file-wrap" for="kd-foto-file">
@@ -4356,7 +4504,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             </label>
             <input type="file" id="kd-foto-file" accept="image/*" style="display:none;" onchange="handleKdFotoSelect(this)" />
             <div id="kd-foto-preview-wrap" style="margin-top:8px; display:${hasFoto ? 'flex' : 'none'}; align-items:center; gap:10px;">
-              <img id="kd-foto-thumb" src="${thumbSrc}" alt="Preview Foto" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
+              <img id="kd-foto-thumb" src="${heroThumbSrc}" alt="Preview Foto" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
               <a id="kd-foto-link" href="${safeVal || '#'}" target="_blank" rel="noopener" style="color:#38bdf8;font-size:12px;text-decoration:underline;">Lihat Foto di Google Drive</a>
             </div>
           </div>`;
@@ -4364,7 +4512,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
         // Placeholder huruf kecil sesuai field
         let placeholder = '';
-        if (key.includes('NAMA LENGKAP') || key.includes('TEMPAT') || key.includes('TANGGAL LAHIR') || key === 'ALAMAT') {
+        if (key.includes('TEMPAT') || key.includes('TANGGAL LAHIR') || key === 'ALAMAT') {
           placeholder = 'Sesuai KTP';
         } else if (key.includes('HP') || key.includes('TELP') || key.includes('WHATSAPP')) {
           placeholder = '+62';
@@ -4376,6 +4524,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${k}</small>
           <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="${placeholder}" /></div>`;
       }).join('');
+
+      bodyEl.innerHTML = heroHtml + fieldsHtml;
     }
 
     function resetKaryawanModalFields() {
