@@ -1354,6 +1354,46 @@ select.cs-native-hidden { display:none !important; }
   text-decoration: underline;
 }
 
+    /* Custom File Upload seragam (tema ungu-cyan) */
+.kd-file-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  cursor: pointer;
+}
+.kd-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.kd-file-name {
+  color: rgba(148, 163, 184, 0.78);
+  font-size: 12.5px;
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kd-file-name.has-file {
+  color: #e2e8f0;
+  font-style: normal;
+}
+
   </style>
 </head>
 <body>
@@ -3824,7 +3864,18 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
     function handleKdFotoSelect(input) {
       const file = input.files && input.files[0];
-      if (!file) return;
+      const nameEl = document.getElementById('kd-foto-filename');
+      if (!file) {
+        if (nameEl) {
+          nameEl.textContent = '-- Tidak ada file yang dipilih.. --';
+          nameEl.classList.remove('has-file');
+        }
+        return;
+      }
+      if (nameEl) {
+        nameEl.textContent = file.name;
+        nameEl.classList.add('has-file');
+      }
       const reader = new FileReader();
       reader.onload = function(e) {
         const dataUrl = String(e.target.result || '');
@@ -3872,7 +3923,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       else picker.click();
     }
 
-    async function openKaryawanDetailModal() {
+        async function openKaryawanDetailModal() {
       const sel = document.getElementById('set-user-select');
       if (!sel || sel.value === '') return showWarnModal('INFO', 'Pilih Nama Karyawan terlebih dahulu.');
       const u = settingsUsersCache[Number(sel.value)];
@@ -3952,14 +4003,18 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
             <input type="text" data-kd-key="${k}" value="${safeVal}" placeholder="dd-mm-yyy" readonly onclick="openKdCalendar(this)" style="cursor:pointer;" /></div>`;
         }
 
-        // FOTO (Kolom O) -> Upload ke Drive + Preview
+        // FOTO (Kolom O) -> Upload ke Drive + Tampilan PILIH FILE seragam (ungu-cyan)
         if (key === 'FOTO') {
           _kdFotoState.existingUrl = rawVal;
           const hasFoto = !!rawVal;
           const thumbSrc = hasFoto ? _kdDrivePreviewUrl(rawVal) : '';
           return `<div class="karyawan-detail-item" style="grid-column:1/-1;"><small>${k}</small>
             <input type="hidden" data-kd-key="${k}" value="${safeVal}" />
-            <input type="file" id="kd-foto-file" accept="image/*" onchange="handleKdFotoSelect(this)" />
+            <label class="kd-file-wrap" for="kd-foto-file">
+              <span class="kd-file-btn">PILIH FILE</span>
+              <span id="kd-foto-filename" class="kd-file-name ${hasFoto ? 'has-file' : ''}">${hasFoto ? 'Foto tersimpan di Google Drive' : '-- Tidak ada file yang dipilih.. --'}</span>
+            </label>
+            <input type="file" id="kd-foto-file" accept="image/*" style="display:none;" onchange="handleKdFotoSelect(this)" />
             <div id="kd-foto-preview-wrap" style="margin-top:8px; display:${hasFoto ? 'flex' : 'none'}; align-items:center; gap:10px;">
               <img id="kd-foto-thumb" src="${thumbSrc}" alt="Preview Foto" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
               <a id="kd-foto-link" href="${safeVal || '#'}" target="_blank" rel="noopener" style="color:#38bdf8;font-size:12px;text-decoration:underline;">Lihat Foto di Google Drive</a>
@@ -3999,6 +4054,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       if (wrap) wrap.style.display = 'none';
       const fileInput = document.getElementById('kd-foto-file');
       if (fileInput) fileInput.value = '';
+      const nameEl = document.getElementById('kd-foto-filename');
+      if (nameEl) {
+        nameEl.textContent = '-- Tidak ada file yang dipilih.. --';
+        nameEl.classList.remove('has-file');
+      }
       applyKdGenderButtons('');
     }
 
