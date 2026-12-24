@@ -2828,6 +2828,18 @@ async function handleLogin() {
   }
 }
 
+// Aktifkan tombol Enter di kolom Username & Password untuk memanggil Login
+['login-user', 'login-pass'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleLogin();
+    }
+  });
+});
+
 function handleLogout() {
   localStorage.removeItem('prtx_user');
   currentUser = null;
