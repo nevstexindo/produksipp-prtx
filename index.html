@@ -2305,14 +2305,17 @@ select.cs-native-hidden { display:none !important; }
       </div>
     </div>
 
-                  <!-- ============================================================
+        <!-- ============================================================
          TAB SETTINGS (MANAJEMEN KARYAWAN)
          ============================================================ -->
     <div id="tab-settings" class="tab-content hidden">
       <div class="glass">
         <div class="mp-header" style="margin-bottom:14px;">
           <h3>⚙️ SETTINGS — MANAJEMEN KARYAWAN</h3>
-          <button type="button" class="btn-reset-tab" onclick="resetSettingsForm(this)"><span class="reset-icon">↻</span> Reset Data</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" id="btn-add-karyawan" title="Tambah Karyawan Baru" onclick="openKaryawanBaruModal()" style="width:36px; height:36px; border-radius:10px; border:1px solid rgba(56,189,248,0.45); background:rgba(15,23,42,0.75); color:#38bdf8; font-size:20px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1;">+</button>
+            <button type="button" class="btn-reset-tab" onclick="resetSettingsForm(this)"><span class="reset-icon">↻</span> Reset Data</button>
+          </div>
         </div>
 
         <div class="set-top-row" style="align-items:end;">
@@ -4401,6 +4404,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const modal = document.getElementById('karyawan-detail-modal');
       const bodyEl = document.getElementById('kd-modal-body');
       document.getElementById('kd-modal-title').textContent = 'DATA DIRI  |  ' + (u.idKaryawan || '-');
+      _setKdHeaderMode(false);
       applyKdGenderButtons(u.gender);
 
       // Buka modal 0ms langsung dengan skeleton loading
@@ -4605,7 +4609,221 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       applyKdGenderButtons('');
     }
 
-        async function saveKaryawanDetail(clickedGender) {
+        let _isAddKaryawanMode = false;
+
+    function _setKdHeaderMode(isAddMode) {
+      _isAddKaryawanMode = isAddMode;
+      const btnMale = document.getElementById('kd-btn-save-male');
+      const btnFemale = document.getElementById('kd-btn-save-female');
+      const btnSaveNew = document.getElementById('kd-btn-save-new');
+      const btnCloseNew = document.getElementById('kd-btn-close-new');
+
+      // Buat tombol ✅ dan ❎ di sebelah tombol reset jika belum ada
+      if (btnMale && !btnSaveNew) {
+        const parent = btnMale.parentElement;
+
+        const saveEl = document.createElement('button');
+        saveEl.type = 'button';
+        saveEl.id = 'kd-btn-save-new';
+        saveEl.className = btnMale.className;
+        saveEl.title = 'Simpan Karyawan Baru';
+        saveEl.style.fontSize = '16px';
+        saveEl.textContent = '✅';
+        saveEl.onclick = saveKaryawanBaru;
+
+        const closeEl = document.createElement('button');
+        closeEl.type = 'button';
+        closeEl.id = 'kd-btn-close-new';
+        closeEl.className = btnMale.className;
+        closeEl.title = 'Tutup / Batal';
+        closeEl.style.fontSize = '16px';
+        closeEl.textContent = '❎';
+        closeEl.onclick = closeKaryawanDetailModal;
+
+        parent.appendChild(saveEl);
+        parent.appendChild(closeEl);
+      }
+
+      const sNew = document.getElementById('kd-btn-save-new');
+      const cNew = document.getElementById('kd-btn-close-new');
+      if (isAddMode) {
+        if (btnMale) btnMale.style.display = 'none';
+        if (btnFemale) btnFemale.style.display = 'none';
+        if (sNew) { sNew.style.display = 'inline-flex'; sNew.disabled = false; }
+        if (cNew) { cNew.style.display = 'inline-flex'; cNew.disabled = false; }
+      } else {
+        if (btnMale) btnMale.style.display = 'inline-flex';
+        if (btnFemale) btnFemale.style.display = 'inline-flex';
+        if (sNew) sNew.style.display = 'none';
+        if (cNew) cNew.style.display = 'none';
+      }
+    }
+
+    function openKaryawanBaruModal() {
+      _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
+      const modal = document.getElementById('karyawan-detail-modal');
+      const bodyEl = document.getElementById('kd-modal-body');
+
+      document.getElementById('kd-modal-title').textContent = 'KARYAWAN BARU';
+      _setKdHeaderMode(true);
+
+      // Hitung NO otomatis berdasarkan jumlah/nomor terakhir di cache
+      const nextNo = (Array.isArray(settingsUsersCache) ? settingsUsersCache.length : 0) + 1;
+
+      const fields = [
+        { k: 'NO', v: String(nextNo), readonly: true },
+        { k: 'ID KARYAWAN', v: '', ph: 'PS-000000', type: 'id' },
+        { k: 'USER', v: '', ph: 'Insert Username', noTransform: true },
+        { k: 'PIN PASSWORD', v: '', ph: 'Insert Password', noTransform: true },
+        { k: 'NAMA LENGKAP', v: '', ph: 'Sesuai KTP' },
+        { k: 'ROLE', v: '', ph: 'Jabatan Karyawan' },
+        { k: 'GENDER', type: 'gender' },
+        { k: 'TEMPAT / TANGGAL LAHIR', v: '', ph: 'Sesuai KTP' },
+        { k: 'ALAMAT', v: '', ph: 'Sesuai KTP' },
+        { k: 'NOMOR HP', v: '', ph: '+62' },
+        { k: 'EMAIL', type: 'email', ph: 'karyawan@email.com' },
+        { k: 'MULAI BEKERJA', type: 'date', ph: 'dd-mm-yyyy' },
+        { k: 'STATUS', type: 'status' },
+        { k: 'KETERANGAN', type: 'keterangan' },
+        { k: 'FOTO', type: 'foto' }
+      ];
+
+      bodyEl.innerHTML = fields.map((f, idx) => {
+        const delayStyle = `animation-delay:${idx * 30}ms;`;
+
+        if (f.type === 'id') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <input type="text" data-kd-key="${f.k}" value="" placeholder="${f.ph}" maxlength="9" style="text-transform:uppercase;" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');" /></div>`;
+        }
+        if (f.type === 'gender') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <select data-kd-key="${f.k}">
+              <option value="">-- Pilih --</option>
+              <option value="MALE">MALE (♂️)</option>
+              <option value="FEMALE">FEMALE (♀️)</option>
+            </select></div>`;
+        }
+        if (f.type === 'status') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <select data-kd-key="${f.k}">
+              <option value="">-- Pilih --</option>
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select></div>`;
+        }
+        if (f.type === 'keterangan') {
+          const opts = ['PKWT', 'PKWTT', 'PENSIUN', 'RESIGN', 'PHK', 'FREELANCE'];
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <select data-kd-key="${f.k}">
+              <option value="">-- Pilih salah satu --</option>
+              ${opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+            </select></div>`;
+        }
+        if (f.type === 'date') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <div class="kd-date-wrap">
+              <input type="text" data-kd-key="${f.k}" value="" placeholder="${f.ph}" readonly onclick="openKdCalendar(this, event)" />
+              <span class="kd-date-icon" title="Pilih Tanggal" onclick="openKdCalendar(this.previousElementSibling, event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+            </div></div>`;
+        }
+        if (f.type === 'email') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+            <input type="email" data-kd-key="${f.k}" value="" placeholder="${f.ph}" style="text-transform:none !important;" oninput="this.value = this.value.toLowerCase();" /></div>`;
+        }
+        if (f.type === 'foto') {
+          return `<div class="karyawan-detail-item kd-cascade-in" style="grid-column:1/-1; ${delayStyle}"><small>${f.k}</small>
+            <input type="hidden" data-kd-key="${f.k}" value="" />
+            <label class="kd-file-wrap" for="kd-foto-file">
+              <span id="kd-foto-btn-label" class="kd-file-btn">PILIH FILE</span>
+              <span id="kd-foto-filename" class="kd-file-name">-- Tidak ada file yang dipilih.. --</span>
+            </label>
+            <input type="file" id="kd-foto-file" accept="image/*" style="display:none;" onchange="handleKdFotoSelect(this)" />
+            <div id="kd-foto-preview-wrap" style="margin-top:8px; display:none; align-items:center; gap:10px;">
+              <img id="kd-foto-thumb" src="" alt="Preview Foto" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
+              <a id="kd-foto-link" href="#" target="_blank" rel="noopener" style="color:#38bdf8;font-size:12px;text-decoration:underline;">Preview</a>
+            </div>
+          </div>`;
+        }
+        return `<div class="karyawan-detail-item kd-cascade-in" style="${delayStyle}"><small>${f.k}</small>
+          <input type="text" data-kd-key="${f.k}" value="${f.v || ''}" placeholder="${f.ph || ''}" ${f.noTransform ? 'style="text-transform:none !important;"' : ''} ${f.readonly ? 'readonly tabindex="-1" style="cursor:not-allowed; opacity:0.78;"' : ''} /></div>`;
+      }).join('');
+
+      modal?.classList.add('show');
+    }
+
+    async function saveKaryawanBaru() {
+      const detail = {};
+      document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
+        const key = el.getAttribute('data-kd-key').toUpperCase();
+        let val = String(el.value || '').trim();
+        if (key.includes('EMAIL')) val = val.toLowerCase();
+        detail[key] = val === '-' ? '' : val;
+      });
+
+      const idVal = String(detail['ID KARYAWAN'] || '').trim().toUpperCase();
+      if (!/^PS-\d{6}$/.test(idVal)) {
+        return showWarnModal('FORMAT SALAH', 'ID Karyawan wajib berformat PS-XXXXXX (PS- diikuti 6 angka).');
+      }
+      if (!detail['NAMA LENGKAP']) {
+        return showWarnModal('PERINGATAN', 'Nama Lengkap wajib diisi.');
+      }
+
+      // Cek dobel cepat di cache lokal sebelum ke server
+      const isDupLocal = (settingsUsersCache || []).some(u => String(u.idKaryawan || '').trim().toUpperCase() === idVal);
+      if (isDupLocal) {
+        return showWarnModal('ID DOBEL', 'ID Karyawan ' + idVal + ' sudah terdaftar! Gunakan ID lain.');
+      }
+
+      const btnSaveNew = document.getElementById('kd-btn-save-new');
+      const btnCloseNew = document.getElementById('kd-btn-close-new');
+      if (btnSaveNew) btnSaveNew.disabled = true;
+      if (btnCloseNew) btnCloseNew.disabled = true;
+      if (typeof setGlobalSaveLoading === 'function') {
+        setGlobalSaveLoading(null, true);
+      } else {
+        const ov = document.getElementById('prtx-save-overlay');
+        if (ov) { ov.style.display = 'flex'; ov.classList.add('show'); }
+      }
+
+      try {
+        const res = await callApi({
+          action: 'addKaryawanBaru',
+          detail: detail,
+          fotoBase64: _kdFotoState.base64,
+          fotoName: _kdFotoState.name,
+          fotoMime: _kdFotoState.mime
+        });
+
+        if (res.ok) {
+          _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
+          closeKaryawanDetailModal();
+          resetSettingsForm(null);
+          if (typeof loadSettingsUsers === 'function') await loadSettingsUsers(true);
+          if (typeof _triggerSettingsStagger === 'function') _triggerSettingsStagger();
+          showAlert('set-alert', res.message || 'Karyawan baru berhasil ditambahkan.', true);
+        } else {
+          showWarnModal('GAGAL', res.message || 'Gagal menambahkan karyawan baru.');
+        }
+      } finally {
+        if (typeof setGlobalSaveLoading === 'function') {
+          setGlobalSaveLoading(null, false);
+        } else {
+          const ov = document.getElementById('prtx-save-overlay');
+          if (ov) { ov.classList.remove('show'); ov.style.display = 'none'; }
+        }
+        if (btnSaveNew) btnSaveNew.disabled = false;
+        if (btnCloseNew) btnCloseNew.disabled = false;
+      }
+    }
+
+    async function saveKaryawanDetail(clickedGender) {
       if (!currentKdUser) return;
       const detail = {};
       document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
@@ -4681,6 +4899,26 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
         el.classList.add('kd-cascade-in');
       });
     }
+    
+    function closeKaryawanDetailModal() {
+      document.getElementById('karyawan-detail-modal')?.classList.remove('show');
+      _setKdHeaderMode(false);
+    }
+
+    function _triggerSettingsStagger() {
+      const panel = document.getElementById('tab-settings');
+      if (!panel) return;
+      const items = panel.querySelectorAll('.settings-card, .form-group, .access-group, .access-row, .set-row, .set-grid > div, .btn-group');
+      const targets = items.length ? items : Array.from(panel.children);
+      targets.forEach((el, idx) => {
+        el.classList.remove('kd-cascade-in');
+        el.style.animationDelay = '';
+        void el.offsetWidth; // paksa reflow agar animasi ulang dari awal
+        el.style.animationDelay = `${idx * 35}ms`;
+        el.classList.add('kd-cascade-in');
+      });
+    }
+
     // ===== BATAS LOGIKA =====
     
     async function submitDivPrint() {
