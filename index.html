@@ -689,6 +689,32 @@ select.cs-native-hidden { display:none !important; }
       #lkp-modal .lkp-sheet { box-shadow:none !important; padding:0 !important; border-radius:0 !important; }
     }
 
+    /* === ATURAN GLOBAL: SEMUA DROPDOWN / POPOVER SOLID & DI ATAS === */
+.mp-toolbar,
+.mp-header-actions,
+.mp-view-wrap,
+.mp-cal-wrap {
+  position: relative;
+  z-index: 100;
+}
+
+.mp-view-popover,
+.cal-popover,
+.custom-dropdown-menu,
+.dropdown-menu {
+  background: #0f172a !important;
+  opacity: 1 !important;
+  z-index: 9999 !important;
+  isolation: isolate;
+  backdrop-filter: none !important;
+}
+
+/* Pastikan daftar order selalu berada di lapisan bawah dropdown */
+.order-list {
+  position: relative;
+  z-index: 1;
+}
+
     /* ===== FIX DROPDOWN SOLID ===== */
 #div-panel-cs .grid-2:has(.g-select.open),
 #div-panel-cs .grid-2 > div:has(.g-select.open),
