@@ -2277,6 +2277,96 @@ select.cs-native-hidden { display:none !important; }
   filter: grayscale(0.25);
 }
 
+    <div class="header">
+      <div class="brand">
+        <h1 id="company-title">CV. PRONTEX SURABAYA <span class="brand-grad-sub"> - Print &amp; Press Sublim</span></h1>
+        <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
+        <p id="user-greeting">Halo, Operator</p>
+      </div>
+      <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
+    </div>
+
+    <div id="tab-home" class="tab-content">
+      <div class="glass">
+        <div class="mp-header">
+          <h3>🏭 Monitoring Produksi</h3>
+          <div class="mp-header-actions">
+            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ REFRESH</button>
+            <div class="mp-cal-wrap" id="cal-wrap">
+              <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="toggleCustomCalendar(event)">📅 CALENDAR</button>
+              <div class="cal-popover" id="cal-popover">
+                <div class="cal-head">
+                  <span class="cal-title" id="cal-month-year">-</span>
+                  <div class="cal-nav">
+                    <button type="button" onclick="changeCalMonth(-1)" title="Bulan sebelumnya">▲</button>
+                    <button type="button" onclick="changeCalMonth(1)" title="Bulan berikutnya">▼</button>
+                  </div>
+                </div>
+                <div class="cal-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+                <div class="cal-days" id="cal-days-grid"></div>
+                <div class="cal-foot">
+                  <button type="button" class="btn-cal-clear" onclick="clearCalFilter()">Hapus</button>
+                  <button type="button" class="btn-cal-today" onclick="pickCalToday()">Hari ini</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mp-strip">
+          <div class="mp-bar-track">
+            <div class="mp-bar-seg blue" id="bar-proses" style="width:33%"></div>
+            <div class="mp-bar-seg green" id="bar-selesai" style="width:33%"></div>
+            <div class="mp-bar-seg red" id="bar-telat" style="width:34%"></div>
+          </div>
+          <div class="mp-hero-body">
+            <div class="kpi-total-box">
+              <div class="kpi-total-num" id="kpi-total-count">0</div>
+              <div class="kpi-total-sub" id="kpi-total-spec">0 M | 0 KG</div>
+            </div>
+            <div class="mp-metrics">
+              <div class="mp-metric-item blue"><span class="mp-metric-lbl">Dikerjakan</span><span class="mp-metric-val" id="kpi-proses-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-proses-detail">0  M | 0  KG</span></div>
+              <div class="mp-metric-item green"><span class="mp-metric-lbl">Selesai Bulan Ini</span><span class="mp-metric-val" id="kpi-selesai-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-selesai-detail">0  M | 0  KG</span></div>
+              <div class="mp-metric-item red"><span class="mp-metric-lbl">Terlambat</span><span class="mp-metric-val" id="kpi-telat-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-telat-detail">0  M | 0  KG</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mp-toolbar">
+          <div class="mp-search"><span>🔍</span><input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" /></div>
+          <div class="mp-toggle">
+            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">IN PROGRESS</button>
+            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">COMPLETED</button>
+            <button type="button" id="subtab-cancel" onclick="setOrderFilter('cancel')">CANCELED</button>
+          </div>
+          <div class="mp-view-wrap" id="mp-view-wrap">
+            <button type="button" class="mp-view-btn" id="btn-view-label" onclick="toggleViewPopover(event)">⊞ VIEW</button>
+            <div class="mp-view-popover" id="mp-view-popover">
+              <div>
+                <div class="mp-vp-lbl">MODE TAMPILAN</div>
+                <div class="mp-vp-row">
+                  <button type="button" class="mp-vp-opt active" id="vopt-list" onclick="setOrderViewMode('list')">☰ LIST</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">◧ DOWN</button>
+                  <button type="button" class="mp-vp-opt" id="vopt-grid" onclick="setOrderViewMode('grid')">⊞ GRID</button>
+                </div>
+              </div>
+              <div>
+                <div class="mp-vp-lbl">FILTER TAHAP AKTIF</div>
+                <div class="mp-vp-stages">
+                  <button type="button" class="mp-vp-opt active" id="sopt-ALL" onclick="setOrderStageFilter('ALL')">SEMUA</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-PRINT" onclick="setOrderStageFilter('PRINT')"><span class="mp-vp-dot print"></span>PRINT</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-PRESS" onclick="setOrderStageFilter('PRESS')"><span class="mp-vp-dot press"></span>PRESS</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-CUT" onclick="setOrderStageFilter('CUT')"><span class="mp-vp-dot cut"></span>CUT</button>
+                  <button type="button" class="mp-vp-opt" id="sopt-QC" onclick="setOrderStageFilter('QC')"><span class="mp-vp-dot qc"></span>QC</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="order-list-container" class="order-list">
+          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>
+        </div>
+      </div>
+    </div>
+
   </style>
 </head>
 <body>
@@ -2430,10 +2520,16 @@ select.cs-native-hidden { display:none !important; }
             <div class="mp-bar-seg green" id="bar-selesai" style="width:33%"></div>
             <div class="mp-bar-seg red" id="bar-telat" style="width:34%"></div>
           </div>
-          <div class="mp-metrics">
-            <div class="mp-metric-item blue"><span class="mp-metric-lbl">Dikerjakan</span><span class="mp-metric-val" id="kpi-proses-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-proses-detail">0  M | 0  KG</span></div>
-            <div class="mp-metric-item green"><span class="mp-metric-lbl">Selesai Bulan Ini</span><span class="mp-metric-val" id="kpi-selesai-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-selesai-detail">0  M | 0  KG</span></div>
-            <div class="mp-metric-item red"><span class="mp-metric-lbl">Terlambat</span><span class="mp-metric-val" id="kpi-telat-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-telat-detail">0  M | 0  KG</span></div>
+          <div class="mp-hero-body">
+            <div class="kpi-total-box">
+              <div class="kpi-total-num" id="kpi-total-count">0</div>
+              <div class="kpi-total-sub" id="kpi-total-spec">0 M | 0 KG</div>
+            </div>
+            <div class="mp-metrics">
+              <div class="mp-metric-item blue"><span class="mp-metric-lbl">Dikerjakan</span><span class="mp-metric-val" id="kpi-proses-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-proses-detail">0  M | 0  KG</span></div>
+              <div class="mp-metric-item green"><span class="mp-metric-lbl">Selesai Bulan Ini</span><span class="mp-metric-val" id="kpi-selesai-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-selesai-detail">0  M | 0  KG</span></div>
+              <div class="mp-metric-item red"><span class="mp-metric-lbl">Terlambat</span><span class="mp-metric-val" id="kpi-telat-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-telat-detail">0  M | 0  KG</span></div>
+            </div>
           </div>
         </div>
         <div class="mp-toolbar">
@@ -3466,26 +3562,52 @@ function enterApp() {
     }
 
     function updateKpiDisplay(list) {
-      let pJml=0,pM=0,pKg=0,sJml=0,sM=0,sKg=0,tJml=0,tM=0,tKg=0;
-      const now = new Date(), targetYM = selectedFilterDate ? selectedFilterDate.slice(0,7) : `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-      list.forEach(o => {
-        const m = parseFloat(o.panjang || 0), kg = parseFloat(o.berat || 0);
-        if (o.isSelesai) { const ymd = normalizeDateToYMD(o.tglSelesai || o.tglOrder); if (ymd && ymd.slice(0,7) === targetYM) { sJml++; sM += m; sKg += kg; } }
-        else if (o.isTelat) { tJml++; tM += m; tKg += kg; }
-        else { pJml++; pM += m; pKg += kg; }
-      });
-      const fmt = n => Number(n.toFixed(2));
-      document.getElementById('kpi-proses-jml').textContent = `${pJml}  Orderan`;
-      document.getElementById('kpi-proses-detail').textContent = `${fmt(pM)}  M | ${fmt(pKg)}  KG`;
-      document.getElementById('kpi-selesai-jml').textContent = `${sJml}  Orderan`;
-      document.getElementById('kpi-selesai-detail').textContent = `${fmt(sM)}  M | ${fmt(sKg)}  KG`;
-      document.getElementById('kpi-telat-jml').textContent = `${tJml}  Orderan`;
-      document.getElementById('kpi-telat-detail').textContent = `${fmt(tM)}  M | ${fmt(tKg)}  KG`;
-      const totalBar = (pJml + sJml + tJml) || 1;
-      document.getElementById('bar-proses').style.width = `${(pJml/totalBar)*100}%`;
-      document.getElementById('bar-selesai').style.width = `${(sJml/totalBar)*100}%`;
-      document.getElementById('bar-telat').style.width = `${(tJml/totalBar)*100}%`;
+  let pJml = 0, pM = 0, pKg = 0;
+  let sJml = 0, sM = 0, sKg = 0;
+  let tJml = 0, tM = 0, tKg = 0;
+
+  const now = new Date();
+  const targetYM = selectedFilterDate
+    ? selectedFilterDate.slice(0, 7)
+    : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  (list || []).forEach(o => {
+    const m = parseFloat(o.panjang || 0), kg = parseFloat(o.berat || 0);
+    if (o.isSelesai) {
+      const ymd = normalizeDateToYMD(o.tglSelesai || o.tglOrder);
+      if (ymd && ymd.slice(0, 7) === targetYM) { sJml++; sM += m; sKg += kg; }
+    } else if (o.isTelat) {
+      tJml++; tM += m; tKg += kg;
+    } else {
+      pJml++; pM += m; pKg += kg;
     }
+  });
+
+  const fmt = n => Number(n.toFixed(2));
+  const totJml = pJml + sJml + tJml;
+  const totM = pM + sM + tM;
+  const totKg = pKg + sKg + tKg;
+
+  // Kotak Total (kiri)
+  const elTotJml = document.getElementById('kpi-total-count');
+  const elTotSpec = document.getElementById('kpi-total-spec');
+  if (elTotJml) elTotJml.textContent = totJml;
+  if (elTotSpec) elTotSpec.textContent = `${fmt(totM)} M | ${fmt(totKg)} KG`;
+
+  // 3 Metrik (kanan)
+  document.getElementById('kpi-proses-jml').textContent = `${pJml}  Orderan`;
+  document.getElementById('kpi-proses-detail').textContent = `${fmt(pM)}  M | ${fmt(pKg)}  KG`;
+  document.getElementById('kpi-selesai-jml').textContent = `${sJml}  Orderan`;
+  document.getElementById('kpi-selesai-detail').textContent = `${fmt(sM)}  M | ${fmt(sKg)}  KG`;
+  document.getElementById('kpi-telat-jml').textContent = `${tJml}  Orderan`;
+  document.getElementById('kpi-telat-detail').textContent = `${fmt(tM)}  M | ${fmt(tKg)}  KG`;
+
+  // Progress bar atas
+  const totalBar = totJml || 1;
+  document.getElementById('bar-proses').style.width = `${(pJml / totalBar) * 100}%`;
+  document.getElementById('bar-selesai').style.width = `${(sJml / totalBar) * 100}%`;
+  document.getElementById('bar-telat').style.width = `${(tJml / totalBar) * 100}%`;
+}
 
     async function loadMonitoringOrders(forceRefresh = false) {
       const box = document.getElementById('order-list-container');
