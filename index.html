@@ -2071,7 +2071,7 @@ select.cs-native-hidden { display:none !important; }
   margin-top: 4px;
 }
 
-    /* === CAP STEMPEL LINGKARAN "DIBATALKAN" (WARNA PINK TEMA) === */
+/* === CAP STEMPEL LINGKARAN "DIBATALKAN" (WARNA PINK TEMA) === */
 .ord-v2 {
   position: relative;
 }
@@ -2114,6 +2114,49 @@ select.cs-native-hidden { display:none !important; }
   border-top: 1.5px solid rgba(244, 114, 182, 0.75);
   border-bottom: 1.5px solid rgba(244, 114, 182, 0.75);
   padding: 4px 6px;
+}
+
+/* === STEMPEL BESAR "CANCELED" MERAH DI LKP === */
+.lkp-cancel-wrap {
+  position: relative;
+}
+.lkp-cancel-stamp {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  padding: 16px 34px;
+  border: 6px double #dc2626;
+  border-radius: 14px;
+  color: #dc2626;
+  background: rgba(254, 226, 226, 0.28);
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: 6px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0.88;
+  box-shadow:
+    inset 0 0 0 3px rgba(220, 38, 38, 0.35),
+    0 0 24px rgba(220, 38, 38, 0.2);
+}
+.lkp-cancel-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed rgba(220, 38, 38, 0.55);
+  border-radius: 8px;
+}
+
+@media print {
+  .lkp-cancel-stamp {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    opacity: 0.9;
+  }
 }
 
   </style>
@@ -3545,7 +3588,7 @@ function handleLogout() {
       return (m && m[1]) ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : s;
     }
 
-    function openLembarKerja(noOrder) {
+        function openLembarKerja(noOrder) {
       const target = String(noOrder || '').trim().toUpperCase();
       const list = (Array.isArray(allOrders) && allOrders.length > 0) ? allOrders : (Array.isArray(window.prontexOrders) ? window.prontexOrders : []);
       const o = list.find(item => String(item.noOrder || '').trim().toUpperCase() === target);
@@ -3636,6 +3679,11 @@ function handleLogout() {
       const isQcRijek = qcHasilRaw.includes('RIJEK') || qcHasilRaw.includes('REJECT') || qcHasilRaw.includes('GAGAL');
       const qcCheckBoxHtml = `<div class="lkp-qc-check-box"><div class="lkp-qc-opt lolos"><span class="lkp-qc-circle">${isQcLolos ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>LOLOS</span></div><div class="lkp-qc-sep"></div><div class="lkp-qc-opt rijek"><span class="lkp-qc-circle">${isQcRijek ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>RIJEK</span></div></div>`;
 
+      // Stempel besar CANCELED merah untuk order yang dibatalkan
+      const lkpCancelStampHtml = o.isCancel
+        ? `<div class="lkp-cancel-stamp">CANCELED</div>`
+        : '';
+
       const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>LKP - ${o.noOrder}</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
 <style>
@@ -3697,6 +3745,11 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 .lkp-qc-circle{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;display:inline-block;flex-shrink:0;position:relative;overflow:visible}
 .lkp-qc-circle .qc-check{position:absolute;font-size:24px;font-weight:900;color:#0f172a;line-height:1;top:-7px;left:0px;transform:rotate(-8deg);font-style:normal;pointer-events:none}
 .lkp-qc-sep{width:1px;height:20px;background:#cbd5e1;flex-shrink:0}
+.lkp-cancel-wrap{position:relative;display:flex;flex-direction:column}
+.lkp-cancel-table-wrap{padding:0 20px}
+.lkp-cancel-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);padding:18px 42px;border:6px double #dc2626;border-radius:14px;color:#dc2626;background:rgba(254,226,226,.28);font-size:58px;font-weight:900;letter-spacing:7px;line-height:1;text-transform:uppercase;white-space:nowrap;pointer-events:none;z-index:20;opacity:.9;box-shadow:inset 0 0 0 3px rgba(220,38,38,.35),0 0 24px rgba(220,38,38,.2)}
+.lkp-cancel-stamp::after{content:'';position:absolute;inset:6px;border:2px dashed rgba(220,38,38,.55);border-radius:8px}
+@media print{.lkp-cancel-stamp{-webkit-print-color-adjust:exact;print-color-adjust:exact;opacity:.92}}
 </style></head><body>
 <div class="lkp-toolbar"><button class="btn-tool btn-pdf" onclick="saveLkpAsPdf()">SAVE TO PDF</button><button class="btn-tool btn-close" onclick="window.close()">TUTUP</button></div>
 <div class="lkp-page" id="lkp-page-content">
@@ -3712,9 +3765,13 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 <div class="info-row"><span class="info-lbl">JENIS MESIN</span><span class="info-val">${mesinHtml}</span></div>
 <div class="info-row"><span class="info-lbl">WAKTU PENGERJAAN</span><span class="info-val">${prioritasHtml}</span></div>
 <div class="info-row"><span class="info-lbl">WAKTU FIX ORDER</span><span class="info-val">${String(o.tglOrder||'-').toUpperCase()}</span></div>
-</div>${kainStripHtml}<div class="layout-box">${layoutHtml}</div><table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table></div>
+</div>${kainStripHtml}<div class="layout-box">${layoutHtml}</div></div>
+<div class="lkp-cancel-wrap">
+${lkpCancelStampHtml}
+<div class="lkp-cancel-table-wrap"><table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table></div>
 <div class="lkp-footer"><div class="sign-boxes">${signCards.join('')}</div><div class="total-box"><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan||0)}</div></div></div>
 <div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div>${qcCheckBoxHtml}<div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
+</div>
 </div>
 <script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el)return;const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder||'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');});}<\/script></body></html>`;
       const win = window.open('', '_blank');
