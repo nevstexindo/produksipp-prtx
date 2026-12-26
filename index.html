@@ -2183,28 +2183,35 @@ select.cs-native-hidden { display:none !important; }
 
 /* === SAAT KURSOR DI ATAS KARTU (HOVER) DI MODE DOWN === */
 .order-list.view-compact .ord-v2:hover {
-  padding:15px 18px;
+  padding: 15px 18px;
 }
 
 .order-list.view-compact .ord-v2:hover .ord-cancel-pill,
 .order-list.view-compact .ord-v2:hover .ord-compact-dl {
-  opacity:0;
-  pointer-events:none;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .order-list.view-compact .ord-v2:hover .ord-v2-po,
 .order-list.view-compact .ord-v2:hover .ord-v2-specs-row,
 .order-list.view-compact .ord-v2:hover .stepper {
-  max-height:160px;
-  opacity:1;
-  margin-top:8px;
-  pointer-events:auto;
+  max-height: 220px;
+  opacity: 1;
+  margin-top: 8px;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+/* Beri jarak ekstra di bawah baris specs/pay-badge agar tidak kepotong stepper */
+.order-list.view-compact .ord-v2:hover .ord-v2-specs-row {
+  margin-bottom: 10px;
+  align-items: flex-end;
 }
 
 .order-list.view-compact .ord-v2:hover .ord-cancel-stamp {
-  opacity:1;
-  visibility:visible;
-  transform:translate(-50%, -50%) rotate(-16deg) scale(1);
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) rotate(-16deg) scale(1);
 }
 
 /* === STEMPEL BESAR "CANCELED" MERAH DI LKP === */
