@@ -4779,82 +4779,131 @@ function formatAccDpInput(el) {
     }
 
     // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI MASTER PIN 9 DIGIT + LOCK EKSPLISIT) =====
-    const divOverrideAllowed = { print: false, press: false, cutting: false, qc: false };
-    let pendingOvrDivKey = null;
-    let pendingOvrBtnEl = null;
+const divOverrideAllowed = { print: false, press: false, cutting: false, qc: false };
+let csOverrideAllowed = false;
+let pendingOvrDivKey = null;
+let pendingOvrBtnEl = null;
 
-    let __divOverrideUnlockTs = {};
-    let __lastLockReason = '';
+let __divOverrideUnlockTs = {};
+let __lastLockReason = '';
 
-    const EXPLICIT_LOCK_REASONS = ['tab-change', 'reset-data', 'save-success', 'app-close', 'toggle-lock'];
+const EXPLICIT_LOCK_REASONS = ['tab-change', 'reset-data', 'save-success', 'app-close', 'toggle-lock'];
 
-    function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
-      if (!divKey || !(divKey in divOverrideAllowed)) return;
-      const wasUnlocked = !!divOverrideAllowed[divKey];
+function lockCsOverride(reason = 'manual') {
+  if (!EXPLICIT_LOCK_REASONS.includes(reason)) return;
+  csOverrideAllowed = false;
+  __lastLockReason = reason;
 
-      // Cegah lock otomatis liar / tidak eksplisit
-      if (wasUnlocked && !EXPLICIT_LOCK_REASONS.includes(reason)) {
-        return;
-      }
+  if (pendingOvrBtnEl && (!pendingOvrDivKey || !(pendingOvrDivKey in divOverrideAllowed))) {
+    pendingOvrBtnEl.classList.remove('is-unlocked');
+    pendingOvrBtnEl.removeAttribute('data-ovr-unlocked');
+    pendingOvrBtnEl.textContent = '🔒';
+  }
+  document.querySelectorAll('[data-cs-override="true"], .cs-ovr-btn.is-unlocked').forEach(el => {
+    el.classList.remove('is-unlocked');
+    el.removeAttribute('data-ovr-unlocked');
+    el.textContent = '🔒';
+  });
+}
 
-      divOverrideAllowed[divKey] = false;
-      delete __divOverrideUnlockTs[divKey];
-      __lastLockReason = reason;
+function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
+  if (!divKey) return;
+  if (divKey === 'cs') {
+    lockCsOverride(reason);
+    return;
+  }
+  if (!(divKey in divOverrideAllowed)) return;
+  const wasUnlocked = !!divOverrideAllowed[divKey];
 
-      const ovrBtn = document.getElementById('btn-ovr-' + divKey);
-      if (ovrBtn) {
-        ovrBtn.classList.remove('is-unlocked');
-        ovrBtn.textContent = '🔐';
-      }
-      if (showNotice && wasUnlocked && typeof showAlert === 'function') {
-        const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
-        if (alertMap[divKey]) {
-          showAlert(alertMap[divKey], '🔒 Mode edit dikunci kembali.', false);
-        }
-      }
+  // Cegah lock otomatis liar / tidak eksplisit
+  if (wasUnlocked && !EXPLICIT_LOCK_REASONS.includes(reason)) {
+    return;
+  }
+
+  divOverrideAllowed[divKey] = false;
+  delete __divOverrideUnlockTs[divKey];
+  __lastLockReason = reason;
+
+  const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+  if (ovrBtn) {
+    ovrBtn.classList.remove('is-unlocked');
+    ovrBtn.textContent = '🔐';
+  }
+  if (showNotice && wasUnlocked && typeof showAlert === 'function') {
+    const alertMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert' };
+    if (alertMap[divKey]) {
+      showAlert(alertMap[divKey], '🔒 Mode edit dikunci kembali.', false);
     }
+  }
+}
 
-    function lockAllDivOverrides(reason = 'app-close') {
-      Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false, reason));
+function lockAllDivOverrides(reason = 'app-close') {
+  Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false, reason));
+  lockCsOverride(reason);
+  if (EXPLICIT_LOCK_REASONS.includes(reason)) {
+    pendingOvrDivKey = null;
+    pendingOvrBtnEl = null;
+  }
+}
+
+function markDivOverrideUnlocked(divKey) {
+  if (!divKey) return;
+  if (divKey === 'cs') {
+    csOverrideAllowed = true;
+    __divOverrideUnlockTs.cs = Date.now();
+    if (pendingOvrBtnEl) {
+      pendingOvrBtnEl.classList.add('is-unlocked');
+      pendingOvrBtnEl.setAttribute('data-ovr-unlocked', 'true');
+      pendingOvrBtnEl.textContent = '🔓';
     }
+    return;
+  }
+  if (!(divKey in divOverrideAllowed)) return;
+  divOverrideAllowed[divKey] = true;
+  __divOverrideUnlockTs[divKey] = Date.now();
+  const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+  if (ovrBtn) {
+    ovrBtn.classList.add('is-unlocked');
+    ovrBtn.textContent = '🔓';
+  }
+}
 
-    function markDivOverrideUnlocked(divKey) {
-      if (!divKey || !(divKey in divOverrideAllowed)) return;
-      divOverrideAllowed[divKey] = true;
-      __divOverrideUnlockTs[divKey] = Date.now();
-      const ovrBtn = document.getElementById('btn-ovr-' + divKey);
-      if (ovrBtn) {
-        ovrBtn.classList.add('is-unlocked');
-        ovrBtn.textContent = '🔓';
-      }
+function isOverrideRoleAllowed() {
+  const role = String(currentUser?.role || currentUser?.jabatan || '').trim().toUpperCase();
+  return ['TEAM LEADER', 'PRODUCTION ADMINISTRATOR', 'WAREHOUSE ADMINISTRATOR', 'PJ', 'PENANGGUNG JAWAB'].some(r => role.includes(r));
+}
+
+function toggleDivOverride(divKey, btnEl) {
+  if (!isOverrideRoleAllowed()) {
+    if (typeof showWarnModal === 'function') {
+      showWarnModal('AKSES DITOLAK', 'Fitur timpa data PO hanya dapat diakses oleh Role TEAM LEADER, PRODUCTION ADMINISTRATOR, WAREHOUSE ADMINISTRATOR, atau PJ / PENANGGUNG JAWAB.');
     }
-
-    function isOverrideRoleAllowed() {
-      const role = String(currentUser?.role || currentUser?.jabatan || '').trim().toUpperCase();
-      return ['TEAM LEADER', 'PRODUCTION ADMINISTRATOR', 'WAREHOUSE ADMINISTRATOR', 'PJ', 'PENANGGUNG JAWAB'].some(r => role.includes(r));
+    return;
+  }
+  if (divKey === 'cs') {
+    if (csOverrideAllowed) {
+      lockCsOverride('toggle-lock');
+      return;
     }
+    pendingOvrDivKey = 'cs';
+    pendingOvrBtnEl = btnEl;
+    openPinOverrideModal();
+    return;
+  }
+  // Jika sedang terbuka, klik ulang untuk langsung mengunci kembali
+  if (divOverrideAllowed[divKey]) {
+    lockDivOverride(divKey, true, 'toggle-lock');
+    return;
+  }
+  // Jika terkunci, wajib tampilkan modal verifikasi Master PIN 9 digit
+  pendingOvrDivKey = divKey;
+  pendingOvrBtnEl = btnEl;
+  openPinOverrideModal();
+}
 
-    function toggleDivOverride(divKey, btnEl) {
-      if (!isOverrideRoleAllowed()) {
-        if (typeof showWarnModal === 'function') {
-          showWarnModal('AKSES DITOLAK', 'Fitur timpa data PO hanya dapat diakses oleh Role TEAM LEADER, PRODUCTION ADMINISTRATOR, WAREHOUSE ADMINISTRATOR, atau PJ / PENANGGUNG JAWAB.');
-        }
-        return;
-      }
-      // Jika sedang terbuka, klik ulang untuk langsung mengunci kembali
-      if (divOverrideAllowed[divKey]) {
-        lockDivOverride(divKey, true, 'toggle-lock');
-        return;
-      }
-      // Jika terkunci, wajib tampilkan modal verifikasi Master PIN 9 digit
-      pendingOvrDivKey = divKey;
-      pendingOvrBtnEl = btnEl;
-      openPinOverrideModal();
-    }
-
-    // Kunci otomatis saat aplikasi ditutup / di-reload (bukan saat berpindah sebentar)
-    window.addEventListener('pagehide', () => lockAllDivOverrides('app-close'));
-    window.addEventListener('beforeunload', () => lockAllDivOverrides('app-close'));
+// Kunci otomatis saat aplikasi ditutup / di-reload (bukan saat berpindah sebentar)
+window.addEventListener('pagehide', () => lockAllDivOverrides('app-close'));
+window.addEventListener('beforeunload', () => lockAllDivOverrides('app-close'));
 
     let isVerifyingPinOvr = false;
 let pinOvrErrorTimer = null;
