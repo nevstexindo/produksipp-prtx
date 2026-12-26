@@ -2062,6 +2062,15 @@ select.cs-native-hidden { display:none !important; }
   box-shadow: 0 0 10px rgba(244,114,182,0.45);
 }
 
+.order-list.view-grid .ord-pay-col {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
   </style>
 </head>
 <body>
@@ -2226,7 +2235,7 @@ select.cs-native-hidden { display:none !important; }
           <div class="mp-toggle">
             <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">IN PROGRESS</button>
             <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">COMPLETED</button>
-            <button type="button" id="subtab-cancel" onclick="setOrderFilter('cancel')">CANCEL</button>
+            <button type="button" id="subtab-cancel" onclick="setOrderFilter('cancel')">CANCELED</button>
           </div>
           <div class="mp-view-wrap" id="mp-view-wrap">
             <button type="button" class="mp-view-btn" id="btn-view-label" onclick="toggleViewPopover(event)">⊞ VIEW</button>
