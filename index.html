@@ -4581,6 +4581,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 
       isVerifyingPinOvr = true;
       const targetDivKey = pendingOvrDivKey;
+      const isCancelMode = !!pendingCancelOrderNo;
       const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
 
       const unlockSuccess = () => {
@@ -4603,7 +4604,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const localPin = cachedUserPin || String(currentUser?.pin || currentUser?.pinPassword || '')
         .replace(/[^A-Z0-9]/gi, '').toUpperCase();
       if (localPin && localPin.length === 6) {
-        if (pin === localPin && targetDivKey) {
+        if (pin === localPin && (targetDivKey || isCancelMode)) {
           unlockSuccess();
         } else {
           triggerPinError();
@@ -4619,7 +4620,7 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
           namaUser: currentUser?.nama || '',
           pin: pin
         });
-        if (res.ok && targetDivKey) {
+        if (res.ok && (targetDivKey || isCancelMode)) {
           cachedUserPin = pin;
           if (currentUser) currentUser.pin = pin;
           unlockSuccess();
