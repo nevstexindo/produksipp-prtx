@@ -4856,12 +4856,23 @@ const EXPLICIT_LOCK_REASONS = ['tab-change', 'reset-data', 'save-success', 'app-
 
 function lockCsOverride(reason = 'manual') {
   if (!EXPLICIT_LOCK_REASONS.includes(reason)) return;
-  const wasUnlocked = csOverrideAllowed;
+
+  const csPo = document.getElementById('cs-nomor-order');
+  const unlockedBtns = document.querySelectorAll(
+    '#btn-ovr-cs, [data-cs-override="true"], .cs-ovr-btn.is-unlocked, [data-ovr-unlocked="true"]'
+  );
+
+  // Deteksi pasti apakah CS sedang dalam mode edit (gembok terbuka)
+  const wasCsUnlocked =
+    csOverrideAllowed ||
+    !!(csPo && !csPo.readOnly) ||
+    Array.from(unlockedBtns).some(el => el.classList.contains('is-unlocked') || el.getAttribute('data-ovr-unlocked') === 'true') ||
+    !!(pendingOvrBtnEl && (!pendingOvrDivKey || pendingOvrDivKey === 'cs') && pendingOvrBtnEl.classList.contains('is-unlocked'));
+
   csOverrideAllowed = false;
   __lastLockReason = reason;
 
   // Kunci kembali input Nomor Order / PO Customer Service
-  const csPo = document.getElementById('cs-nomor-order');
   if (csPo) {
     csPo.readOnly = true;
     csPo.style.borderColor = '';
@@ -4874,15 +4885,15 @@ function lockCsOverride(reason = 'manual') {
     pendingOvrBtnEl.textContent = '🔒';
   }
 
-  // Tangkap semua tombol gembok CS yang terbuka (termasuk data-ovr-unlocked="true")
-  document.querySelectorAll('#btn-ovr-cs, [data-cs-override="true"], .cs-ovr-btn.is-unlocked, [data-ovr-unlocked="true"]').forEach(el => {
+  // Tangkap semua tombol gembok CS yang terbuka
+  unlockedBtns.forEach(el => {
     el.classList.remove('is-unlocked');
     el.removeAttribute('data-ovr-unlocked');
     el.textContent = '🔒';
   });
 
-  // Jika pindah tab saat gembok sedang terbuka (dianggap batal/cancel), kosongkan form & kembalikan PO otomatis
-  if (wasUnlocked && reason === 'tab-change') {
+  // Reset form HANYA jika pindah tab saat gembok sedang terbuka (mode edit batal/cancel)
+  if (wasCsUnlocked && reason === 'tab-change') {
     if (typeof resetCsForm === 'function') {
       resetCsForm();
     } else if (typeof resetGenericTabForm === 'function') {
