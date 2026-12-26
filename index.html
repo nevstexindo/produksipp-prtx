@@ -2071,6 +2071,51 @@ select.cs-native-hidden { display:none !important; }
   margin-top: 4px;
 }
 
+    /* === CAP STEMPEL LINGKARAN "DIBATALKAN" (WARNA PINK TEMA) === */
+.ord-v2 {
+  position: relative;
+}
+.ord-cancel-stamp {
+  position: absolute;
+  left: 56%;
+  top: 42%;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px double rgba(244, 114, 182, 0.85);
+  box-shadow:
+    inset 0 0 0 2px rgba(236, 72, 153, 0.28),
+    0 0 18px rgba(236, 72, 153, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  color: #f472b6;
+  background: rgba(236, 72, 153, 0.06);
+}
+.ord-cancel-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(249, 168, 212, 0.65);
+}
+.ord-cancel-stamp-text {
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #f9a8d4;
+  text-shadow: 0 0 8px rgba(236, 72, 153, 0.5);
+  border-top: 1.5px solid rgba(244, 114, 182, 0.75);
+  border-bottom: 1.5px solid rgba(244, 114, 182, 0.75);
+  padding: 4px 6px;
+}
+
   </style>
 </head>
 <body>
@@ -3434,11 +3479,15 @@ function handleLogout() {
         const safeNoOrder = String(o.noOrder || '').trim();
         const cancelBtnHtml = (!o.isSelesai && !o.isCancel)
           ? `<button type="button" class="ord-cancel-btn" onclick="event.stopPropagation(); requestCancelOrder(decodeURIComponent('${encodeURIComponent(safeNoOrder)}'))">CANCEL ORDER</button>`
-          : (o.isCancel ? `<span class="ord-pay-badge belum">DIBATALKAN</span>` : '');
+          : '';
+        const cancelStampHtml = o.isCancel
+          ? `<div class="ord-cancel-stamp"><span class="ord-cancel-stamp-text">DIBATALKAN!</span></div>`
+          : '';
         // Animasi stagger cascade (hanya jalan jika skipAnim = false)
         const staggerCls = skipAnim ? '' : 'ord-stagger';
         const staggerStyle = skipAnim ? '' : `style="animation-delay:${Math.min(cardIdx * 45, 450)}ms"`;
         return `<div class="ord-v2 ${staggerCls} ${o.isSelesai?'done':(o.isTelat?'late':'')}" ${staggerStyle} data-no-order="${encodeURIComponent(safeNoOrder)}" onclick="openLembarKerja(decodeURIComponent(this.dataset.noOrder))" title="Buka Lembar Kerja Produksi">
+          ${cancelStampHtml}
           <div class="ord-v2-top"><div><div class="ord-v2-name">${String(o.nama||o.namaCustomer||'-').toUpperCase()} — ${String(o.namaOrder||'-').toUpperCase()}${stagePillHtml}</div><div class="ord-v2-po"><span style="color:#94a3b8; font-weight:600;">NO. ORDER:</span> <strong style="color:#ffffff; font-weight:800;">${safeNoOrder||'-'}</strong> ${o.tglOrder?'• '+o.tglOrder:''}</div></div></div>
           <div class="ord-v2-specs-row"><div class="ord-v2-specs"><span>Kertas: <strong>${o.panjang||0} M</strong></span><span>Kain: <strong>${o.berat||0} KG</strong></span><span class="ord-v2-dl" style="font-size:14.5px; font-weight:700; color:#f87171;">Deadline: ${o.deadline||'-'}</span></div><div class="ord-pay-col">${cancelBtnHtml}${payBadgeHtml}</div></div>
           <div class="stepper">${stepperHtml}</div>
@@ -3456,8 +3505,12 @@ function handleLogout() {
       openPinOverrideModal();
     }
 
-    async function executeCancelOrder(noOrder) {
+        async function executeCancelOrder(noOrder) {
       if (!noOrder) return;
+
+      // Tampilkan loading animasi logo Prontex saat proses cancel dimulai
+      if (typeof showLoading === 'function') showLoading(true);
+      else document.getElementById('loading-overlay')?.classList.add('show');
 
       try {
         const data = await callApi({
@@ -3465,13 +3518,19 @@ function handleLogout() {
           noOrder: noOrder
         });
         if (data && data.ok) {
-          alert(`Order ${noOrder} berhasil di-CANCEL.`);
-          resetAndRefreshOrders();
+          // Segarkan daftar order & KPI agar langsung pindah ke tab CANCELED
+          if (typeof resetAndRefreshOrders === 'function') {
+            await resetAndRefreshOrders();
+          }
         } else {
           alert(data?.message || 'Gagal membatalkan order.');
         }
       } catch (err) {
         alert('Terjadi kesalahan koneksi saat cancel order.');
+      } finally {
+        // Sembunyikan loading animasi logo Prontex setelah proses selesai
+        if (typeof showLoading === 'function') showLoading(false);
+        else document.getElementById('loading-overlay')?.classList.remove('show');
       }
     }
 
