@@ -5056,62 +5056,76 @@ function triggerPinError() {
     let cachedMasterPinOvr = ''; // Cache PIN lokal agar verifikasi berikutnya 0 ms
 
 async function submitPinOverride() {
-      // Ambil 9 digit PIN dari kotak input pin-b0 sampai pin-b8
-      const pin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-        .map(i => (document.getElementById('pin-b' + i)?.value || '').trim().toUpperCase())
-        .join('');
-      if (pin.length < 9 || isVerifyingPinOvr) return;
+  // Ambil 9 digit PIN dari kotak input pin-b0 sampai pin-b8
+  const pin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    .map(i => (document.getElementById('pin-b' + i)?.value || '').trim().toUpperCase())
+    .join('');
+  if (pin.length < 9 || isVerifyingPinOvr) return;
 
-      isVerifyingPinOvr = true;
-      const targetDivKey = pendingOvrDivKey;
-      const isCancelMode = !!pendingCancelOrderNo;
-      const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
+  isVerifyingPinOvr = true;
+  const targetDivKey = pendingOvrDivKey;
+  const isCancelMode = !!pendingCancelOrderNo;
+  const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
 
-      const unlockSuccess = () => {
-        if (pendingCancelOrderNo) {
-          const noOrderToCancel = pendingCancelOrderNo;
-          pendingCancelOrderNo = null;
-          closePinOverrideModal();
-          executeCancelOrder(noOrderToCancel);
-          return;
-        }
-        markDivOverrideUnlocked(targetDivKey);
-        if (targetBtnEl && targetBtnEl.id !== 'btn-ovr-' + targetDivKey) {
-          targetBtnEl.classList.add('is-unlocked');
-          targetBtnEl.textContent = '🔓';
-        }
-        closePinOverrideModal();
-      };
+  const unlockSuccess = () => {
+    if (pendingCancelOrderNo) {
+      const noOrderToCancel = pendingCancelOrderNo;
+      pendingCancelOrderNo = null;
+      closePinOverrideModal();
+      executeCancelOrder(noOrderToCancel);
+      return;
+    }
+    markDivOverrideUnlocked(targetDivKey);
+    if (targetBtnEl && targetBtnEl.id !== 'btn-ovr-' + targetDivKey) {
+      targetBtnEl.classList.add('is-unlocked');
+      targetBtnEl.textContent = '🔓';
+    }
+    closePinOverrideModal();
+  };
 
-      // 1. Verifikasi instan dari cache lokal (0 ms)
-      if (cachedMasterPinOvr) {
-        if (pin === cachedMasterPinOvr && (targetDivKey || isCancelMode)) {
-          unlockSuccess();
-        } else {
-          triggerPinError();
-        }
-        isVerifyingPinOvr = false;
-        return;
-      }
+  // 1. Verifikasi instan dari cache lokal (0 ms)
+  if (cachedMasterPinOvr) {
+    if (pin === cachedMasterPinOvr && (targetDivKey || isCancelMode)) {
+      unlockSuccess();
+    } else {
+      triggerPinError();
+    }
+    return;
+  }
 
-      // 2. Fallback ke server (Kode.gs) HANYA 1x jika cache lokal masih kosong
-      try {
-        const res = await callApi({
-          action: 'verifyOverridePin',
-          pin: pin
-        });
-        if (res && res.ok && (targetDivKey || isCancelMode)) {
-          cachedMasterPinOvr = pin; // Simpan ke cache lokal agar seterusnya 0 ms
-          unlockSuccess();
-        } else {
-          triggerPinError();
-        }
-      } catch (e) {
-        triggerPinError();
-      } finally {
-        isVerifyingPinOvr = false;
+  // 2. Fallback ke server (Kode.gs) HANYA 1x jika cache lokal masih kosong
+  try {
+    const res = await callApi({
+      action: 'verifyOverridePin',
+      pin: pin
+    });
+    if (res && res.ok && (targetDivKey || isCancelMode)) {
+      cachedMasterPinOvr = pin; // Simpan ke cache lokal agar seterusnya 0 ms
+      unlockSuccess();
+    } else {
+      triggerPinError();
+    }
+  } catch (e) {
+    triggerPinError();
+  }
+}
+
+// Event listener kotak PIN: begitu karakter ke-9 (pin-b8) diketik, langsung verifikasi 0 ms tanpa delay
+[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(i => {
+  const el = document.getElementById('pin-b' + i);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const val = (el.value || '').trim().toUpperCase();
+    el.value = val ? val.slice(-1) : '';
+    if (el.value) {
+      if (i < 8) {
+        document.getElementById('pin-b' + (i + 1))?.focus();
+      } else {
+        submitPinOverride();
       }
     }
+  });
+});
 
     // ===== 2. HAK AKSES TAB DARI KOLOM F (ACCESSS) =====
     const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
