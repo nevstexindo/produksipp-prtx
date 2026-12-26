@@ -2669,7 +2669,7 @@ select.cs-native-hidden { display:none !important; }
           <div id="acc-alert" class="alert"></div>
         </div>
 
-        <!-- ========================================================
+                <!-- ========================================================
              3. DIVISI: PRINT OPERATOR
              ======================================================== -->
         <div id="div-panel-print" class="div-panel hidden">
@@ -2677,7 +2677,7 @@ select.cs-native-hidden { display:none !important; }
             <h3>🖨️ Print Operator</h3>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
               <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
@@ -6012,12 +6012,19 @@ function clearPinBoxesAndFocus() {
       if (panel.id === 'div-panel-print') {
         resetGenericTabForm('div-panel-print', null, 'print');
         return;
-      }
-      else if (panel.id === 'div-panel-press' && typeof resetDivPress === 'function') resetDivPress();
-      else if (panel.id === 'div-panel-cutting' && typeof resetDivCutting === 'function') resetDivCutting();
-      else if (panel.id === 'div-panel-qc' && typeof resetDivQc === 'function') resetDivQc();
-      else if (panel.id === 'div-panel-accountant' && typeof resetDivAccountant === 'function') resetDivAccountant();
-      else {
+      } else if (panel.id === 'div-panel-press') {
+        resetGenericTabForm('div-panel-press', null, 'press');
+        return;
+      } else if (panel.id === 'div-panel-cutting') {
+        resetGenericTabForm('div-panel-cutting', null, 'cutting');
+        return;
+      } else if (panel.id === 'div-panel-qc') {
+        resetGenericTabForm('div-panel-qc', null, 'qc');
+        return;
+      } else if (panel.id === 'div-panel-accountant') {
+        resetGenericTabForm('div-panel-accountant', null, 'accountant');
+        return;
+      } else {
         panel.querySelectorAll('input, textarea').forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') el.checked = false; else el.value = ''; });
         panel.querySelectorAll('select').forEach(sel => { sel.selectedIndex = 0; if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel); });
       }
@@ -6284,8 +6291,8 @@ function syncPanelLockByPo(panelId, poInputId) {
 const PO_LOCK_CONFIG = [
   { panelId: 'div-panel-accountant', poInputId: 'acc-po' },
   { panelId: 'div-panel-print',      poInputId: 'pr-po' },
-  { panelId: 'div-panel-press',      poInputId: 'prs-po' },
-  { panelId: 'div-panel-cut',        poInputId: 'cut-po' },
+  { panelId: 'div-panel-press',      poInputId: 'hs-po' },
+  { panelId: 'div-panel-cutting',    poInputId: 'ct-po' },
   { panelId: 'div-panel-qc',         poInputId: 'qc-po' },
   { panelId: 'div-panel-dtf',        poInputId: 'dtf-po' }
 ];
