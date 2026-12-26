@@ -4379,7 +4379,6 @@ ${lkpCancelStampHtml}
 
     function populateDivMasterDropdowns() {
       const kainOpts = `<option value="">-- Pilih Kain --</option>` + csMasterKain.map(k => `<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
-      const accCs = document.getElementById('acc-cs'); if (accCs && currentUser && !accCs.value) accCs.value = getCurrentUserName() || currentUser.username || '';
       ['hs-kain-1', 'hs-kain-2', 'hs-kain-3', 'qc-ganti-kain'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = kainOpts; });
       const prOp = document.getElementById('pr-operator'); if (prOp && currentUser) prOp.value = getCurrentUserName() || currentUser.username;
     }
@@ -4435,17 +4434,21 @@ ${lkpCancelStampHtml}
         if (mt) { mt.value='CASH'; mt.disabled=true; syncCustomDropdown(mt); }
         if (dp) { dp.value=''; dp.disabled=true; }
         if (sa) { sa.value='BELUM DIAMBIL'; sa.disabled=true; syncCustomDropdown(sa); }
-        if (btnAcc) btnAcc.disabled = true;
+        if (btnAcc) btnAcc.disabled = false;
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
       }
     }
 
     function resetDivAccountant() {
-      document.getElementById('acc-po').value = ''; clearDivData('accountant');
+      document.getElementById('acc-po').value = '';
+      clearDivData('accountant');
+      const accCsEl = document.getElementById('acc-cs');
+      if (accCsEl) accCsEl.value = '';
       const box = document.getElementById('acc-detail-box');
       if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>`;
       if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
     }
+
 
     function showAccSkeleton() {
       const box = document.getElementById('acc-detail-box');
@@ -6274,19 +6277,26 @@ function syncPanelLockByPo(panelId, poInputId) {
     // 1. Jangan kunci input Nomor Order itu sendiri
     if (el === poInput || el.id === poInputId) return;
 
-    // 2. Jangan kunci tombol header (Reset Data, Gembok), tombol Scan QR, dan elemen data-no-lock
+    // 2. Jangan kunci tombol header (Reset Data, Gembok), tombol Scan QR, dan data-no-lock
     if (el.closest('.mp-header')) return;
     if (el.classList.contains('mp-refresh-btn') || el.classList.contains('btn-reset-tab')) return;
     if (/scan/i.test(el.textContent || '') || /scan/i.test(el.id || '')) return;
     if (el.hasAttribute('data-no-lock')) return;
 
-    // 3. Kunci / buka sesuai status Nomor Order
+    // 3. Jangan kunci semua tombol utama (Simpan / Selesai) di semua tab
+    if (el.tagName === 'BUTTON' && el.classList.contains('btn')) {
+      el.disabled = false;
+      el.classList.remove('po-lock-disabled');
+      return;
+    }
+
+    // 4. Kunci / buka input & select sesuai status Nomor Order
     if ('disabled' in el) {
       el.disabled = isLocked;
     }
     el.classList.toggle('po-lock-disabled', isLocked);
 
-    // 4. Jika input file (upload foto), hanya redupkan pembungkusnya BUKAN panel utamanya
+    // 5. Jika input file (upload foto), hanya redupkan pembungkusnya BUKAN panel utamanya
     if (el.type === 'file' && el.parentElement && el.parentElement !== panel && !el.parentElement.classList.contains('div-panel')) {
       el.parentElement.classList.toggle('po-lock-disabled', isLocked);
     }
