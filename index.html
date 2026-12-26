@@ -3171,7 +3171,6 @@ async function handleLogin() {
       loginSuccess = true;
       currentUser = res.user;
       localStorage.setItem('prtx_user', JSON.stringify(currentUser));
-      applyUserAccessUI();
 
       // 1. Tampilkan animasi centang di dalam lingkaran bulat
       btn.classList.remove('is-loading');
@@ -4599,13 +4598,14 @@ ${lkpCancelStampHtml}
 
     let isVerifyingPinOvr = false;
 
-    function clearPinBoxesAndFocus() {
-      for (let i = 0; i < 9; i++) {
-        const el = document.getElementById('pin-b' + i);
-        if (el) el.value = '';
-      }
-      setTimeout(() => document.getElementById('pin-b0')?.focus(), 40);
-    }
+function clearPinBoxesAndFocus() {
+  for (let i = 0; i < 9; i++) {
+    const el = document.getElementById('pin-b' + i);
+    if (el) el.value = '';
+  }
+  const firstBox = document.getElementById('pin-b0');
+  if (firstBox) firstBox.focus();
+}
 
     function openPinOverrideModal() {
       const modal = document.getElementById('pin-ovr-modal');
