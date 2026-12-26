@@ -2266,6 +2266,14 @@ select.cs-native-hidden { display:none !important; }
   display: none;
 }
 
+    /* === KUNCI GENERAL SEBELUM NOMOR ORDER DIISI === */
+.po-lock-disabled {
+  opacity: 0.48 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  filter: grayscale(0.25);
+}
+
   </style>
 </head>
 <body>
@@ -2606,7 +2614,7 @@ select.cs-native-hidden { display:none !important; }
           <div id="cs-alert" class="alert"></div>
         </div>
 
-        <!-- ========================================================
+                <!-- ========================================================
              2. DIVISI: ACCOUNTANT (TAGIHAN CUSTOMER)
              ======================================================== -->
         <div id="div-panel-accountant" class="div-panel hidden">
@@ -2638,7 +2646,7 @@ select.cs-native-hidden { display:none !important; }
           <div id="acc-status-row" class="acc-status-row">
             <div>
               <label for="acc-status-bayar">Status Pembayaran</label>
-              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()" disabled>
+              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()">
                 <option value="BELUM LUNAS">Belum Lunas</option>
                 <option value="DP">DP</option>
                 <option value="LUNAS">Lunas</option>
@@ -2646,15 +2654,15 @@ select.cs-native-hidden { display:none !important; }
             </div>
             <div id="acc-metode-wrap" class="hidden">
               <label for="acc-metode">Metode Bayar</label>
-              <select id="acc-metode" disabled><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
+              <select id="acc-metode"><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
             </div>
             <div id="acc-dp-wrap" class="hidden">
               <label for="acc-dp-nominal">Nominal DP (Rp)</label>
-              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" disabled />
+              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" />
             </div>
             <div>
               <label for="acc-status-ambil">Status Pengambilan</label>
-              <select id="acc-status-ambil" disabled><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
+              <select id="acc-status-ambil"><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
             </div>
           </div>
           <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
@@ -2669,7 +2677,7 @@ select.cs-native-hidden { display:none !important; }
             <h3>🖨️ Print Operator</h3>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
+              <button type="button" class="btn-reset-tab" onclick="('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
               <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
@@ -4465,6 +4473,7 @@ ${lkpCancelStampHtml}
         if (div === 'print') setPrintSkeleton(false);
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`; }
         if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ada di Database.`);
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
         return;
       }
       if (div === 'print') {
@@ -4495,9 +4504,7 @@ ${lkpCancelStampHtml}
         setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama||'-'} - ${o.namaOrder||'-'}`);
-        ['acc-status-bayar','acc-metode','acc-status-ambil'].forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = false; syncCustomDropdown(el); } });
-        const dpEl = document.getElementById('acc-dp-nominal'); if (dpEl) dpEl.disabled = false;
-        const btnAcc = document.getElementById('btn-save-acc'); if (btnAcc) btnAcc.disabled = false;
+        ['acc-status-bayar','acc-metode','acc-status-ambil'].forEach(id => { const el = document.getElementById(id); if (el) syncCustomDropdown(el); });
         const box = document.getElementById('acc-detail-box');
         if (box) {
           const hrgKertas = Number(o.hargaKertas)||0, rows = [`<div class="acc-line stagger-item" style="animation-delay:0ms;"><span class="acc-name">${o.kertas||'Kertas'}</span><span class="acc-qty">${o.panjang||0} M</span><span class="acc-prc ${hrgKertas===0?'acc-zero':''}">${fmtRp(hrgKertas)}</span></div>`];
@@ -4509,6 +4516,7 @@ ${lkpCancelStampHtml}
         const totalEl = document.getElementById('acc-total-val'); if (totalEl) totalEl.textContent = fmtRp(o.totalTagihan || 0);
         playDivStagger('div-panel-accountant');
       }
+      if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
     }
 
     function onChangeAccStatusBayar() {
@@ -6160,7 +6168,11 @@ function playDivStagger(panelIdOrEl) {
     function resetGenericTabForm(panelId, btnEl, divKey) {
       const panel = document.getElementById(panelId); if (!panel) return;
       if (btnEl) { btnEl.classList.remove('is-spinning'); void btnEl.offsetWidth; btnEl.classList.add('is-spinning'); setTimeout(() => btnEl.classList.remove('is-spinning'), 600); }
-      if (divKey === 'accountant' && typeof resetDivAccountant === 'function') { resetDivAccountant(); return; }
+      if (divKey === 'accountant' && typeof resetDivAccountant === 'function') {
+        resetDivAccountant();
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
+        return;
+      }
       panel.querySelectorAll('input').forEach(el => {
         if (el.id === 'pr-operator' || el.id === 'acc-cs') return;
         if (el.type === 'radio') el.checked = (el.value === 'LOLOS');
@@ -6213,6 +6225,7 @@ function playDivStagger(panelIdOrEl) {
       }
       panel.classList.remove('form-reset-flash'); void panel.offsetWidth; panel.classList.add('form-reset-flash');
       if (typeof playDivStagger === 'function') playDivStagger(panelId);
+      if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
     }
     
     function updateSidebarClock() {
@@ -6225,7 +6238,74 @@ function playDivStagger(panelIdOrEl) {
       dateEl.textContent = `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
     }
     updateSidebarClock(); setInterval(updateSidebarClock, 1000);
-    
+
+    /**
+ * Mengunci/membuka SEMUA input, select, file upload, & tombol opsi (mis. RIJEK/LOLOS)
+ * di dalam panel divisi berdasarkan isi input Nomor Order / PO.
+ */
+function syncPanelLockByPo(panelId, poInputId) {
+  const panel = document.getElementById(panelId);
+  const poInput = document.getElementById(poInputId);
+  if (!panel || !poInput) return;
+
+  const isLocked = poInput.value.trim() === '';
+
+  const fields = panel.querySelectorAll(
+    'input, select, textarea, button, .cs-select-trigger, .custom-select-trigger, .opt-btn, .qc-opt-btn'
+  );
+
+  fields.forEach(el => {
+    // 1. Jangan kunci input Nomor Order itu sendiri
+    if (el === poInput || el.id === poInputId) return;
+
+    // 2. Jangan kunci tombol header (Reset Data, Gembok), tombol Scan QR, dan elemen data-no-lock
+    if (el.closest('.mp-header')) return;
+    if (el.classList.contains('mp-refresh-btn') || el.classList.contains('btn-reset-tab')) return;
+    if (/scan/i.test(el.textContent || '') || /scan/i.test(el.id || '')) return;
+    if (el.hasAttribute('data-no-lock')) return;
+
+    // 3. Kunci / buka sesuai status Nomor Order
+    if ('disabled' in el) {
+      el.disabled = isLocked;
+    }
+    el.classList.toggle('po-lock-disabled', isLocked);
+
+    // 4. Jika input file (upload foto), ikut kunci & redupkan pembungkusnya
+    if (el.type === 'file' && el.parentElement) {
+      el.parentElement.classList.toggle('po-lock-disabled', isLocked);
+    }
+  });
+}
+
+/**
+ * Daftar semua panel divisi yang ikut aturan kunci otomatis.
+ * Sesuaikan ID jika ada yang berbeda di HTML Anda.
+ */
+const PO_LOCK_CONFIG = [
+  { panelId: 'div-panel-accountant', poInputId: 'acc-po' },
+  { panelId: 'div-panel-print',      poInputId: 'pr-po' },
+  { panelId: 'div-panel-press',      poInputId: 'prs-po' },
+  { panelId: 'div-panel-cut',        poInputId: 'cut-po' },
+  { panelId: 'div-panel-qc',         poInputId: 'qc-po' },
+  { panelId: 'div-panel-dtf',        poInputId: 'dtf-po' }
+];
+
+function syncAllDivisionLocks() {
+  PO_LOCK_CONFIG.forEach(cfg => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
+}
+
+// Jalankan otomatis saat halaman selesai dimuat & setiap kali user mengetik/ubah PO
+document.addEventListener('DOMContentLoaded', () => {
+  syncAllDivisionLocks();
+  PO_LOCK_CONFIG.forEach(cfg => {
+    const poEl = document.getElementById(cfg.poInputId);
+    if (!poEl) return;
+    ['input', 'change', 'blur'].forEach(evt => {
+      poEl.addEventListener(evt, () => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
+    });
+  });
+});
+
   </script>
 
     <!-- Overlay Loading 3D Logo PRONTEX -->
