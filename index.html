@@ -942,7 +942,7 @@ select.cs-native-hidden { display:none !important; }
       text-transform: uppercase;
     }
 
-        /* ===== MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM) ===== */
+            /* ===== MODAL VERIFIKASI PIN OVERRIDE (GALAXY GLASSMORPHISM) ===== */
     .pin-ovr-overlay {
       position: fixed;
       inset: 0;
@@ -1087,13 +1087,17 @@ select.cs-native-hidden { display:none !important; }
     }
     .pin-ovr-btn-ok:disabled { opacity: 0.6; cursor: wait; }
 
-    /* ===== ANIMASI PIN SALAH (GOYANG + MERAH) ===== */
+    /* ===== ANIMASI PIN SALAH (GOYANG 1,5 DETIK + MERAH) ===== */
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      10%      { transform: translateX(-8px); }
+      22%      { transform: translateX(8px); }
+      34%      { transform: translateX(-6px); }
+      46%      { transform: translateX(6px); }
+      58%      { transform: translateX(-4px); }
+      70%      { transform: translateX(4px); }
+      82%      { transform: translateX(-2px); }
+      92%      { transform: translateX(2px); }
     }
     .pin-ovr-card.is-error {
       border-color: rgba(239, 68, 68, 0.85) !important;
@@ -1101,7 +1105,7 @@ select.cs-native-hidden { display:none !important; }
         0 24px 60px rgba(0, 0, 0, 0.65),
         0 0 38px rgba(239, 68, 68, 0.45),
         inset 0 1px 0 rgba(254, 202, 202, 0.25) !important;
-      animation: pinShake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      animation: pinShake 1.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
     .pin-ovr-card.is-error .pin-ovr-lock-wrap {
       border-color: rgba(239, 68, 68, 0.8);
@@ -4927,16 +4931,18 @@ function clearPinBoxesAndFocus() {
       }
       if (errEl) errEl.textContent = 'PIN SALAH';
 
-      // Setelah shake selesai (380ms): kosongkan kotak & kembalikan warna ke awal
+      // Setelah shake selesai (1500ms): kosongkan kotak & kembalikan warna ke awal
       setTimeout(() => {
         clearPinBoxesAndFocus();
         if (card) card.classList.remove('is-error');
         if (errEl) errEl.textContent = '';
         isVerifyingPinOvr = false;
-      }, 380);
+      }, 1500);
     }
 
-    async function submitPinOverride() {
+    let cachedMasterPinOvr = ''; // Cache PIN lokal agar verifikasi berikutnya 0 ms
+
+async function submitPinOverride() {
       // Ambil 9 digit PIN dari kotak input pin-b0 sampai pin-b8
       const pin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
         .map(i => (document.getElementById('pin-b' + i)?.value || '').trim().toUpperCase())
@@ -4964,13 +4970,25 @@ function clearPinBoxesAndFocus() {
         closePinOverrideModal();
       };
 
-      // Verifikasi langsung ke server (Kode.gs) menggunakan Master PIN 9 digit
+      // 1. Verifikasi instan dari cache lokal (0 ms)
+      if (cachedMasterPinOvr) {
+        if (pin === cachedMasterPinOvr && (targetDivKey || isCancelMode)) {
+          unlockSuccess();
+        } else {
+          triggerPinError();
+        }
+        isVerifyingPinOvr = false;
+        return;
+      }
+
+      // 2. Fallback ke server (Kode.gs) HANYA 1x jika cache lokal masih kosong
       try {
         const res = await callApi({
           action: 'verifyOverridePin',
           pin: pin
         });
         if (res && res.ok && (targetDivKey || isCancelMode)) {
+          cachedMasterPinOvr = pin; // Simpan ke cache lokal agar seterusnya 0 ms
           unlockSuccess();
         } else {
           triggerPinError();
