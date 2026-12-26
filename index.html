@@ -2080,8 +2080,8 @@ select.cs-native-hidden { display:none !important; }
   left: 56%;
   top: 42%;
   transform: translate(-50%, -50%) rotate(-16deg);
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   border: 3px double rgba(244, 114, 182, 0.85);
   box-shadow:
@@ -2099,21 +2099,63 @@ select.cs-native-hidden { display:none !important; }
 .ord-cancel-stamp::before {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 5px;
   border-radius: 50%;
   border: 1.5px dashed rgba(249, 168, 212, 0.65);
 }
 .ord-cancel-stamp-text {
-  font-size: 0.64rem;
+  font-size: 0.54rem;
   font-weight: 900;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.9px;
   line-height: 1;
   text-transform: uppercase;
   color: #f9a8d4;
   text-shadow: 0 0 8px rgba(236, 72, 153, 0.5);
   border-top: 1.5px solid rgba(244, 114, 182, 0.75);
   border-bottom: 1.5px solid rgba(244, 114, 182, 0.75);
-  padding: 4px 6px;
+  padding: 3px 5px;
+}
+
+/* Mode normal & GRID: sembunyikan pil kecil khusus mode DOWN */
+.ord-cancel-pill {
+  display: none;
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #f9a8d4;
+  background: rgba(236, 72, 153, 0.16);
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  white-space: nowrap;
+}
+
+/* === KHUSUS MODE DOWN (COMPACT) === */
+/* 1. Tampilkan tulisan DIBATALKAN di ujung kanan baris judul */
+.order-list.view-compact .ord-v2-name {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+.order-list.view-compact .ord-cancel-pill {
+  display: inline-block;
+}
+
+/* 2. Sembunyikan stempel lingkaran saat diam di mode DOWN */
+.order-list.view-compact .ord-cancel-stamp {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translate(-50%, -50%) rotate(-16deg) scale(0.88);
+}
+
+/* 3. Munculkan stempel lingkaran hanya saat kursor di atas kartu (hover) */
+.order-list.view-compact .ord-v2:hover .ord-cancel-stamp {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) rotate(-16deg) scale(1);
 }
 
 /* === STEMPEL BESAR "CANCELED" MERAH DI LKP === */
