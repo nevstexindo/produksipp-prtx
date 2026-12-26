@@ -2132,12 +2132,21 @@ select.cs-native-hidden { display:none !important; }
 }
 
 /* === KHUSUS MODE DOWN (COMPACT) === */
-/* 1. Tampilkan tulisan DIBATALKAN di ujung kanan baris judul */
+/* 1. Tampilkan tulisan DIBATALKAN di ujung kanan & jaga agar DEADLINE tidak terpotong */
 .order-list.view-compact .ord-v2-name {
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
   gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.order-list.view-compact .ord-stage-pill,
+.order-list.view-compact .ord-compact-dl,
+.order-list.view-compact .ord-cancel-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .order-list.view-compact .ord-cancel-pill {
   display: inline-block;
@@ -2973,16 +2982,18 @@ select.cs-native-hidden { display:none !important; }
   <div id="pin-ovr-modal" class="pin-ovr-overlay" onclick="if(event.target===this) closePinOverrideModal()">
     <div class="pin-ovr-card" id="pin-ovr-card">
       <div class="pin-ovr-lock-wrap" id="pin-ovr-lock-icon">🔐</div>
-      <div class="pin-ovr-title">Verifikasi PIN Override</div>
-      <div class="pin-ovr-sub">Masukkan 2 huruf inisial & 4 angka PIN Anda</div>
+      <div class="pin-ovr-title">Verifikasi PIN</div>
+      <div class="pin-ovr-sub">Masukkan PIN untuk ACCESS</div>
       <div class="pin-ovr-boxes">
         <input type="text" id="pin-b0" class="pin-ovr-box" maxlength="1" autocomplete="off" />
         <input type="text" id="pin-b1" class="pin-ovr-box" maxlength="1" autocomplete="off" />
-        <span class="pin-ovr-dash">—</span>
-        <input type="text" id="pin-b2" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
-        <input type="text" id="pin-b3" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
-        <input type="text" id="pin-b4" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
-        <input type="text" id="pin-b5" class="pin-ovr-box" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" id="pin-b2" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b3" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b4" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b5" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b6" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b7" class="pin-ovr-box" maxlength="1" autocomplete="off" />
+        <input type="text" id="pin-b8" class="pin-ovr-box" maxlength="1" autocomplete="off" />
       </div>
       <div class="pin-ovr-err" id="pin-ovr-err"></div>
     </div>
