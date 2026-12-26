@@ -4539,9 +4539,13 @@ function closeWarnModal() {
         if (sb) { sb.value = isLunas ? 'LUNAS' : (statusBayar === 'DP' ? 'DP' : 'BELUM LUNAS'); syncCustomDropdown(sb); }
         if (sa) { sa.value = (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL') ? 'SUDAH DIAMBIL' : 'BELUM DIAMBIL'; syncCustomDropdown(sa); }
         if (dpEl) {
-          dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
-          dpEl.placeholder = totalDibayar > 0
-            ? `Tambah DP (skrg ${fmtRp(totalDibayar)})`
+          dpEl.value = ''; // Kosongkan agar admin menginput tambahan DP / pelunasan
+          dpEl.disabled = false;
+          dpEl.readOnly = false;
+          dpEl.classList.remove('po-lock-disabled');
+          const sisaTagihan = Math.max(0, totalTagihan - totalDibayar);
+          dpEl.placeholder = (totalTagihan > 0 && sisaTagihan > 0)
+            ? fmtRp(sisaTagihan)
             : '0';
         }
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
@@ -4605,7 +4609,7 @@ function closeWarnModal() {
         } else {
           // Belum lunas / masih DP: pastikan semua input bisa diedit/diketik lagi
           [inv, sb, mtEl, dpEl, sa].forEach(el => {
-            if (el) { el.disabled = false; el.classList.remove('po-lock-disabled'); }
+            if (el) { el.disabled = false; el.readOnly = false; el.classList.remove('po-lock-disabled'); }
           });
           if (btnAcc) btnAcc.disabled = false;
         }
@@ -4621,7 +4625,13 @@ function closeWarnModal() {
       row?.classList.remove('has-extra','has-3','has-4');
       if (isDp) row?.classList.add('has-4'); else if (isLunas) row?.classList.add('has-3');
     }
-    function formatAccDpInput(el) { const digits = String(el.value||'').replace(/\D/g,''); el.value = digits ? parseInt(digits,10).toLocaleString('id-ID') : ''; }
+    
+function formatAccDpInput(el) {
+  if (!el) return;
+  const digits = String(el.value || '').replace(/\D/g, '');
+  el.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+}
+
     function toggleNextKainPress() {
       const b1 = parseFloat(String(document.getElementById('hs-berat-1')?.value||'0').replace(',','.'))||0;
       const b2 = parseFloat(String(document.getElementById('hs-berat-2')?.value||'0').replace(',','.'))||0;
