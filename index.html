@@ -3212,20 +3212,24 @@ function handleLogout() {
   document.getElementById('view-login').classList.remove('hidden');
 }
 
-    function enterApp() {
+function enterApp() {
   document.getElementById('view-login').classList.add('hidden');
   document.getElementById('view-app').classList.remove('hidden');
   document.getElementById('tab-bar').classList.remove('hidden');
-  const displayName = currentUser.user || getCurrentUserName()User || getCurrentUserName() || currentUser.username || '';
+  
+  const displayName = currentUser.user || getCurrentUserName() || currentUser.username || '';
   document.getElementById('user-greeting').textContent = `Hai, ${displayName} (${currentUser.role})`;
+  
   const sbName = document.getElementById('sb-user-name'),
         sbRole = document.getElementById('sb-user-role');
   if (sbName) sbName.textContent = displayName;
   if (sbRole) sbRole.textContent = 'as ' + currentUser.role;
+  
   if (typeof applyUserAccessUI === 'function') {
     applyUserAccessUI();
   }
-  loadInitData(); loadMonitoringOrders();
+  loadInitData();
+  loadMonitoringOrders();
 }
 
     async function loadInitData() {
