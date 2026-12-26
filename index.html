@@ -4535,7 +4535,7 @@ ${lkpCancelStampHtml}
         if (dpEl) {
           dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
           dpEl.placeholder = totalDibayar > 0
-            ? `DP masuk: ${fmtRp(totalDibayar)}`
+            ? `Tambah DP (skrg ${fmtRp(totalDibayar)})`
             : '0';
         }
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
@@ -4597,12 +4597,16 @@ ${lkpCancelStampHtml}
           if (sa) { sa.disabled = false; sa.classList.remove('po-lock-disabled'); }
           if (btnAcc) btnAcc.disabled = false;
         } else {
+          // Belum lunas / masih DP: pastikan semua input bisa diedit/diketik lagi
+          [inv, sb, mtEl, dpEl, sa].forEach(el => {
+            if (el) { el.disabled = false; el.classList.remove('po-lock-disabled'); }
+          });
           if (btnAcc) btnAcc.disabled = false;
         }
         playDivStagger('div-panel-accountant');
       }
     }
-
+    
     function onChangeAccStatusBayar() {
       const st = document.getElementById('acc-status-bayar')?.value || 'BELUM LUNAS', isLunas = st === 'LUNAS', isDp = st === 'DP';
       document.getElementById('acc-metode-wrap')?.classList.toggle('hidden', !(isLunas || isDp));
