@@ -4978,15 +4978,29 @@ function markDivOverrideUnlocked(divKey) {
 function loadOrderIntoCsForm(rawPo) {
   const po = String(rawPo || '').trim().toUpperCase();
   if (!po) return;
-  const o = (allOrders || []).find(x => String(x.noOrder || '').trim().toUpperCase() === po);
-  if (!o) {
+  const orderIdx = (allOrders || []).findIndex(x => String(x.noOrder || '').trim().toUpperCase() === po);
+  if (orderIdx === -1) {
     return showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ditemukan di database.`);
   }
+  const o = allOrders[orderIdx];
 
   document.getElementById('cs-nomor-order').value = o.noOrder || po;
-  const noUrutEl = document.getElementById('cs-no-urut'); // sesuaikan ID jika berbeda
-  if (noUrutEl && (o.noUrut || o.no)) {
-    noUrutEl.value = o.noUrut || o.no;
+
+  // Isi otomatis kolom NOMOR URUT langsung dari kolom A (NO) tab ORDER — tanpa memotong angka PO
+  const noUrutEl =
+    document.getElementById('cs-no-urut') ||
+    document.getElementById('cs-nomor-urut') ||
+    document.getElementById('cs-no');
+
+  if (noUrutEl) {
+    const valNo = (o.no !== undefined && o.no !== '')
+      ? o.no
+      : (o.noUrut !== undefined && o.noUrut !== '')
+        ? o.noUrut
+        : (o.nomorUrut !== undefined && o.nomorUrut !== '')
+          ? o.nomorUrut
+          : (orderIdx + 1);
+    noUrutEl.value = valNo;
   }
 
   document.getElementById('cs-invoice').value = (o.invoice && o.invoice !== '-') ? o.invoice : '';
