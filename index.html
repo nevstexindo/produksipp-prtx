@@ -4433,24 +4433,24 @@ ${lkpCancelStampHtml}
     }
 
     function resetCsForm(keepAlert = false) {
-      if (typeof lockCsOverride === 'function') lockCsOverride('reset-data');
-      ['cs-invoice','cs-customer','cs-nama-order','cs-catatan','cs-produksi','cs-keterangan','cs-mesin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-      document.getElementById('cs-waktu').value = 1;
-      ['gs-produksi','gs-keterangan','gs-mesin'].forEach(id => {
-        const wrap = document.getElementById(id); if (!wrap) return;
-        wrap.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
-        const trig = wrap.querySelector('.g-select-trigger'); if (trig) trig.classList.add('is-placeholder');
-      });
-      document.querySelector('#gs-produksi .g-select-trigger').textContent = 'Pilih Jenis Produksi';
-      document.querySelector('#gs-keterangan .g-select-trigger').textContent = 'Pilih Keterangan';
-      document.querySelector('#gs-mesin .g-select-trigger').textContent = 'Pilih Jenis Mesin';
-      csSelectedKertas = null; csSelectedKain = []; csLayoutPhotos = []; csHargaCuttingPerM = 5000;
-      const cutInp = document.getElementById('cs-cutting-harga'); if (cutInp) cutInp.value = '5.000';
-      const inpFile = document.getElementById('cs-gambar-input'); if (inpFile) inpFile.value = '';
-      renderSelectedKertasList(); renderSelectedKainList(); renderCsKainDropdown(); renderCsGambarPreview();
-      if (!keepAlert) { const alertEl = document.getElementById('cs-alert'); if (alertEl) alertEl.className = 'alert'; }
-      loadCsFormInit(); onChangeJenisProduksi();
-    }
+  if (typeof lockCsOverride === 'function') lockCsOverride('reset-data');
+  ['cs-invoice','cs-customer','cs-nama-order','cs-catatan','cs-produksi','cs-keterangan','cs-mesin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('cs-waktu').value = 1;
+  ['gs-produksi','gs-keterangan','gs-mesin'].forEach(id => {
+    const wrap = document.getElementById(id); if (!wrap) return;
+    wrap.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
+    const trig = wrap.querySelector('.g-select-trigger'); if (trig) trig.classList.add('is-placeholder');
+  });
+  document.querySelector('#gs-produksi .g-select-trigger').textContent = 'Pilih Jenis Produksi';
+  document.querySelector('#gs-keterangan .g-select-trigger').textContent = 'Pilih Keterangan';
+  document.querySelector('#gs-mesin .g-select-trigger').textContent = 'Pilih Jenis Mesin';
+  csSelectedKertas = null; csSelectedKain = []; csLayoutPhotos = []; csHargaCuttingPerM = 5000;
+  const cutInp = document.getElementById('cs-cutting-harga'); if (cutInp) cutInp.value = '5.000';
+  const inpFile = document.getElementById('cs-gambar-input'); if (inpFile) inpFile.value = '';
+  renderSelectedKertasList(); renderSelectedKainList(); renderCsKainDropdown(); renderCsGambarPreview();
+  if (!keepAlert) { const alertEl = document.getElementById('cs-alert'); if (alertEl) alertEl.className = 'alert'; }
+  loadCsFormInit(); onChangeJenisProduksi();
+}
     
 async function submitOrderCs() {
   const customer = document.getElementById('cs-customer').value.trim(), namaOrder = document.getElementById('cs-nama-order').value.trim();
@@ -4856,6 +4856,7 @@ const EXPLICIT_LOCK_REASONS = ['tab-change', 'reset-data', 'save-success', 'app-
 
 function lockCsOverride(reason = 'manual') {
   if (!EXPLICIT_LOCK_REASONS.includes(reason)) return;
+  const wasUnlocked = csOverrideAllowed;
   csOverrideAllowed = false;
   __lastLockReason = reason;
 
@@ -4879,6 +4880,15 @@ function lockCsOverride(reason = 'manual') {
     el.removeAttribute('data-ovr-unlocked');
     el.textContent = '🔒';
   });
+
+  // Jika pindah tab saat gembok sedang terbuka (dianggap batal/cancel), kosongkan form & kembalikan PO otomatis
+  if (wasUnlocked && reason === 'tab-change') {
+    if (typeof resetCsForm === 'function') {
+      resetCsForm();
+    } else if (typeof resetGenericTabForm === 'function') {
+      resetGenericTabForm('cs');
+    }
+  }
 }
 
 function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
@@ -5000,6 +5010,42 @@ function loadOrderIntoCsForm(rawPo) {
     });
     renderCsKainDropdown();
     renderSelectedKainList();
+  }
+
+  // Isi Foto / Gambar Layout sebelumnya agar tidak wajib upload ulang saat edit
+  csLayoutPhotos = [];
+  const rawFotos = o.fotoLayout || o.gambar || o.foto || o.layoutPhotos || [];
+  const fotoList = Array.isArray(rawFotos)
+    ? rawFotos
+    : String(rawFotos || '')
+        .split(/[\n,|]+/)
+        .map(s => s.trim())
+        .filter(s => s && s !== '-');
+
+  fotoList.forEach((src, idx) => {
+    if (src && typeof src === 'object') {
+      const imgSrc = src.base64Data || src.dataUrl || src.url || src.src || '';
+      if (imgSrc) {
+        csLayoutPhotos.push({
+          name: src.name || `Foto Sebelumnya ${idx + 1}`,
+          mimeType: src.mimeType || 'image/jpeg',
+          base64Data: imgSrc,
+          sizeBytes: src.sizeBytes || 0,
+          isExisting: true
+        });
+      }
+    } else if (typeof src === 'string') {
+      csLayoutPhotos.push({
+        name: `Foto Sebelumnya ${idx + 1}`,
+        mimeType: 'image/jpeg',
+        base64Data: src,
+        sizeBytes: 0,
+        isExisting: true
+      });
+    }
+  });
+  if (typeof renderCsGambarPreview === 'function') {
+    renderCsGambarPreview();
   }
 
   recalcCsSummary();
