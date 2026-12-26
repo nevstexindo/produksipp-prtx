@@ -5865,7 +5865,7 @@ function clearPinBoxesAndFocus() {
       const panjang = parseFloat(String(document.getElementById('pr-panjang').value || '0').replace(',', '.')) || 0;
       const namaOrder = document.getElementById('pr-nama-order').value.trim();
 
-      if (!po) return showAlert('pr-alert', 'Nomor Order / PO wajib diisi.', false);
+      if (!po) return showAlert('pr-alert', 'Nomor order WAJIB diisi !!..', false);
       if (!namaOrder) return showAlert('pr-alert', 'Data Order belum termuat. Silakan klik di luar kolom PO atau tekan Enter terlebih dahulu.', false);
       if (!mesin) return showAlert('pr-alert', 'Jenis Mesin wajib dipilih.', false);
       if (panjang <= 0) return showAlert('pr-alert', 'Panjang Kertas Aktual (M) wajib diisi lebih dari 0.', false);
