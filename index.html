@@ -5012,15 +5012,21 @@ function loadOrderIntoCsForm(rawPo) {
     renderSelectedKainList();
   }
 
-  // Isi Foto / Gambar Layout sebelumnya agar tidak wajib upload ulang saat edit
+  // Isi Foto / Gambar Layout sebelumnya agar langsung tampil di preview
   csLayoutPhotos = [];
-  const rawFotos = o.fotoLayout || o.gambar || o.foto || o.layoutPhotos || [];
+  const rawFotos = o.gambarLinks || o.fotoLayout || o.gambar || o.foto || o.layoutPhotos || [];
   const fotoList = Array.isArray(rawFotos)
     ? rawFotos
     : String(rawFotos || '')
         .split(/[\n,|]+/)
         .map(s => s.trim())
         .filter(s => s && s !== '-');
+
+  const toDriveImgUrl = (url) => {
+    const s = String(url || '').trim();
+    const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : s;
+  };
 
   fotoList.forEach((src, idx) => {
     if (src && typeof src === 'object') {
@@ -5029,7 +5035,8 @@ function loadOrderIntoCsForm(rawPo) {
         csLayoutPhotos.push({
           name: src.name || `Foto Sebelumnya ${idx + 1}`,
           mimeType: src.mimeType || 'image/jpeg',
-          base64Data: imgSrc,
+          base64Data: toDriveImgUrl(imgSrc),
+          originalUrl: imgSrc,
           sizeBytes: src.sizeBytes || 0,
           isExisting: true
         });
@@ -5038,7 +5045,8 @@ function loadOrderIntoCsForm(rawPo) {
       csLayoutPhotos.push({
         name: `Foto Sebelumnya ${idx + 1}`,
         mimeType: 'image/jpeg',
-        base64Data: src,
+        base64Data: toDriveImgUrl(src),
+        originalUrl: src,
         sizeBytes: 0,
         isExisting: true
       });
