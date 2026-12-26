@@ -4535,7 +4535,7 @@ ${lkpCancelStampHtml}
         if (dpEl) {
           dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
           dpEl.placeholder = totalDibayar > 0
-            ? `DP masuk: ${fmtRp(totalDibayar)} (input tambah)`
+            ? `DP masuk: ${fmtRp(totalDibayar)}`
             : '0';
         }
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
