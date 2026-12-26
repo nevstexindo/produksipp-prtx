@@ -2043,9 +2043,9 @@ select.cs-native-hidden { display:none !important; }
   flex-shrink: 0;
 }
 .ord-cancel-btn {
-  background: rgba(239,68,68,0.14);
-  border: 1px solid rgba(248,113,113,0.45);
-  color: #fca5a5;
+  background: rgba(236,72,153,0.16);
+  border: 1px solid rgba(244,114,182,0.5);
+  color: #f9a8d4;
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.5px;
@@ -2056,10 +2056,10 @@ select.cs-native-hidden { display:none !important; }
   white-space: nowrap;
 }
 .ord-cancel-btn:hover {
-  background: rgba(239,68,68,0.3);
-  border-color: #f87171;
+  background: rgba(236,72,153,0.34);
+  border-color: #f472b6;
   color: #fff;
-  box-shadow: 0 0 10px rgba(248,113,113,0.35);
+  box-shadow: 0 0 10px rgba(244,114,182,0.45);
 }
 
   </style>
@@ -3437,25 +3437,39 @@ function handleLogout() {
       }).join('');
     }
 
-    async function requestCancelOrder(noOrder) {
+        let pendingCancelOrderNo = null;
+
+    function requestCancelOrder(noOrder) {
       if (!noOrder) return;
-      const pin = prompt(`Masukkan PIN Admin untuk CANCEL order ${noOrder}:`);
-      if (pin === null || !pin.trim()) return;
+      pendingCancelOrderNo = noOrder;
+
+      // Membuka popup VERIFIKASI PIN OVERRIDE yang sudah ada (2 huruf inisial - 4 angka PIN)
+      openPinOverrideModal();
+    }
+
+    async function executeCancelOrder(noOrder) {
+      if (!noOrder) return;
+      if (!confirm(`Yakin ingin membatalkan (CANCEL) order ${noOrder}?`)) return;
 
       try {
-        // Verifikasi PIN menggunakan endpoint yang sama dengan gembok override
-        const resPin = await fetch(SCRIPT_URL, {
+        const res = await fetch(SCRIPT_URL, {
           method: 'POST',
-          body: JSON.stringify({ action: 'verifyOverridePin', pin: pin.trim() })
+          body: JSON.stringify({ action: 'cancelOrder', noOrder })
         });
-        const pinData = await resPin.json();
-        if (!pinData || !pinData.ok) {
-          alert('PIN salah! Cancel order dibatalkan.');
-          return;
+        const data = await res.json();
+        if (data && data.ok) {
+          alert(`Order ${noOrder} berhasil di-CANCEL.`);
+          resetAndRefreshOrders();
+        } else {
+          alert(data?.message || 'Gagal membatalkan order.');
         }
+      } catch (err) {
+        alert('Terjadi kesalahan koneksi saat cancel order.');
+      }
+    }
 
-        if (!confirm(`Yakin ingin membatalkan (CANCEL) order ${noOrder}?`)) return;
-
+        async function executeCancelOrder(noOrder) {
+      try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           body: JSON.stringify({ action: 'cancelOrder', noOrder })
@@ -4561,6 +4575,13 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
       const targetBtnEl = pendingOvrBtnEl || (targetDivKey ? document.getElementById('btn-ovr-' + targetDivKey) : null);
 
       const unlockSuccess = () => {
+        if (pendingCancelOrderNo) {
+          const noOrderToCancel = pendingCancelOrderNo;
+          pendingCancelOrderNo = null;
+          closePinOverrideModal();
+          executeCancelOrder(noOrderToCancel);
+          return;
+        }
         markDivOverrideUnlocked(targetDivKey);
         if (targetBtnEl && targetBtnEl.id !== 'btn-ovr-' + targetDivKey) {
           targetBtnEl.classList.add('is-unlocked');
