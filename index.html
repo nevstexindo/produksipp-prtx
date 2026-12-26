@@ -4519,7 +4519,7 @@ ${lkpCancelStampHtml}
       }).catch(() => { el.style.display = 'none'; showWarnModal('Kamera Gagal', 'Izinkan akses kamera pada browser untuk scan QR Code.'); });
     }
 
-    // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI PIN XX-XXXX + LOCK EKSPLISIT) =====
+    // ===== 1. OVERRIDE ROLE 🔐 (CEGAH DOUBLE PO + VERIFIKASI MASTER PIN 9 DIGIT + LOCK EKSPLISIT) =====
     const divOverrideAllowed = { print: false, press: false, cutting: false, qc: false };
     let pendingOvrDivKey = null;
     let pendingOvrBtnEl = null;
@@ -4587,7 +4587,7 @@ ${lkpCancelStampHtml}
         lockDivOverride(divKey, true, 'toggle-lock');
         return;
       }
-      // Jika terkunci, wajib tampilkan modal verifikasi PIN 2-4
+      // Jika terkunci, wajib tampilkan modal verifikasi Master PIN 9 digit
       pendingOvrDivKey = divKey;
       pendingOvrBtnEl = btnEl;
       openPinOverrideModal();
@@ -4600,52 +4600,11 @@ ${lkpCancelStampHtml}
     let isVerifyingPinOvr = false;
 
     function clearPinBoxesAndFocus() {
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 9; i++) {
         const el = document.getElementById('pin-b' + i);
         if (el) el.value = '';
       }
       setTimeout(() => document.getElementById('pin-b0')?.focus(), 40);
-    }
-
-    let cachedUserPin = '';
-
-    // Pre-load PIN di background (sama seperti cache PO) agar saat ngetik langsung 0 ms
-    async function preloadCurrentUserPin() {
-      const fromUser = String(currentUser?.pin || currentUser?.pinPassword || '')
-        .replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      if (fromUser.length === 6) {
-        cachedUserPin = fromUser;
-        return;
-      }
-      // Jika sudah ada cache dari tab Settings, langsung ambil dari situ (instan)
-      if (Array.isArray(settingsUsersCache) && settingsUsersCache.length) {
-        const myId = String(currentUser?.idKaryawan || currentUser?.username || '').trim().toUpperCase();
-        const found = settingsUsersCache.find(u => String(u.idKaryawan || '').trim().toUpperCase() === myId);
-        const pinFound = String(found?.pin || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-        if (pinFound.length === 6) {
-          cachedUserPin = pinFound;
-          if (currentUser) currentUser.pin = pinFound;
-          return;
-        }
-      }
-      // Tarik diam-diam di background saat modal dibuka
-      try {
-        const res = await callApi({ action: 'getUsersAccess' });
-        if (res.ok && Array.isArray(res.users)) {
-          settingsUsersCache = res.users;
-          const myId = String(currentUser?.idKaryawan || currentUser?.username || '').trim().toUpperCase();
-          const myName = String(currentUser?.nama || '').trim().toUpperCase();
-          const found = res.users.find(u =>
-            (myId && String(u.idKaryawan || '').trim().toUpperCase() === myId) ||
-            (myName && String(u.nama || '').trim().toUpperCase() === myName)
-          );
-          const pinFound = String(found?.pin || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-          if (pinFound.length === 6) {
-            cachedUserPin = pinFound;
-            if (currentUser) currentUser.pin = pinFound;
-          }
-        }
-      } catch (e) {}
     }
 
     function openPinOverrideModal() {
@@ -4656,17 +4615,13 @@ ${lkpCancelStampHtml}
       if (card) card.classList.remove('is-error');
       if (err) err.textContent = '';
 
-      // Siapkan cache PIN di background begitu modal mulai dibuka
-      if (!cachedUserPin) preloadCurrentUserPin();
-
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 9; i++) {
         const el = document.getElementById('pin-b' + i);
         if (!el) continue;
         el.value = '';
         el.oninput = () => {
-          el.value = (i < 2)
-            ? el.value.toUpperCase().replace(/[^A-Z]/g, '')
-            : el.value.replace(/[^0-9]/g, '');
+          // Bebas huruf besar & angka di semua 9 kotak
+          el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
           // Normalkan warna merah saat user mulai mengetik ulang
           if (card?.classList.contains('is-error')) {
@@ -4674,15 +4629,15 @@ ${lkpCancelStampHtml}
             if (err) err.textContent = '';
           }
 
-          if (el.value && i < 5) {
+          if (el.value && i < 8) {
             document.getElementById('pin-b' + (i + 1))?.focus();
           }
 
-          // Otomatis cek PIN begitu kotak ke-6 terisi
-          const fullPin = [0, 1, 2, 3, 4, 5]
+          // Otomatis cek PIN begitu kotak ke-9 terisi
+          const fullPin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
             .map(k => (document.getElementById('pin-b' + k)?.value || '').trim())
             .join('');
-          if (fullPin.length === 6 && !isVerifyingPinOvr) {
+          if (fullPin.length === 9 && !isVerifyingPinOvr) {
             submitPinOverride();
           }
         };
