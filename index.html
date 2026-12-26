@@ -4224,7 +4224,7 @@ ${lkpCancelStampHtml}
     }
 
     function switchProdDiv(divKey, btnEl) {
-      if (typeof lockAllDivOverrides === 'function') lockAllDivOverrides();
+      if (typeof lockAllDivOverrides === 'function') lockAllDivOverrides('tab-change');
 
       // Tutup dropdown terbuka agar rule :has(.cs-dd-menu.open) tidak memblokir animasi
       document.querySelectorAll('.cs-dd-menu.open').forEach(m => {
