@@ -4495,35 +4495,95 @@ ${lkpCancelStampHtml}
         updatePrPanjangUnit();
         validatePrintForm();
         playDivStagger('div-panel-print');
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'press') {
         setDlBadgeStatus('dl-badge-press', o.dlPress || '-');
         setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
         playDivStagger('div-panel-press');
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'cutting') {
         setDlBadgeStatus('dl-badge-cutting', o.dlCut || '-');
         setVal('ct-info', `${o.nama} — ${o.produksi}`);
         playDivStagger('div-panel-cutting');
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'qc') {
         setDlBadgeStatus('dl-badge-qc', o.dlQc || '-');
         setVal('qc-info', `${o.nama} — ${o.namaOrder}`);
         playDivStagger('div-panel-qc');
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'accountant') {
+        const totalTagihan = Number(o.totalTagihan || 0);
+        const totalDibayar = Number(o.dpNominal || 0);
+        const statusBayar  = String(o.statusBayar || 'BELUM LUNAS').toUpperCase().trim();
+        const statusAmbil  = String(o.statusAmbil || 'BELUM DIAMBIL').toUpperCase().trim();
+        const isLockedDone = (statusBayar === 'LUNAS' && (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL'));
+
         setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
         setVal('acc-cust-order', `${o.nama||'-'} - ${o.namaOrder||'-'}`);
-        ['acc-status-bayar','acc-metode','acc-status-ambil'].forEach(id => { const el = document.getElementById(id); if (el) syncCustomDropdown(el); });
+
+        const sb     = document.getElementById('acc-status-bayar');
+        const sa     = document.getElementById('acc-status-ambil');
+        const inv    = document.getElementById('acc-invoice');
+        const dpEl   = document.getElementById('acc-dp-nominal');
+        const mtEl   = document.getElementById('acc-metode');
+        const btnAcc = document.getElementById('btn-save-acc');
+
+        if (sb) { sb.value = (statusBayar === 'DP' || statusBayar === 'LUNAS') ? statusBayar : 'BELUM LUNAS'; syncCustomDropdown(sb); }
+        if (sa) { sa.value = (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL') ? 'SUDAH DIAMBIL' : 'BELUM DIAMBIL'; syncCustomDropdown(sa); }
+        if (dpEl) dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
+        if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
+
         const box = document.getElementById('acc-detail-box');
         if (box) {
-          const hrgKertas = Number(o.hargaKertas)||0, rows = [`<div class="acc-line stagger-item" style="animation-delay:0ms;"><span class="acc-name">${o.kertas||'Kertas'}</span><span class="acc-qty">${o.panjang||0} M</span><span class="acc-prc ${hrgKertas===0?'acc-zero':''}">${fmtRp(hrgKertas)}</span></div>`];
+          const hrgKertas = Number(o.hargaKertas)||0;
+          const rows = [`<div class="acc-line stagger-item" style="animation-delay:0ms;"><span class="acc-name">${o.kertas||'Kertas'}</span><span class="acc-qty">${o.panjang||0} M</span><span class="acc-prc ${hrgKertas===0?'acc-zero':''}">${fmtRp(hrgKertas)}</span></div>`];
           let delay = 55;
-          if (o.kainList?.length) o.kainList.forEach(k => { const h = Number(k.harga)||0; rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name">${k.nama||'Kain'}</span><span class="acc-qty">${k.berat||0} KG</span><span class="acc-prc ${h===0?'acc-zero':''}">${fmtRp(h)}</span></div>`); delay += 55; });
-          if (o.hargaCutting > 0) rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name">HARGA CUTTING</span><span class="acc-qty">${o.panjang||0} M</span><span class="acc-prc">${fmtRp(o.hargaCutting)}</span></div>`);
+          if (o.kainList?.length) o.kainList.forEach(k => {
+            const h = Number(k.harga)||0;
+            rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name">${k.nama||'Kain'}</span><span class="acc-qty">${k.berat||0} KG</span><span class="acc-prc ${h===0?'acc-zero':''}">${fmtRp(h)}</span></div>`);
+            delay += 55;
+          });
+          if (o.hargaCutting > 0) {
+            rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name">HARGA CUTTING</span><span class="acc-qty">${o.panjang||0} M</span><span class="acc-prc">${fmtRp(o.hargaCutting)}</span></div>`);
+            delay += 55;
+          }
+
+          // Ringkasan pembayaran: Total Dibayar + Sisa Tagihan / Kelebihan Bayar / Lunas Pas
+          if (totalDibayar > 0 || statusBayar === 'LUNAS') {
+            const dibayarDisplay = totalDibayar > 0 ? totalDibayar : totalTagihan;
+            rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms; border-top:1px dashed rgba(148,163,184,0.3); margin-top:6px; padding-top:6px;"><span class="acc-name" style="color:#38bdf8;">Total Dibayar</span><span class="acc-qty"></span><span class="acc-prc" style="color:#38bdf8;">${fmtRp(dibayarDisplay)}</span></div>`);
+            delay += 45;
+
+            if (totalTagihan > 0 && dibayarDisplay < totalTagihan) {
+              const sisa = totalTagihan - dibayarDisplay;
+              rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name" style="color:#fbbf24;">Sisa Tagihan</span><span class="acc-qty"></span><span class="acc-prc" style="color:#fbbf24;">${fmtRp(sisa)}</span></div>`);
+            } else if (totalTagihan > 0 && dibayarDisplay > totalTagihan) {
+              const lebih = dibayarDisplay - totalTagihan;
+              rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name" style="color:#4ade80;">Kelebihan Bayar</span><span class="acc-qty"></span><span class="acc-prc" style="color:#4ade80;">${fmtRp(lebih)}</span></div>`);
+            } else if (totalTagihan > 0 && dibayarDisplay === totalTagihan) {
+              rows.push(`<div class="acc-line stagger-item" style="animation-delay:${delay}ms;"><span class="acc-name" style="color:#4ade80;">Status</span><span class="acc-qty"></span><span class="acc-prc" style="color:#4ade80;">LUNAS PAS</span></div>`);
+            }
+          }
           box.innerHTML = rows.join('');
         }
-        const totalEl = document.getElementById('acc-total-val'); if (totalEl) totalEl.textContent = fmtRp(o.totalTagihan || 0);
+
+        const totalEl = document.getElementById('acc-total-val');
+        if (totalEl) totalEl.textContent = fmtRp(totalTagihan);
+
+        // Sinkronkan kunci PO dulu, lalu kunci permanen jika sudah LUNAS & SUDAH DIAMBIL
+        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
+        if (isLockedDone) {
+          [inv, sb, mtEl, dpEl, sa].forEach(el => {
+            if (el) { el.disabled = true; el.classList.add('po-lock-disabled'); }
+          });
+          if (btnAcc) btnAcc.disabled = true;
+          showWarnModal('ORDER SELESAI', `PO "${po}" sudah LUNAS & SUDAH DIAMBIL. Data tidak bisa diubah lagi.`);
+        } else {
+          if (btnAcc) btnAcc.disabled = false;
+        }
         playDivStagger('div-panel-accountant');
       }
-      if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
     }
 
     function onChangeAccStatusBayar() {
