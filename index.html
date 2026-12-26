@@ -4351,11 +4351,10 @@ ${lkpCancelStampHtml}
           isSavedSuccess = true; btn.disabled = true; btn.classList.add('btn-save-success'); btn.textContent = '✅ DATA BERHASIL DISIMPAN';
           setTimeout(() => {
             btn.classList.remove('btn-save-success'); btn.disabled = false; btn.textContent = '💾 Simpan Order Baru';
-            resetCsForm(true); loadMonitoringOrders();
-            const panel = document.getElementById('div-panel-cs');
-            if (panel) {
-              panel.classList.remove('active','stagger-in'); void panel.offsetWidth; panel.classList.add('active','stagger-in');
-              panel.querySelectorAll('.grid-2, .cs-kain-row, .mp-header, #btn-save-cs-order').forEach((el,i)=>{ el.style.animation='none'; void el.offsetWidth; el.style.animation=''; el.style.animationDelay=(i*45)+'ms'; });
+            resetCsForm(true);
+            loadMonitoringOrders();
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('cs');
             }
           }, 3000);
         } else showWarnModal('Gagal Menyimpan Order', res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.');
@@ -4364,12 +4363,19 @@ ${lkpCancelStampHtml}
     }
 
     function showWarnModal(title, actionHint) {
-      const overlay = document.getElementById('warn-modal'); if (!overlay) return;
-      document.getElementById('warn-modal-title').textContent = title || 'Perhatian!';
-      document.getElementById('warn-modal-desc').textContent = actionHint || 'Silakan periksa kembali data Anda lalu coba lagi.';
-      overlay.classList.add('show');
-    }
-    function closeWarnModal() { document.getElementById('warn-modal')?.classList.remove('show'); }
+  const overlay = document.getElementById('warn-modal');
+  if (!overlay) return;
+  document.getElementById('warn-modal-title').textContent = title || 'Perhatian!';
+  document.getElementById('warn-modal-desc').textContent = actionHint || 'Silakan periksa kembali data Anda lalu coba lagi.';
+  overlay.classList.add('show');
+}
+
+function closeWarnModal() {
+  document.getElementById('warn-modal')?.classList.remove('show');
+  if (typeof resetActiveDivTabWithStagger === 'function') {
+    resetActiveDivTabWithStagger();
+  }
+}
 
     function filterAngkaKoma(el) {
       let v = String(el.value||'').replace(/[^0-9,]/g,''); const parts = v.split(',');
@@ -5966,7 +5972,15 @@ function clearPinBoxesAndFocus() {
           allowOverwrite: !!divOverrideAllowed.print
         });
         showAlert('pr-alert', res?.message || 'Tersimpan', !!res?.ok);
-        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('print', false);
+        if (res?.ok) {
+          if (typeof lockDivOverride === 'function') lockDivOverride('print', false);
+          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+          setTimeout(() => {
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('print');
+            }
+          }, 1200);
+        }
       } catch (err) {
         showAlert('pr-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
       } finally {
@@ -5997,7 +6011,15 @@ function clearPinBoxesAndFocus() {
           allowOverwrite: !!divOverrideAllowed.press
         });
         showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
-        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('press', false);
+        if (res?.ok) {
+          if (typeof lockDivOverride === 'function') lockDivOverride('press', false);
+          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+          setTimeout(() => {
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('press');
+            }
+          }, 1200);
+        }
       } catch (err) {
         showAlert('hs-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
       } finally {
@@ -6022,7 +6044,15 @@ function clearPinBoxesAndFocus() {
           allowOverwrite: !!divOverrideAllowed.cutting
         });
         showAlert('ct-alert', res?.message || 'Tersimpan', !!res?.ok);
-        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
+        if (res?.ok) {
+          if (typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
+          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+          setTimeout(() => {
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('cutting');
+            }
+          }, 1200);
+        }
       } catch (err) {
         showAlert('ct-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
       } finally {
@@ -6051,7 +6081,15 @@ function clearPinBoxesAndFocus() {
           allowOverwrite: !!divOverrideAllowed.qc
         });
         showAlert('qc-alert', res?.message || 'Tersimpan', !!res?.ok);
-        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('qc', false);
+        if (res?.ok) {
+          if (typeof lockDivOverride === 'function') lockDivOverride('qc', false);
+          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+          setTimeout(() => {
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('qc');
+            }
+          }, 1200);
+        }
       } catch (err) {
         showAlert('qc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
       } finally {
@@ -6081,6 +6119,14 @@ function clearPinBoxesAndFocus() {
           operatorName: currentUser ? getCurrentUserName() : ''
         });
         showAlert('acc-alert', res?.message || 'Tersimpan', !!res?.ok);
+        if (res?.ok) {
+          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+          setTimeout(() => {
+            if (typeof resetActiveDivTabWithStagger === 'function') {
+              resetActiveDivTabWithStagger('accountant');
+            }
+          }, 1200);
+        }
       } catch (err) {
         showAlert('acc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
       } finally {
@@ -6238,6 +6284,39 @@ function playDivStagger(panelIdOrEl) {
     }, delay + 680);
     idx++;
   });
+}
+
+  /**
+ * Reset kosong tab divisi yang sedang aktif + jalankan animasi stagger cascade.
+ * Berlaku untuk semua tab divisi.
+ */
+function resetActiveDivTabWithStagger(targetDiv) {
+  const activePanel = document.querySelector('.div-panel.active');
+  const panelId = activePanel ? activePanel.id : '';
+  const div = targetDiv || (panelId ? panelId.replace('div-panel-', '') : '');
+  if (!div) return;
+
+  // 1. Reset data form sesuai fungsi reset yang sudah ada di aplikasi Anda
+  if (typeof clearDivData === 'function') {
+    clearDivData(div);
+  }
+
+  // 2. Bersihkan kolom Nomor Order / PO sesuai ID asli di index.html
+  const poIds = {
+    cs: 'cs-nomor-order',
+    accountant: 'acc-po',
+    print: 'pr-po',
+    press: 'hs-po',
+    cutting: 'ct-po',
+    qc: 'qc-po'
+  };
+  const poEl = document.getElementById(poIds[div]);
+  if (poEl) poEl.value = '';
+
+  // 3. Jalankan ulang animasi stagger cascade pada panel aktif
+  if (panelId && typeof playDivStagger === 'function') {
+    requestAnimationFrame(() => playDivStagger(panelId));
+  }
 }
 
     function setBtnSavingState(btn) {
