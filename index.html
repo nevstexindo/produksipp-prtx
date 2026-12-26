@@ -808,7 +808,7 @@ select.cs-native-hidden { display:none !important; }
     #prtx-save-overlay {
       position: fixed;
       inset: 0;
-      z-index: 99999;
+      z-index: 1000000;
       display: none;
       align-items: center;
       justify-content: center;
@@ -3183,6 +3183,15 @@ select.cs-native-hidden { display:none !important; }
 
   <div id="qr-reader"></div>
 
+  <!-- Overlay Loading 3D Logo PRONTEX -->
+<div id="prtx-save-overlay" role="status" aria-live="polite" aria-hidden="true">
+  <div class="prtx-logo-stage">
+    <div class="prtx-logo-ring" aria-hidden="true"></div>
+    <img src="prtxsby.png" alt="Logo PRONTEX" class="prtx-logo-3d" loading="eager" decoding="async" />
+  </div>
+  <div class="prtx-save-label">Sedang Menyimpan Data...</div>
+</div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby8uQ_zB0gvyyB8epIWgJQSZSekTzPrHF_VQ4aZmKs5bxqqH1ui-JESitw_4QbQo1Q7vw/exec';
     let currentUser = null, maxFotoLimit = 3, prodPhotos = [], stokPhotos = [], html5QrCode = null, scannerActive = false;
@@ -3784,33 +3793,33 @@ function enterApp() {
     }
 
         async function executeCancelOrder(noOrder) {
-      if (!noOrder) return;
+  if (!noOrder) return;
 
-      // Tampilkan loading animasi logo Prontex saat proses cancel dimulai
-      if (typeof showLoading === 'function') showLoading(true);
-      else document.getElementById('loading-overlay')?.classList.add('show');
+  // Tampilkan loading animasi logo Prontex saat proses cancel dimulai
+  if (typeof setGlobalSaveLoading === 'function') setGlobalSaveLoading(null, true);
+  else document.getElementById('prtx-save-overlay')?.classList.add('active');
 
-      try {
-        const data = await callApi({
-          action: 'cancelOrder',
-          noOrder: noOrder
-        });
-        if (data && data.ok) {
-          // Segarkan daftar order & KPI agar langsung pindah ke tab CANCELED
-          if (typeof resetAndRefreshOrders === 'function') {
-            await resetAndRefreshOrders();
-          }
-        } else {
-          alert(data?.message || 'Gagal membatalkan order.');
-        }
-      } catch (err) {
-        alert('Terjadi kesalahan koneksi saat cancel order.');
-      } finally {
-        // Sembunyikan loading animasi logo Prontex setelah proses selesai
-        if (typeof showLoading === 'function') showLoading(false);
-        else document.getElementById('loading-overlay')?.classList.remove('show');
+  try {
+    const data = await callApi({
+      action: 'cancelOrder',
+      noOrder: noOrder
+    });
+    if (data && data.ok) {
+      // Segarkan daftar order & KPI agar langsung pindah ke tab CANCELED
+      if (typeof resetAndRefreshOrders === 'function') {
+        await resetAndRefreshOrders();
       }
+    } else {
+      alert(data?.message || 'Gagal membatalkan order.');
     }
+  } catch (err) {
+    alert('Terjadi kesalahan koneksi saat cancel order.');
+  } finally {
+    // Sembunyikan loading animasi logo Prontex setelah proses selesai
+    if (typeof setGlobalSaveLoading === 'function') setGlobalSaveLoading(null, false);
+    else document.getElementById('prtx-save-overlay')?.classList.remove('active');
+  }
+}
 
     function toDriveThumbUrl(url) {
       if (!url) return '';
@@ -4438,40 +4447,86 @@ ${lkpCancelStampHtml}
     }
 
     async function submitOrderCs() {
-      const customer = document.getElementById('cs-customer').value.trim(), namaOrder = document.getElementById('cs-nama-order').value.trim();
-      const produksi = document.getElementById('cs-produksi').value, keterangan = document.getElementById('cs-keterangan').value, jenisMesin = document.getElementById('cs-mesin').value;
-      const catatan = (document.getElementById('cs-catatan')?.value || '').trim().toUpperCase();
-      const prodUpper = String(produksi||'').toUpperCase(), showKain = prodUpper.includes('PRESS')||prodUpper.includes('CUT'), isCut = prodUpper.includes('CUT');
-      if (!customer) return showWarnModal('Nama Customer Wajib Diisi', 'Silakan masukkan nama customer terlebih dahulu sebelum menyimpan order.');
-      if (!namaOrder) return showWarnModal('Nama Order Wajib Diisi', 'Silakan masukkan nama order atau nama tim terlebih dahulu.');
-      if (!produksi) return showWarnModal('Produksi Wajib Dipilih', 'Silakan pilih jenis produksi terlebih dahulu.');
-      if (!keterangan) return showWarnModal('Keterangan Wajib Dipilih', 'Silakan pilih keterangan order terlebih dahulu.');
-      if (!jenisMesin) return showWarnModal('Jenis Mesin Wajib Dipilih', 'Silakan pilih jenis mesin terlebih dahulu.');
-      if (!csSelectedKertas) return showWarnModal('Jenis Kertas Wajib Dipilih', 'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.');
-      if (showKain && !csSelectedKain.length) return showWarnModal('Jenis Kain Wajib Dipilih', 'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.');
-      if (!csLayoutPhotos.length) return showWarnModal('Gambar Layout Wajib Diupload', 'Silakan upload minimal 1 gambar layout terlebih dahulu sebelum menyimpan order.');
-      const panjang = parseFloat(String(csSelectedKertas.panjang||'0').replace(',','.')) || 0;
-      const totalKertas = panjang * (Number(csSelectedKertas.harga)||0);
-      const totalKain = csSelectedKain.reduce((acc,it)=>acc+((parseFloat(String(it.berat||'0').replace(',','.'))||0)*(Number(it.harga)||0)),0);
-      const totalCutting = isCut ? (panjang * (Number(csHargaCuttingPerM)||0)) : 0;
-      const btn = document.getElementById('btn-save-cs-order'); let isSavedSuccess = false;
-      btn.disabled = true; btn.textContent = 'Menyimpan Order...';
-      try {
-        const res = await callApi({ action:'saveOrderCs', noUrut:document.getElementById('cs-no').value, nomorOrder:document.getElementById('cs-nomor-order').value, invoice:document.getElementById('cs-invoice').value.trim(), customer, admin:document.getElementById('cs-admin').value, namaOrder, produksi, waktu:Math.min(7,Math.max(1,parseInt(document.getElementById('cs-waktu').value||'1',10)||1)), keterangan, jenisMesin, jenisKertasLabel:csSelectedKertas.label||'', panjangKertas:panjang, kainItems:csSelectedKain, layoutPhotos:csLayoutPhotos, deadline:document.getElementById('cs-sum-deadline').textContent, hargaCutting:totalCutting, totalTagihan:totalKertas+totalKain+totalCutting, catatan });
-        if (res.ok) {
-          isSavedSuccess = true; btn.disabled = true; btn.classList.add('btn-save-success'); btn.textContent = '✅ DATA BERHASIL DISIMPAN';
-          setTimeout(() => {
-            btn.classList.remove('btn-save-success'); btn.disabled = false; btn.textContent = '💾 Simpan Order Baru';
-            resetCsForm(true);
-            loadMonitoringOrders();
-            if (typeof resetActiveDivTabWithStagger === 'function') {
-              resetActiveDivTabWithStagger('cs');
-            }
-          }, 3000);
-        } else showWarnModal('Gagal Menyimpan Order', res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.');
-      } catch (e) { showWarnModal('Koneksi Gagal', 'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.'); }
-      finally { if (!isSavedSuccess) { btn.disabled = false; btn.textContent = '💾 Simpan Order Baru'; } }
+  const customer = document.getElementById('cs-customer').value.trim(), namaOrder = document.getElementById('cs-nama-order').value.trim();
+  const produksi = document.getElementById('cs-produksi').value, keterangan = document.getElementById('cs-keterangan').value, jenisMesin = document.getElementById('cs-mesin').value;
+  const catatan = (document.getElementById('cs-catatan')?.value || '').trim().toUpperCase();
+  const prodUpper = String(produksi || '').toUpperCase(), showKain = prodUpper.includes('PRESS') || prodUpper.includes('CUT'), isCut = prodUpper.includes('CUT');
+  if (!customer) return showWarnModal('Nama Customer Wajib Diisi', 'Silakan masukkan nama customer terlebih dahulu sebelum menyimpan order.');
+  if (!namaOrder) return showWarnModal('Nama Order Wajib Diisi', 'Silakan masukkan nama order atau nama tim terlebih dahulu.');
+  if (!produksi) return showWarnModal('Produksi Wajib Dipilih', 'Silakan pilih jenis produksi terlebih dahulu.');
+  if (!keterangan) return showWarnModal('Keterangan Wajib Dipilih', 'Silakan pilih keterangan order terlebih dahulu.');
+  if (!jenisMesin) return showWarnModal('Jenis Mesin Wajib Dipilih', 'Silakan pilih jenis mesin terlebih dahulu.');
+  if (!csSelectedKertas) return showWarnModal('Jenis Kertas Wajib Dipilih', 'Silakan pilih 1 jenis kertas terlebih dahulu sebelum menyimpan order.');
+  if (showKain && !csSelectedKain.length) return showWarnModal('Jenis Kain Wajib Dipilih', 'Silakan pilih minimal 1 jenis kain terlebih dahulu sebelum menyimpan order.');
+  if (!csLayoutPhotos.length) return showWarnModal('Gambar Layout Wajib Diupload', 'Silakan upload minimal 1 gambar layout terlebih dahulu sebelum menyimpan order.');
+  const panjang = parseFloat(String(csSelectedKertas.panjang || '0').replace(',', '.')) || 0;
+  const totalKertas = panjang * (Number(csSelectedKertas.harga) || 0);
+  const totalKain = csSelectedKain.reduce((acc, it) => acc + ((parseFloat(String(it.berat || '0').replace(',', '.')) || 0) * (Number(it.harga) || 0)), 0);
+  const totalCutting = isCut ? (panjang * (Number(csHargaCuttingPerM) || 0)) : 0;
+  const btn = document.getElementById('btn-save-cs-order');
+  let isSavedSuccess = false;
+  if (typeof setGlobalSaveLoading === 'function') {
+    setGlobalSaveLoading(btn, true);
+  } else if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan Order...';
+  }
+  try {
+    const res = await callApi({
+      action: 'saveOrderCs',
+      noUrut: document.getElementById('cs-no').value,
+      nomorOrder: document.getElementById('cs-nomor-order').value,
+      invoice: document.getElementById('cs-invoice').value.trim(),
+      customer,
+      admin: document.getElementById('cs-admin').value,
+      namaOrder,
+      produksi,
+      waktu: Math.min(7, Math.max(1, parseInt(document.getElementById('cs-waktu').value || '1', 10) || 1)),
+      keterangan,
+      jenisMesin,
+      jenisKertasLabel: csSelectedKertas.label || '',
+      panjangKertas: panjang,
+      kainItems: csSelectedKain,
+      layoutPhotos: csLayoutPhotos,
+      deadline: document.getElementById('cs-sum-deadline').textContent,
+      hargaCutting: totalCutting,
+      totalTagihan: totalKertas + totalKain + totalCutting,
+      catatan
+    });
+    if (res.ok) {
+      isSavedSuccess = true;
+      if (typeof showAlert === 'function') {
+        showAlert('cs-alert', res.message || 'Order baru berhasil disimpan.', true);
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('btn-save-success');
+        btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+      }
+      setTimeout(() => {
+        if (btn) {
+          btn.classList.remove('btn-save-success');
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Order Baru';
+        }
+        resetCsForm(true);
+        loadMonitoringOrders();
+      }, 3000);
+    } else {
+      showWarnModal('Gagal Menyimpan Order', res.message || 'Silakan periksa kembali data Anda atau coba beberapa saat lagi.');
     }
+  } catch (e) {
+    showWarnModal('Koneksi Gagal', 'Error koneksi saat menyimpan order. Pastikan internet stabil lalu coba lagi.');
+  } finally {
+    if (typeof setGlobalSaveLoading === 'function') {
+      setGlobalSaveLoading(btn, false);
+    }
+    if (!isSavedSuccess && btn) {
+      btn.disabled = false;
+      btn.textContent = '💾 Simpan Order Baru';
+    }
+  }
+}
 
     function showWarnModal(title, actionHint) {
   const overlay = document.getElementById('warn-modal');
@@ -4974,6 +5029,7 @@ function closePinOverrideModal() {
   isVerifyingPinOvr = false;
   pendingOvrDivKey = null;
   pendingOvrBtnEl = null;
+  pendingCancelOrderNo = null;
 }
 
 function triggerPinError() {
@@ -5994,133 +6050,133 @@ async function submitPinOverride() {
     }
 
     async function saveKaryawanBaru() {
-      const detail = {};
-      document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
-        const key = el.getAttribute('data-kd-key').toUpperCase();
-        let val = String(el.value || '').trim();
-        if (key.includes('EMAIL')) val = val.toLowerCase();
-        detail[key] = val === '-' ? '' : val;
-      });
+  const detail = {};
+  document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
+    const key = el.getAttribute('data-kd-key').toUpperCase();
+    let val = String(el.value || '').trim();
+    if (key.includes('EMAIL')) val = val.toLowerCase();
+    detail[key] = val === '-' ? '' : val;
+  });
 
-      const idVal = String(detail['ID KARYAWAN'] || '').trim().toUpperCase();
-      if (!/^PS-\d{6}$/.test(idVal)) {
-        return showWarnModal('FORMAT SALAH', 'ID Karyawan wajib berformat PS-XXXXXX (PS- diikuti 6 angka).');
-      }
-      if (!detail['NAMA LENGKAP']) {
-        return showWarnModal('PERINGATAN', 'Nama Lengkap wajib diisi.');
-      }
+  const idVal = String(detail['ID KARYAWAN'] || '').trim().toUpperCase();
+  if (!/^PS-\d{6}$/.test(idVal)) {
+    return showWarnModal('FORMAT SALAH', 'ID Karyawan wajib berformat PS-XXXXXX (PS- diikuti 6 angka).');
+  }
+  if (!detail['NAMA LENGKAP']) {
+    return showWarnModal('PERINGATAN', 'Nama Lengkap wajib diisi.');
+  }
 
-      // Cek dobel cepat di cache lokal sebelum ke server
-      const isDupLocal = (settingsUsersCache || []).some(u => String(u.idKaryawan || '').trim().toUpperCase() === idVal);
-      if (isDupLocal) {
-        return showWarnModal('ID DOBEL', 'ID Karyawan ' + idVal + ' sudah terdaftar! Gunakan ID lain.');
-      }
+  // Cek dobel cepat di cache lokal sebelum ke server
+  const isDupLocal = (settingsUsersCache || []).some(u => String(u.idKaryawan || '').trim().toUpperCase() === idVal);
+  if (isDupLocal) {
+    return showWarnModal('ID DOBEL', 'ID Karyawan ' + idVal + ' sudah terdaftar! Gunakan ID lain.');
+  }
 
-      const btnSaveNew = document.getElementById('kd-btn-save-new');
-      const btnCloseNew = document.getElementById('kd-btn-close-new');
-      if (btnSaveNew) btnSaveNew.disabled = true;
-      if (btnCloseNew) btnCloseNew.disabled = true;
-      if (typeof setGlobalSaveLoading === 'function') {
-        setGlobalSaveLoading(null, true);
-      } else {
-        const ov = document.getElementById('prtx-save-overlay');
-        if (ov) { ov.style.display = 'flex'; ov.classList.add('show'); }
-      }
+  const btnSaveNew = document.getElementById('kd-btn-save-new');
+  const btnCloseNew = document.getElementById('kd-btn-close-new');
+  if (btnSaveNew) btnSaveNew.disabled = true;
+  if (btnCloseNew) btnCloseNew.disabled = true;
+  if (typeof setGlobalSaveLoading === 'function') {
+    setGlobalSaveLoading(null, true);
+  } else {
+    const ov = document.getElementById('prtx-save-overlay');
+    if (ov) { ov.style.display = 'flex'; ov.classList.add('active'); }
+  }
 
-      try {
-        const res = await callApi({
-          action: 'addKaryawanBaru',
-          detail: detail,
-          fotoBase64: _kdFotoState.base64,
-          fotoName: _kdFotoState.name,
-          fotoMime: _kdFotoState.mime
-        });
+  try {
+    const res = await callApi({
+      action: 'addKaryawanBaru',
+      detail: detail,
+      fotoBase64: _kdFotoState.base64,
+      fotoName: _kdFotoState.name,
+      fotoMime: _kdFotoState.mime
+    });
 
-        if (res.ok) {
-          _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
-          closeKaryawanDetailModal();
-          resetSettingsForm(null);
-          if (typeof loadSettingsUsers === 'function') await loadSettingsUsers(true);
-          if (typeof _triggerSettingsStagger === 'function') _triggerSettingsStagger();
-          showAlert('set-alert', res.message || 'Karyawan baru berhasil ditambahkan.', true);
-        } else {
-          showWarnModal('GAGAL', res.message || 'Gagal menambahkan karyawan baru.');
-        }
-      } finally {
-        if (typeof setGlobalSaveLoading === 'function') {
-          setGlobalSaveLoading(null, false);
-        } else {
-          const ov = document.getElementById('prtx-save-overlay');
-          if (ov) { ov.classList.remove('show'); ov.style.display = 'none'; }
-        }
-        if (btnSaveNew) btnSaveNew.disabled = false;
-        if (btnCloseNew) btnCloseNew.disabled = false;
-      }
+    if (res.ok) {
+      _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
+      closeKaryawanDetailModal();
+      resetSettingsForm(null);
+      if (typeof loadSettingsUsers === 'function') await loadSettingsUsers(true);
+      if (typeof _triggerSettingsStagger === 'function') _triggerSettingsStagger();
+      showAlert('set-alert', res.message || 'Karyawan baru berhasil ditambahkan.', true);
+    } else {
+      showWarnModal('GAGAL', res.message || 'Gagal menambahkan karyawan baru.');
     }
-
-    async function saveKaryawanDetail(clickedGender) {
-      if (!currentKdUser) return;
-      const detail = {};
-      document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
-        const key = el.getAttribute('data-kd-key').toUpperCase();
-        let val = String(el.value || '').trim();
-        if (key.includes('EMAIL')) val = val.toLowerCase();
-        detail[key] = val === '-' ? '' : val;
-      });
-      if (!detail['GENDER']) detail['GENDER'] = clickedGender;
-
-      // Munculkan popup loading logo Prontex (kirim null agar teks tombol ikon tidak berubah)
-      const btnMale = document.getElementById('kd-btn-save-male');
-      const btnFemale = document.getElementById('kd-btn-save-female');
-      if (btnMale) btnMale.disabled = true;
-      if (btnFemale) btnFemale.disabled = true;
-      if (typeof setGlobalSaveLoading === 'function') {
-        setGlobalSaveLoading(null, true);
-      } else {
-        const ov = document.getElementById('prtx-save-overlay');
-        if (ov) { ov.style.display = 'flex'; ov.classList.add('show'); }
-      }
-
-      try {
-        const res = await callApi({
-          action: 'saveKaryawanDetail',
-          idKaryawan: currentKdUser.idKaryawan,
-          namaKaryawan: currentKdUser.namaKaryawan,
-          detail: detail,
-          fotoBase64: _kdFotoState.base64,
-          fotoName: _kdFotoState.name,
-          fotoMime: _kdFotoState.mime,
-          existingFoto: _kdFotoState.existingUrl
-        });
-
-        if (res.ok) {
-          currentKdUser.gender = detail['GENDER'];
-          _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
-
-          // Tutup modal, kembalikan Tab Settings ke default, lalu jalankan stagger cascade
-          closeKaryawanDetailModal();
-          resetSettingsForm(null);
-          _triggerSettingsStagger();
-          showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
-        } else {
-          showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
-        }
-      } finally {
-        // Matikan popup loading logo Prontex & kembalikan status tombol
-        if (typeof setGlobalSaveLoading === 'function') {
-          setGlobalSaveLoading(null, false);
-        } else {
-          const ov = document.getElementById('prtx-save-overlay');
-          if (ov) { ov.classList.remove('show'); ov.style.display = 'none'; }
-        }
-        applyKdGenderButtons(currentKdGender);
-      }
+  } finally {
+    if (typeof setGlobalSaveLoading === 'function') {
+      setGlobalSaveLoading(null, false);
+    } else {
+      const ov = document.getElementById('prtx-save-overlay');
+      if (ov) { ov.classList.remove('active'); ov.style.display = 'none'; }
     }
-    
-    function closeKaryawanDetailModal() {
-      document.getElementById('karyawan-detail-modal')?.classList.remove('show');
-      _setKdHeaderMode(false);
+    if (btnSaveNew) btnSaveNew.disabled = false;
+    if (btnCloseNew) btnCloseNew.disabled = false;
+  }
+}
+
+async function saveKaryawanDetail(clickedGender) {
+  if (!currentKdUser) return;
+  const detail = {};
+  document.querySelectorAll('#kd-modal-body [data-kd-key]').forEach(el => {
+    const key = el.getAttribute('data-kd-key').toUpperCase();
+    let val = String(el.value || '').trim();
+    if (key.includes('EMAIL')) val = val.toLowerCase();
+    detail[key] = val === '-' ? '' : val;
+  });
+  if (!detail['GENDER']) detail['GENDER'] = clickedGender;
+
+  // Munculkan popup loading logo Prontex (kirim null agar teks tombol ikon tidak berubah)
+  const btnMale = document.getElementById('kd-btn-save-male');
+  const btnFemale = document.getElementById('kd-btn-save-female');
+  if (btnMale) btnMale.disabled = true;
+  if (btnFemale) btnFemale.disabled = true;
+  if (typeof setGlobalSaveLoading === 'function') {
+    setGlobalSaveLoading(null, true);
+  } else {
+    const ov = document.getElementById('prtx-save-overlay');
+    if (ov) { ov.style.display = 'flex'; ov.classList.add('active'); }
+  }
+
+  try {
+    const res = await callApi({
+      action: 'saveKaryawanDetail',
+      idKaryawan: currentKdUser.idKaryawan,
+      namaKaryawan: currentKdUser.namaKaryawan,
+      detail: detail,
+      fotoBase64: _kdFotoState.base64,
+      fotoName: _kdFotoState.name,
+      fotoMime: _kdFotoState.mime,
+      existingFoto: _kdFotoState.existingUrl
+    });
+
+    if (res.ok) {
+      currentKdUser.gender = detail['GENDER'];
+      _kdFotoState = { base64: '', name: '', mime: '', existingUrl: '' };
+
+      // Tutup modal, kembalikan Tab Settings ke default, lalu jalankan stagger cascade
+      closeKaryawanDetailModal();
+      resetSettingsForm(null);
+      _triggerSettingsStagger();
+      showAlert('set-alert', res.message || 'Data diri karyawan tersimpan.', true);
+    } else {
+      showWarnModal('GAGAL', res.message || 'Gagal menyimpan data diri karyawan.');
     }
+  } finally {
+    // Matikan popup loading logo Prontex & kembalikan status tombol
+    if (typeof setGlobalSaveLoading === 'function') {
+      setGlobalSaveLoading(null, false);
+    } else {
+      const ov = document.getElementById('prtx-save-overlay');
+      if (ov) { ov.classList.remove('active'); ov.style.display = 'none'; }
+    }
+    applyKdGenderButtons(currentKdGender);
+  }
+}
+
+function closeKaryawanDetailModal() {
+  document.getElementById('karyawan-detail-modal')?.classList.remove('show');
+  _setKdHeaderMode(false);
+}
 
     function _triggerSettingsStagger() {
       const panel = document.getElementById('tab-settings');
@@ -6358,60 +6414,73 @@ async function submitPinOverride() {
       if (panel.id && typeof playDivStagger === 'function') playDivStagger(panel.id);
     }
 
-    function setGlobalSaveLoading(btn, isLoading) {
-      const overlay = document.getElementById('prtx-save-overlay');
-      if (isLoading) {
-        if (btn && !btn.classList.contains('btn-is-saving')) {
-          if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-          btn.disabled = true;
-          btn.classList.add('btn-is-saving');
-          btn.innerHTML = `<span class="btn-spin-dot"></span>Sedang Menyimpan Data..`;
-        }
-        if (overlay) overlay.classList.add('active');
-        document.body.style.cursor = 'wait';
-      } else {
-        if (overlay) overlay.classList.remove('active');
-        document.body.style.cursor = '';
-      }
+function setGlobalSaveLoading(btn, isLoading) {
+  const overlay = document.getElementById('prtx-save-overlay');
+  if (isLoading) {
+    if (btn && !btn.classList.contains('btn-is-saving')) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add('btn-is-saving');
+      btn.innerHTML = `<span class="btn-spin-dot"></span>Sedang Menyimpan Data..`;
     }
+    if (overlay) {
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    document.body.style.cursor = 'wait';
+  } else {
+    if (overlay) {
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.cursor = '';
 
-        window.showAlert = function (alertId, msg, isOk) {
-      const alertEl = document.getElementById(alertId),
-            panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null,
-            btn = panel ? (panel.querySelector('button.btn-is-saving, button[id^="btn-save-"]') || panel.querySelector('button.btn')) : null;
-      if (btn && btn._saveTimeout) clearTimeout(btn._saveTimeout);
-
-      // Tutup overlay blur 3D logo setiap selesai proses (baik sukses maupun gagal)
-      setGlobalSaveLoading(btn, false);
-
-      if (!isOk) {
-        if (btn) {
-          btn.classList.remove('btn-is-saving');
-          btn.disabled = false;
-          if (btn.dataset.origHtml) {
-            btn.innerHTML = btn.dataset.origHtml;
-            delete btn.dataset.origHtml;
-          }
+    // Pastikan tombol yang masih berstatus saving dibuka kembali jika tidak masuk state sukses
+    const targets = btn ? [btn] : Array.from(document.querySelectorAll('button.btn-is-saving'));
+    targets.forEach(b => {
+      if (!b.classList.contains('btn-save-success')) {
+        b.classList.remove('btn-is-saving');
+        b.disabled = false;
+        if (b.dataset.origHtml) {
+          b.innerHTML = b.dataset.origHtml;
+          delete b.dataset.origHtml;
         }
-        if (typeof showWarnModal === 'function') showWarnModal('Perhatian', msg || 'Terjadi kesalahan, periksa kembali data Anda.');
-        return;
       }
+    });
+  }
+}
 
-      if (btn && !btn.classList.contains('btn-save-success')) {
-        const defTxt = btn.dataset.origHtml || btn.innerHTML;
-        btn.classList.remove('btn-is-saving');
-        btn.disabled = true;
-        btn.classList.add('btn-save-success');
-        btn.textContent = '✅ DATA BERHASIL DISIMPAN';
-        btn._saveTimeout = setTimeout(() => {
-          btn.classList.remove('btn-save-success');
-          btn.innerHTML = defTxt;
-          delete btn.dataset.origHtml;
-          btn.disabled = false; // Semua tombol simpan aktif kembali setelah reset
-          resetPanelUniversal(panel);
-        }, 3000);
-      }
-    };
+window.showAlert = function (alertId, msg, isOk) {
+  const alertEl = document.getElementById(alertId),
+        panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null,
+        btn = panel ? (panel.querySelector('button.btn-is-saving, button[id^="btn-save-"]') || panel.querySelector('button.btn')) : null;
+  if (btn && btn._saveTimeout) clearTimeout(btn._saveTimeout);
+
+  if (!isOk) {
+    setGlobalSaveLoading(btn, false);
+    if (typeof showWarnModal === 'function') showWarnModal('Perhatian', msg || 'Terjadi kesalahan, periksa kembali data Anda.');
+    return;
+  }
+
+  // Jika sukses dan tombol ditemukan, jalankan state sukses terlebih dahulu sebelum overlay ditutup
+  if (btn && !btn.classList.contains('btn-save-success')) {
+    const defTxt = btn.dataset.origHtml || btn.innerHTML;
+    btn.classList.remove('btn-is-saving');
+    btn.disabled = true;
+    btn.classList.add('btn-save-success');
+    btn.textContent = '✅ DATA BERHASIL DISIMPAN';
+    btn._saveTimeout = setTimeout(() => {
+      btn.classList.remove('btn-save-success');
+      btn.innerHTML = defTxt;
+      delete btn.dataset.origHtml;
+      btn.disabled = false; // Semua tombol simpan aktif kembali setelah reset
+      if (typeof resetPanelUniversal === 'function') resetPanelUniversal(panel);
+    }, 3000);
+  }
+
+  // Tutup overlay blur 3D logo setelah state tombol aman (ikut mereset .btn-is-saving lain jika btn null)
+  setGlobalSaveLoading(btn, false);
+};
 
     function syncCustomDropdown(sel) {
       if (!sel || !sel.dataset.csddInit) return;
@@ -6511,103 +6580,167 @@ function resetActiveDivTabWithStagger(targetDiv) {
   }
 }
 
-    function setBtnSavingState(btn) {
-      if (!btn || btn.classList.contains('btn-is-saving') || btn.classList.contains('btn-save-success')) return;
-      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-      btn.disabled = true; btn.classList.add('btn-is-saving'); btn.innerHTML = '<span class="btn-spinner"></span><span>Sedang Menyimpan...</span>';
-      clearTimeout(btn._saveTimeout);
-      btn._saveTimeout = setTimeout(() => {
-        if (btn.classList.contains('btn-is-saving') && !btn.classList.contains('btn-save-success')) {
-          btn.classList.remove('btn-is-saving'); btn.disabled = false;
-          if (btn.dataset.origHtml) { btn.innerHTML = btn.dataset.origHtml; delete btn.dataset.origHtml; }
-        }
-      }, 15000);
-    }
-
-    document.addEventListener('click', e => {
-  const btn = e.target.closest('button.btn');
-  if (btn && btn.id && btn.id.startsWith('btn-save-')) {
-    setTimeout(() => { if (!document.querySelector('#warn-modal.show')) setBtnSavingState(btn); }, 10);
-  }
-}, false);
-
     function resetGenericTabForm(panelId, btnEl, divKey) {
-      const panel = document.getElementById(panelId); if (!panel) return;
-      if (btnEl) { btnEl.classList.remove('is-spinning'); void btnEl.offsetWidth; btnEl.classList.add('is-spinning'); setTimeout(() => btnEl.classList.remove('is-spinning'), 600); }
-      if (divKey === 'accountant' && typeof resetDivAccountant === 'function') {
-        resetDivAccountant();
-        const accCsEl = document.getElementById('acc-cs');
-        if (accCsEl) accCsEl.value = '';
-        if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
-        return;
-      }
-      panel.querySelectorAll('input').forEach(el => {
-        if (el.id === 'pr-operator') return;
-        if (el.type === 'radio') el.checked = (el.value === 'LOLOS');
-        else if (el.type === 'checkbox') el.checked = false;
-        else el.value = '';
-      });
-      panel.querySelectorAll('textarea').forEach(el => el.value = '');
-      panel.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; if (typeof syncCustomDropdown === 'function') syncCustomDropdown(el); });
-      panel.querySelectorAll('.preview-grid').forEach(el => el.innerHTML = '');
-      if (divKey && typeof divPhotos === 'object' && Array.isArray(divPhotos[divKey])) divPhotos[divKey] = [];
-      const dlBadge = document.getElementById('dl-badge-' + divKey);
-      if (dlBadge) {
-        dlBadge.textContent = 'DL: -';
-        dlBadge.classList.remove('dl-badge-late');
-        dlBadge.classList.add('badge-opt');
-      }
-      if (divKey && typeof divOverrideAllowed !== 'undefined' && divKey in divOverrideAllowed) {
-        divOverrideAllowed[divKey] = false;
-        const ovrBtn = document.getElementById('btn-ovr-' + divKey);
-        if (ovrBtn) {
-          ovrBtn.classList.remove('is-unlocked');
-          ovrBtn.textContent = '🔐';
-        }
-      }
-      if (divKey === 'print') {
-        if (typeof setPrintSkeleton === 'function') setPrintSkeleton(false);
-        if (typeof divPhotos === 'object') divPhotos.print = [];
-        const fileInp = document.getElementById('pr-file');
-        if (fileInp) fileInp.value = '';
-        const prPrev = document.getElementById('pr-preview');
-        if (prPrev) prPrev.innerHTML = '';
-        const prMeta = document.getElementById('pr-meta');
-        if (prMeta) prMeta.textContent = '';
-        const fnEl = document.getElementById('pr-file-name');
-        if (fnEl) {
-          fnEl.textContent = '-- Tidak ada file yang dipilih.. --';
-          fnEl.classList.remove('has-file');
-        }
-        const prOp = document.getElementById('pr-operator');
-        if (prOp && currentUser) prOp.value = getCurrentUserName() || currentUser.username || '';
-        if (typeof updatePrPanjangUnit === 'function') updatePrPanjangUnit();
-        if (typeof validatePrintForm === 'function') validatePrintForm();
-      }
-      ['pr-meta', 'hs-meta', 'ct-meta', 'qc-meta'].forEach(id => { const el = document.getElementById(id); if (el && panel.contains(el)) el.textContent = ''; });
-      if (divKey === 'press' && typeof toggleNextKainPress === 'function') toggleNextKainPress();
-      if (divKey === 'qc' && typeof toggleQcRijek === 'function') toggleQcRijek();
-      if (typeof showAlert === 'function') {
-        const alertIdMap = { print: 'pr-alert', press: 'hs-alert', cutting: 'ct-alert', qc: 'qc-alert', accountant: 'acc-alert' };
-        const alEl = document.getElementById(alertIdMap[divKey]); if (alEl) { alEl.style.display = 'none'; alEl.textContent = ''; }
-      }
-      panel.classList.remove('form-reset-flash'); void panel.offsetWidth; panel.classList.add('form-reset-flash');
-      if (typeof playDivStagger === 'function') playDivStagger(panelId);
-      if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
-    }
-    
-    function updateSidebarClock() {
-      const timeEl = document.getElementById('sidebar-clock-time'), dateEl = document.getElementById('sidebar-clock-date');
-      if (!timeEl || !dateEl) return;
-      const now = new Date();
-      timeEl.textContent = now.toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).replace(/\./g, ':');
-      const hari = ['MIN','SEN','SEL','RAB','KAM','JUM','SAB'], bulan = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
-      const d = new Date(now.toLocaleString('en-US', { timeZone:'Asia/Jakarta' }));
-      dateEl.textContent = `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
-    }
-    updateSidebarClock(); setInterval(updateSidebarClock, 1000);
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
 
-    /**
+  if (btnEl) {
+    btnEl.classList.remove('is-spinning');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('is-spinning');
+    setTimeout(() => btnEl.classList.remove('is-spinning'), 600);
+  }
+
+  if (divKey === 'accountant' && typeof resetDivAccountant === 'function') {
+    resetDivAccountant();
+    const accCsEl = document.getElementById('acc-cs');
+    if (accCsEl) accCsEl.value = '';
+    if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
+    return;
+  }
+
+  // Reset input, textarea, select
+  panel.querySelectorAll('input').forEach(el => {
+    if (el.id === 'pr-operator') return;
+    if (el.type === 'radio') el.checked = (el.value === 'LOLOS');
+    else if (el.type === 'checkbox') el.checked = false;
+    else el.value = '';
+  });
+
+  panel.querySelectorAll('textarea').forEach(el => {
+    el.value = '';
+  });
+
+  panel.querySelectorAll('select').forEach(el => {
+    el.selectedIndex = 0;
+    if (typeof syncCustomDropdown === 'function') syncCustomDropdown(el);
+  });
+
+  // Reset preview foto & array foto divisi
+  panel.querySelectorAll('.preview-grid').forEach(el => {
+    el.innerHTML = '';
+  });
+  if (divKey && typeof divPhotos === 'object' && divPhotos !== null && Array.isArray(divPhotos[divKey])) {
+    divPhotos[divKey] = [];
+  }
+
+  // Reset badge deadline
+  if (divKey) {
+    const dlBadge = document.getElementById('dl-badge-' + divKey);
+    if (dlBadge) {
+      dlBadge.textContent = 'DL: -';
+      dlBadge.classList.remove('dl-badge-late');
+      dlBadge.classList.add('badge-opt');
+    }
+  }
+
+  // Reset status override PIN
+  if (divKey && typeof divOverrideAllowed === 'object' && divOverrideAllowed !== null && divKey in divOverrideAllowed) {
+    divOverrideAllowed[divKey] = false;
+    const ovrBtn = document.getElementById('btn-ovr-' + divKey);
+    if (ovrBtn) {
+      ovrBtn.classList.remove('is-unlocked');
+      ovrBtn.textContent = '🔐';
+    }
+  }
+
+  // Penanganan khusus tab Print
+  if (divKey === 'print') {
+    if (typeof setPrintSkeleton === 'function') setPrintSkeleton(false);
+
+    const fileInp = document.getElementById('pr-file');
+    if (fileInp) fileInp.value = '';
+
+    const fnEl = document.getElementById('pr-file-name');
+    if (fnEl) {
+      fnEl.textContent = '-- Tidak ada file yang dipilih.. --';
+      fnEl.classList.remove('has-file');
+    }
+
+    const prOp = document.getElementById('pr-operator');
+    if (prOp && typeof currentUser !== 'undefined' && currentUser) {
+      const userName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : '';
+      prOp.value = userName || currentUser.username || '';
+    }
+
+    if (typeof updatePrPanjangUnit === 'function') updatePrPanjangUnit();
+    if (typeof validatePrintForm === 'function') validatePrintForm();
+  }
+
+  // Bersihkan teks meta yang ada di dalam panel
+  ['pr-meta', 'hs-meta', 'ct-meta', 'qc-meta'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && panel.contains(el)) el.textContent = '';
+  });
+
+  if (divKey === 'press' && typeof toggleNextKainPress === 'function') toggleNextKainPress();
+  if (divKey === 'qc' && typeof toggleQcRijek === 'function') toggleQcRijek();
+
+  // Sembunyikan alert divisi (tanpa bergantung pada showAlert)
+  const alertIdMap = {
+    print: 'pr-alert',
+    press: 'hs-alert',
+    cutting: 'ct-alert',
+    qc: 'qc-alert',
+    accountant: 'acc-alert'
+  };
+  const alertId = divKey ? alertIdMap[divKey] : null;
+  if (alertId) {
+    const alEl = document.getElementById(alertId);
+    if (alEl) {
+      alEl.style.display = 'none';
+      alEl.textContent = '';
+    }
+  }
+
+  // Efek flash & stagger ulang
+  panel.classList.remove('form-reset-flash');
+  void panel.offsetWidth;
+  panel.classList.add('form-reset-flash');
+
+  if (typeof playDivStagger === 'function') playDivStagger(panelId);
+  if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
+}
+
+function updateSidebarClock() {
+  const timeEl = document.getElementById('sidebar-clock-time');
+  const dateEl = document.getElementById('sidebar-clock-date');
+  if (!timeEl || !dateEl) return;
+
+  const now = new Date();
+  timeEl.textContent = now
+    .toLocaleTimeString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    })
+    .replace(/\./g, ':');
+
+  const hari = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+  const bulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'short',
+    day: '2-digit',
+    month: 'numeric',
+    year: 'numeric'
+  }).formatToParts(now);
+
+  const getPart = type => parts.find(p => p.type === type)?.value;
+  const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const dayIdx = weekdayMap[getPart('weekday')];
+  const monthIdx = Number(getPart('month')) - 1;
+
+  dateEl.textContent = `${hari[dayIdx]}, ${getPart('day')} ${bulan[monthIdx]} ${getPart('year')}`;
+}
+
+updateSidebarClock();
+if (window._sidebarClockTimer) clearInterval(window._sidebarClockTimer);
+window._sidebarClockTimer = setInterval(updateSidebarClock, 1000);
+
+/**
  * Mengunci/membuka SEMUA input, select, file upload, & tombol opsi (mis. RIJEK/LOLOS)
  * di dalam panel divisi berdasarkan isi input Nomor Order / PO.
  */
@@ -6632,6 +6765,7 @@ function syncPanelLockByPo(panelId, poInputId) {
     // 2. Jangan kunci tombol header (Reset Data, Gembok), tombol Scan QR, dan data-no-lock
     if (el.closest('.mp-header')) return;
     if (el.classList.contains('mp-refresh-btn') || el.classList.contains('btn-reset-tab')) return;
+    if (el.id && el.id.startsWith('btn-ovr-')) return;
     if (/scan/i.test(el.textContent || '') || /scan/i.test(el.id || '')) return;
     if (el.hasAttribute('data-no-lock')) return;
 
@@ -6649,7 +6783,13 @@ function syncPanelLockByPo(panelId, poInputId) {
     el.classList.toggle('po-lock-disabled', isLocked);
 
     // 5. Jika input file (upload foto), hanya redupkan pembungkusnya BUKAN panel utamanya
-    if (el.type === 'file' && el.parentElement && el.parentElement !== panel && !el.parentElement.classList.contains('div-panel')) {
+    if (
+      el.type === 'file' &&
+      el.parentElement &&
+      el.parentElement !== panel &&
+      !el.parentElement.classList.contains('div-panel') &&
+      !el.parentElement.classList.contains('custom-file-box')
+    ) {
       el.parentElement.classList.toggle('po-lock-disabled', isLocked);
     }
   });
@@ -6683,16 +6823,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-  </script>
-
-    <!-- Overlay Loading 3D Logo PRONTEX -->
-  <div id="prtx-save-overlay" aria-hidden="true">
-    <div class="prtx-logo-stage">
-      <div class="prtx-logo-ring"></div>
-      <img src="prtxsby.png" alt="PRONTEX" class="prtx-logo-3d" />
-    </div>
-    <div class="prtx-save-label">Sedang Menyimpan Data..</div>
-  </div>
-
+</script>
 </body>
 </html>
