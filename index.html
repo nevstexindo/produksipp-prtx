@@ -4984,6 +4984,11 @@ function loadOrderIntoCsForm(rawPo) {
   }
 
   document.getElementById('cs-nomor-order').value = o.noOrder || po;
+  const noUrutEl = document.getElementById('cs-no-urut'); // sesuaikan ID jika berbeda
+  if (noUrutEl && (o.noUrut || o.no)) {
+    noUrutEl.value = o.noUrut || o.no;
+  }
+
   document.getElementById('cs-invoice').value = (o.invoice && o.invoice !== '-') ? o.invoice : '';
   document.getElementById('cs-customer').value = (o.nama && o.nama !== '-') ? o.nama : '';
   document.getElementById('cs-nama-order').value = (o.namaOrder && o.namaOrder !== '-') ? o.namaOrder : '';
