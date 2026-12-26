@@ -2080,8 +2080,9 @@ select.cs-native-hidden { display:none !important; }
 }
 
 /* === KHUSUS MODE DOWN (COMPACT) === */
-/* 1. Tampilkan tulisan DIBATALKAN di ujung kanan & jaga agar DEADLINE tidak terpotong */
-.order-list.view-compact .ord-v2-name {
+/* 1. Tampilkan nama, pil DIBATALKAN & jaga agar DEADLINE tidak terpotong */
+.order-list.view-compact .ord-v2-name,
+.order-list.view-down .ord-v2-name {
   display: flex;
   align-items: center;
   width: 100%;
@@ -2090,26 +2091,77 @@ select.cs-native-hidden { display:none !important; }
   white-space: nowrap;
   overflow: hidden;
 }
+
 .order-list.view-compact .ord-stage-pill,
 .order-list.view-compact .ord-compact-dl,
-.order-list.view-compact .ord-cancel-pill {
+.order-list.view-compact .ord-cancel-pill,
+.order-list.view-down .ord-stage-pill,
+.order-list.view-down .ord-compact-dl,
+.order-list.view-down .ord-cancel-pill {
   flex-shrink: 0;
   white-space: nowrap;
 }
-.order-list.view-compact .ord-cancel-pill {
+
+/* Pil kecil "DIBATALKAN" hanya tampil saat diam di mode DOWN */
+.order-list.view-compact .ord-cancel-pill,
+.order-list.view-down .ord-cancel-pill {
   display: inline-block;
+  transition: opacity 0.2s ease;
 }
 
-/* 2. Sembunyikan stempel lingkaran saat diam di mode DOWN */
-.order-list.view-compact .ord-cancel-stamp {
+/* 2. Sembunyikan detail bawah & stempel lingkaran saat diam di mode DOWN */
+.order-list.view-compact .order-card-details,
+.order-list.view-compact .order-card-meta,
+.order-list.view-compact .order-card-footer,
+.order-list.view-compact .order-card-actions,
+.order-list.view-down .order-card-details,
+.order-list.view-down .order-card-meta,
+.order-list.view-down .order-card-footer,
+.order-list.view-down .order-card-actions {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s ease;
+}
+
+.order-list.view-compact .ord-cancel-stamp,
+.order-list.view-down .ord-cancel-stamp {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
   transform: translate(-50%, -50%) rotate(-16deg) scale(0.88);
 }
 
-/* 3. Munculkan stempel lingkaran hanya saat kursor di atas kartu (hover) */
-.order-list.view-compact .ord-v2:hover .ord-cancel-stamp {
+/* 3. Saat kursor mendekat (hover): sembunyikan pil kecil & deadline ringkas, buka semua data + stempel */
+.order-list.view-compact .ord-v2:hover .ord-cancel-pill,
+.order-list.view-compact .ord-v2:hover .ord-compact-dl,
+.order-list.view-down .ord-v2:hover .ord-cancel-pill,
+.order-list.view-down .ord-v2:hover .ord-compact-dl {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.order-list.view-compact .ord-v2:hover .order-card-details,
+.order-list.view-compact .ord-v2:hover .order-card-meta,
+.order-list.view-compact .ord-v2:hover .order-card-footer,
+.order-list.view-compact .ord-v2:hover .order-card-actions,
+.order-list.view-down .order-card:hover .order-card-details,
+.order-list.view-down .order-card:hover .order-card-meta,
+.order-list.view-down .order-card:hover .order-card-footer,
+.order-list.view-down .order-card:hover .order-card-actions {
+  max-height: 220px;
+  opacity: 1;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+
+.order-list.view-compact .ord-v2:hover .ord-cancel-stamp,
+.order-list.view-down .ord-v2:hover .ord-cancel-stamp {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) rotate(-16deg) scale(1);
@@ -2156,30 +2208,6 @@ select.cs-native-hidden { display:none !important; }
     print-color-adjust: exact;
     opacity: 0.9;
   }
-}
-
-    /* Sembunyikan detail bawah secara default pada mode DOWN */
-.order-list.view-down .order-card-details,
-.order-list.view-down .order-card-meta,
-.order-list.view-down .order-card-footer,
-.order-list.view-down .order-card-actions {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s ease;
-}
-
-/* Buka semua data saat kursor diarahkan ke kartu */
-.order-list.view-down .order-card:hover .order-card-details,
-.order-list.view-down .order-card:hover .order-card-meta,
-.order-list.view-down .order-card:hover .order-card-footer,
-.order-list.view-down .order-card:hover .order-card-actions {
-  max-height: 220px;
-  opacity: 1;
-  margin-top: 8px;
 }
 
   </style>
