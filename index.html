@@ -4115,6 +4115,10 @@ ${lkpCancelStampHtml}
       if (typeof playDivStagger === 'function' && targetPanel) {
         playDivStagger(targetPanel);
       }
+
+      if (typeof syncAllDivisionLocks === 'function') {
+        syncAllDivisionLocks();
+      }
     }
 
     async function loadCsFormInit() {
@@ -6288,6 +6292,34 @@ function syncPanelLockByPo(panelId, poInputId) {
     }
   });
 }
+
+/**
+ * Daftar semua panel divisi yang ikut aturan kunci otomatis.
+ */
+const PO_LOCK_CONFIG = [
+  { panelId: 'div-panel-accountant', poInputId: 'acc-po' },
+  { panelId: 'div-panel-print',      poInputId: 'pr-po' },
+  { panelId: 'div-panel-press',      poInputId: 'hs-po' },
+  { panelId: 'div-panel-cutting',    poInputId: 'ct-po' },
+  { panelId: 'div-panel-qc',         poInputId: 'qc-po' },
+  { panelId: 'div-panel-dtf',        poInputId: 'dtf-po' }
+];
+
+function syncAllDivisionLocks() {
+  PO_LOCK_CONFIG.forEach(cfg => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
+}
+
+// Jalankan otomatis saat halaman selesai dimuat & setiap kali user mengetik/ubah PO
+document.addEventListener('DOMContentLoaded', () => {
+  syncAllDivisionLocks();
+  PO_LOCK_CONFIG.forEach(cfg => {
+    const poEl = document.getElementById(cfg.poInputId);
+    if (!poEl) return;
+    ['input', 'change', 'blur'].forEach(evt => {
+      poEl.addEventListener(evt, () => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
+    });
+  });
+});
 
   </script>
 
