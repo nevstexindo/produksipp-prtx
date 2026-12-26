@@ -4903,8 +4903,23 @@ function lockCsOverride(reason = 'manual') {
   if (wasCsUnlocked && (reason === 'tab-change' || reason === 'toggle-lock')) {
     if (typeof resetCsForm === 'function') {
       resetCsForm();
+    } else if (typeof resetPanelUniversal === 'function') {
+      const csPanel = document.getElementById('div-panel-cs') || csPo?.closest('.div-panel, .tab-content, form');
+      if (csPanel) resetPanelUniversal(csPanel);
     } else if (typeof resetGenericTabForm === 'function') {
-      resetGenericTabForm('cs');
+      resetGenericTabForm('div-panel-cs', null, 'cs');
+    }
+
+    // Pengaman ekstra: pastikan semua input teks di panel CS benar-benar kosong
+    const csPanelEl = document.getElementById('div-panel-cs') || csPo?.closest('.div-panel, .tab-content, form');
+    if (csPanelEl) {
+      csPanelEl.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => {
+        el.value = '';
+      });
+      csPanelEl.querySelectorAll('select').forEach(sel => {
+        sel.selectedIndex = 0;
+        if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
+      });
     }
   }
 }
