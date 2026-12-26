@@ -2397,13 +2397,13 @@ select.cs-native-hidden { display:none !important; }
              1. DIVISI: CUSTOMER SERVICE (INPUT ORDER)
              ======================================================== -->
         <div id="div-panel-cs" class="div-panel">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>📝 Customer Service — Input Order</h3>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <button type="button" id="btn-cs-lock" class="mp-refresh-btn" onclick="openPinOverrideModal('cs')" title="Buka kunci untuk edit orderan" style="padding:6px 10px; font-size:0.95rem;">🔒</button>
-              <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
-            </div>
-          </div>
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>📝 Customer Service — Input Order</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button type="button" id="btn-cs-lock" class="mp-refresh-btn" onclick="toggleDivOverride('cs', this)" title="Buka Kunci untuk Mengedit" style="padding:6px 10px; font-size:0.95rem;">🔒</button>
+      <button type="button" class="mp-refresh-btn" onclick="resetCsForm()">↻ Reset Data</button>
+    </div>
+  </div>
           <div class="grid-2">
             <div><label for="cs-no">Nomor Urut</label><input type="text" id="cs-no" readonly placeholder="1" /></div>
             <div><label for="cs-nomor-order">NOMOR ORDER / PO</label><input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" /></div>
@@ -2586,7 +2586,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka kunci untuk edit orderan">🔐</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -2659,7 +2659,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Buka kunci untuk edit orderan">🔐</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -2703,7 +2703,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-cutting', this, 'cutting')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-cutting" onclick="toggleDivOverride('cutting', this)" title="Buka kunci untuk edit orderan">🔐</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-cutting" onclick="toggleDivOverride('cutting', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -2732,7 +2732,7 @@ select.cs-native-hidden { display:none !important; }
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
               <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-qc" onclick="toggleDivOverride('qc', this)" title="Buka kunci untuk edit orderan">🔐</button>
+              <button type="button" class="btn-override-lock" id="btn-ovr-qc" onclick="toggleDivOverride('qc', this)" title="Buka Kunci untuk Mengedit">🔐</button>
             </div>
           </div>
           <div class="grid-2">
@@ -3831,11 +3831,7 @@ ${lkpCancelStampHtml}
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
     }
-    function updateStageBadge() {
-      const stage = document.getElementById('prod-stage').value, badge = document.getElementById('stage-badge');
-      badge.textContent = stage === 'PRESS' ? 'WAJIB' : 'OPSIONAL';
-      badge.className = 'badge ' + (stage === 'PRESS' ? 'badge-req' : 'badge-opt');
-    }
+    
     function updateStokBadge() {
       const jenis = document.getElementById('stok-jenis').value, badge = document.getElementById('stok-badge');
       badge.textContent = jenis === 'KELUAR' ? 'WAJIB' : 'OPSIONAL';
@@ -6145,31 +6141,7 @@ function playDivStagger(panelIdOrEl) {
       dateEl.textContent = `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
     }
     updateSidebarClock(); setInterval(updateSidebarClock, 1000);
-
-    /* Sembunyikan detail bawah secara default pada mode DOWN */
-.order-list.view-down .order-card-details,
-.order-list.view-down .order-card-meta,
-.order-list.view-down .order-card-footer,
-.order-list.view-down .order-card-actions {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s ease;
-}
-
-/* Buka semua data saat kursor diarahkan ke kartu */
-.order-list.view-down .order-card:hover .order-card-details,
-.order-list.view-down .order-card:hover .order-card-meta,
-.order-list.view-down .order-card:hover .order-card-footer,
-.order-list.view-down .order-card:hover .order-card-actions {
-  max-height: 220px;
-  opacity: 1;
-  margin-top: 8px;
-}
-
+    
   </script>
 
     <!-- Overlay Loading 3D Logo PRONTEX -->
