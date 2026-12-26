@@ -4043,11 +4043,18 @@ ${lkpCancelStampHtml}
     function closeLembarKerja() { document.getElementById('lkp-modal')?.classList.remove('show'); }
 
     function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tabName).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
-    }
+  // Kunci semua gembok divisi & CS saat pindah tab.
+  // Khusus CS: form HANYA di-reset jika gembok sedang terbuka (mode edit batal/cancel).
+  // Jika sedang input orderan baru (gembok terkunci), data tetap aman.
+  if (typeof lockAllDivOverrides === 'function') {
+    lockAllDivOverrides('tab-change');
+  }
+
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + tabName).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+}
     
     function updateStokBadge() {
       const jenis = document.getElementById('stok-jenis').value, badge = document.getElementById('stok-badge');
@@ -4892,6 +4899,46 @@ function lockCsOverride(reason = 'manual') {
     el.textContent = '🔒';
   });
 
+  // Reset form HANYA jika gembok sedang terbuka lalu dibatalkan (pindah tab atau klik kunci manual)
+  if (wasCsUnlocked && (reason === 'tab-change' || reason === 'toggle-lock')) {
+    if (typeof resetCsForm === 'function') {
+      resetCsForm();
+    } else if (typeof resetGenericTabForm === 'function') {
+      resetGenericTabForm('cs');
+    }
+  }
+}
+
+  // Deteksi pasti apakah CS sedang dalam mode edit (gembok terbuka)
+  const wasCsUnlocked =
+    csOverrideAllowed ||
+    !!(csPo && !csPo.readOnly) ||
+    Array.from(unlockedBtns).some(el => el.classList.contains('is-unlocked') || el.getAttribute('data-ovr-unlocked') === 'true') ||
+    !!(pendingOvrBtnEl && (!pendingOvrDivKey || pendingOvrDivKey === 'cs') && pendingOvrBtnEl.classList.contains('is-unlocked'));
+
+  csOverrideAllowed = false;
+  __lastLockReason = reason;
+
+  // Kunci kembali input Nomor Order / PO Customer Service
+  if (csPo) {
+    csPo.readOnly = true;
+    csPo.style.borderColor = '';
+    csPo.style.cursor = 'default';
+  }
+
+  if (pendingOvrBtnEl && (!pendingOvrDivKey || !(pendingOvrDivKey in divOverrideAllowed))) {
+    pendingOvrBtnEl.classList.remove('is-unlocked');
+    pendingOvrBtnEl.removeAttribute('data-ovr-unlocked');
+    pendingOvrBtnEl.textContent = '🔒';
+  }
+
+  // Tangkap semua tombol gembok CS yang terbuka
+  unlockedBtns.forEach(el => {
+    el.classList.remove('is-unlocked');
+    el.removeAttribute('data-ovr-unlocked');
+    el.textContent = '🔒';
+  });
+
   // Reset form HANYA jika pindah tab saat gembok sedang terbuka (mode edit batal/cancel)
   if (wasCsUnlocked && reason === 'tab-change') {
     if (typeof resetCsForm === 'function') {
@@ -4981,6 +5028,11 @@ function loadOrderIntoCsForm(rawPo) {
   const o = (allOrders || []).find(x => String(x.noOrder || '').trim().toUpperCase() === po);
   if (!o) {
     return showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ditemukan di database.`);
+  }
+
+  // Blokir jika orderan sudah CANCEL / DIBATALKAN (Kolom AK tab ORDER / Kolom P tab TAGIHAN)
+  if (o.isCancel || String(o.status || '').toUpperCase().includes('CANCEL') || String(o.status || '').toUpperCase().includes('BATAL')) {
+    return showWarnModal('ORDER DIBATALKAN', `NOMOR ORDER / PO "${po}" sudah berstatus CANCEL (dibatalkan) dan tidak dapat diakses atau diedit.`);
   }
 
   document.getElementById('cs-nomor-order').value = o.noOrder || po;
