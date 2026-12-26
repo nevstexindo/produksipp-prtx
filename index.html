@@ -2277,95 +2277,58 @@ select.cs-native-hidden { display:none !important; }
   filter: grayscale(0.25);
 }
 
-    <div class="header">
-      <div class="brand">
-        <h1 id="company-title">CV. PRONTEX SURABAYA <span class="brand-grad-sub"> - Print &amp; Press Sublim</span></h1>
-        <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
-        <p id="user-greeting">Halo, Operator</p>
-      </div>
-      <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
-    </div>
+    /* Kotak Total (kiri) sejajar dengan 3 metrik (kanan) */
+.mp-hero-body {
+  display: grid !important;
+  grid-template-columns: auto 1fr !important;
+  gap: 20px !important;
+  align-items: center !important;
+  margin-top: 14px !important;
+}
 
-    <div id="tab-home" class="tab-content">
-      <div class="glass">
-        <div class="mp-header">
-          <h3>🏭 Monitoring Produksi</h3>
-          <div class="mp-header-actions">
-            <button type="button" class="mp-refresh-btn" onclick="resetAndRefreshOrders()">↻ REFRESH</button>
-            <div class="mp-cal-wrap" id="cal-wrap">
-              <button type="button" class="mp-cal-btn" id="btn-cal-label" onclick="toggleCustomCalendar(event)">📅 CALENDAR</button>
-              <div class="cal-popover" id="cal-popover">
-                <div class="cal-head">
-                  <span class="cal-title" id="cal-month-year">-</span>
-                  <div class="cal-nav">
-                    <button type="button" onclick="changeCalMonth(-1)" title="Bulan sebelumnya">▲</button>
-                    <button type="button" onclick="changeCalMonth(1)" title="Bulan berikutnya">▼</button>
-                  </div>
-                </div>
-                <div class="cal-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
-                <div class="cal-days" id="cal-days-grid"></div>
-                <div class="cal-foot">
-                  <button type="button" class="btn-cal-clear" onclick="clearCalFilter()">Hapus</button>
-                  <button type="button" class="btn-cal-today" onclick="pickCalToday()">Hari ini</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="mp-strip">
-          <div class="mp-bar-track">
-            <div class="mp-bar-seg blue" id="bar-proses" style="width:33%"></div>
-            <div class="mp-bar-seg green" id="bar-selesai" style="width:33%"></div>
-            <div class="mp-bar-seg red" id="bar-telat" style="width:34%"></div>
-          </div>
-          <div class="mp-hero-body">
-            <div class="kpi-total-box">
-              <div class="kpi-total-num" id="kpi-total-count">0</div>
-              <div class="kpi-total-sub" id="kpi-total-spec">0 M | 0 KG</div>
-            </div>
-            <div class="mp-metrics">
-              <div class="mp-metric-item blue"><span class="mp-metric-lbl">Dikerjakan</span><span class="mp-metric-val" id="kpi-proses-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-proses-detail">0  M | 0  KG</span></div>
-              <div class="mp-metric-item green"><span class="mp-metric-lbl">Selesai Bulan Ini</span><span class="mp-metric-val" id="kpi-selesai-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-selesai-detail">0  M | 0  KG</span></div>
-              <div class="mp-metric-item red"><span class="mp-metric-lbl">Terlambat</span><span class="mp-metric-val" id="kpi-telat-jml">0  Orderan</span><span class="mp-metric-sub" id="kpi-telat-detail">0  M | 0  KG</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="mp-toolbar">
-          <div class="mp-search"><span>🔍</span><input type="text" id="search-order" placeholder="Cari nama atau no. order..." oninput="renderOrderList()" /></div>
-          <div class="mp-toggle">
-            <button type="button" class="active" id="subtab-berjalan" onclick="setOrderFilter('berjalan')">IN PROGRESS</button>
-            <button type="button" id="subtab-selesai" onclick="setOrderFilter('selesai')">COMPLETED</button>
-            <button type="button" id="subtab-cancel" onclick="setOrderFilter('cancel')">CANCELED</button>
-          </div>
-          <div class="mp-view-wrap" id="mp-view-wrap">
-            <button type="button" class="mp-view-btn" id="btn-view-label" onclick="toggleViewPopover(event)">⊞ VIEW</button>
-            <div class="mp-view-popover" id="mp-view-popover">
-              <div>
-                <div class="mp-vp-lbl">MODE TAMPILAN</div>
-                <div class="mp-vp-row">
-                  <button type="button" class="mp-vp-opt active" id="vopt-list" onclick="setOrderViewMode('list')">☰ LIST</button>
-                  <button type="button" class="mp-vp-opt" id="vopt-compact" onclick="setOrderViewMode('compact')">◧ DOWN</button>
-                  <button type="button" class="mp-vp-opt" id="vopt-grid" onclick="setOrderViewMode('grid')">⊞ GRID</button>
-                </div>
-              </div>
-              <div>
-                <div class="mp-vp-lbl">FILTER TAHAP AKTIF</div>
-                <div class="mp-vp-stages">
-                  <button type="button" class="mp-vp-opt active" id="sopt-ALL" onclick="setOrderStageFilter('ALL')">SEMUA</button>
-                  <button type="button" class="mp-vp-opt" id="sopt-PRINT" onclick="setOrderStageFilter('PRINT')"><span class="mp-vp-dot print"></span>PRINT</button>
-                  <button type="button" class="mp-vp-opt" id="sopt-PRESS" onclick="setOrderStageFilter('PRESS')"><span class="mp-vp-dot press"></span>PRESS</button>
-                  <button type="button" class="mp-vp-opt" id="sopt-CUT" onclick="setOrderStageFilter('CUT')"><span class="mp-vp-dot cut"></span>CUT</button>
-                  <button type="button" class="mp-vp-opt" id="sopt-QC" onclick="setOrderStageFilter('QC')"><span class="mp-vp-dot qc"></span>QC</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div id="order-list-container" class="order-list">
-          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Memuat data order...</div>
-        </div>
-      </div>
-    </div>
+.kpi-total-box {
+  min-width: 108px !important;
+  padding: 10px 16px !important;
+  border-radius: 14px !important;
+  text-align: center !important;
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(#0b1224, #0b1224) padding-box,
+    linear-gradient(135deg, #a855f7, #38bdf8) border-box !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.14) !important;
+}
+
+.kpi-total-num {
+  font-size: 2.35rem !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  background: linear-gradient(180deg, #8b5cf6 0%, #38bdf8 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.kpi-total-sub {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  margin-top: 4px !important;
+  letter-spacing: 0.3px !important;
+  white-space: nowrap !important;
+}
+
+.mp-hero-body .mp-metrics {
+  margin-top: 0 !important;
+}
+
+@media (max-width: 720px) {
+  .mp-hero-body {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .kpi-total-box {
+    max-width: 140px !important;
+  }
+}
 
   </style>
 </head>
@@ -2478,6 +2441,15 @@ select.cs-native-hidden { display:none !important; }
         <button class="btn-logout-sidebar" onclick="handleLogout()">Keluar</button>
       </div>
     </aside>
+
+    <div class="header">
+      <div class="brand">
+        <h1 id="company-title">CV. PRONTEX SURABAYA <span class="brand-grad-sub"> - Print &amp; Press Sublim</span></h1>
+        <p class="company-address">Jl. Raya Manukan Kulon No.44, Manukan Kulon, Kec. Tandes, Surabaya, Jawa Timur 60185</p>
+        <p id="user-greeting">Halo, Operator</p>
+      </div>
+      <button class="btn-logout mobile-only-header-right" onclick="handleLogout()">Keluar</button>
+    </div>
 
     <div class="header">
       <div class="brand">
