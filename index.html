@@ -4909,46 +4909,6 @@ function lockCsOverride(reason = 'manual') {
   }
 }
 
-  // Deteksi pasti apakah CS sedang dalam mode edit (gembok terbuka)
-  const wasCsUnlocked =
-    csOverrideAllowed ||
-    !!(csPo && !csPo.readOnly) ||
-    Array.from(unlockedBtns).some(el => el.classList.contains('is-unlocked') || el.getAttribute('data-ovr-unlocked') === 'true') ||
-    !!(pendingOvrBtnEl && (!pendingOvrDivKey || pendingOvrDivKey === 'cs') && pendingOvrBtnEl.classList.contains('is-unlocked'));
-
-  csOverrideAllowed = false;
-  __lastLockReason = reason;
-
-  // Kunci kembali input Nomor Order / PO Customer Service
-  if (csPo) {
-    csPo.readOnly = true;
-    csPo.style.borderColor = '';
-    csPo.style.cursor = 'default';
-  }
-
-  if (pendingOvrBtnEl && (!pendingOvrDivKey || !(pendingOvrDivKey in divOverrideAllowed))) {
-    pendingOvrBtnEl.classList.remove('is-unlocked');
-    pendingOvrBtnEl.removeAttribute('data-ovr-unlocked');
-    pendingOvrBtnEl.textContent = '🔒';
-  }
-
-  // Tangkap semua tombol gembok CS yang terbuka
-  unlockedBtns.forEach(el => {
-    el.classList.remove('is-unlocked');
-    el.removeAttribute('data-ovr-unlocked');
-    el.textContent = '🔒';
-  });
-
-  // Reset form HANYA jika pindah tab saat gembok sedang terbuka (mode edit batal/cancel)
-  if (wasCsUnlocked && reason === 'tab-change') {
-    if (typeof resetCsForm === 'function') {
-      resetCsForm();
-    } else if (typeof resetGenericTabForm === 'function') {
-      resetGenericTabForm('cs');
-    }
-  }
-}
-
 function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
   if (!divKey) return;
   if (divKey === 'cs') {
