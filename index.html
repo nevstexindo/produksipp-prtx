@@ -1087,7 +1087,7 @@ select.cs-native-hidden { display:none !important; }
     }
     .pin-ovr-btn-ok:disabled { opacity: 0.6; cursor: wait; }
 
-    /* ===== ANIMASI PIN SALAH (GOYANG 1,5 DETIK + MERAH) ===== */
+        /* ===== ANIMASI PIN SALAH (GOYANG 1 DETIK + MERAH) ===== */
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
       10%      { transform: translateX(-8px); }
@@ -1105,7 +1105,7 @@ select.cs-native-hidden { display:none !important; }
         0 24px 60px rgba(0, 0, 0, 0.65),
         0 0 38px rgba(239, 68, 68, 0.45),
         inset 0 1px 0 rgba(254, 202, 202, 0.25) !important;
-      animation: pinShake 1.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: pinShake 1s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
     .pin-ovr-card.is-error .pin-ovr-lock-wrap {
       border-color: rgba(239, 68, 68, 0.8);
@@ -2583,7 +2583,12 @@ select.cs-native-hidden { display:none !important; }
           </div>
           <div class="grid-2">
             <div><label for="cs-no">Nomor Urut</label><input type="text" id="cs-no" readonly placeholder="1" /></div>
-            <div><label for="cs-nomor-order">NOMOR ORDER / PO</label><input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001" /></div>
+            <div>
+              <label for="cs-nomor-order">NOMOR ORDER / PO</label>
+              <input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001"
+                     onblur="if(csOverrideAllowed) loadOrderIntoCsForm(this.value)"
+                     onkeydown="if(event.key==='Enter' && csOverrideAllowed){ event.preventDefault(); loadOrderIntoCsForm(this.value); }" />
+            </div>
           </div>
           <div class="grid-2">
             <div><label for="cs-invoice">Invoice</label><input type="text" id="cs-invoice" placeholder="Masukkan Nomor Invoice" /></div>
@@ -4428,6 +4433,7 @@ ${lkpCancelStampHtml}
     }
 
     function resetCsForm(keepAlert = false) {
+      if (typeof lockCsOverride === 'function') lockCsOverride('reset-data');
       ['cs-invoice','cs-customer','cs-nama-order','cs-catatan','cs-produksi','cs-keterangan','cs-mesin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       document.getElementById('cs-waktu').value = 1;
       ['gs-produksi','gs-keterangan','gs-mesin'].forEach(id => {
@@ -4445,8 +4451,8 @@ ${lkpCancelStampHtml}
       if (!keepAlert) { const alertEl = document.getElementById('cs-alert'); if (alertEl) alertEl.className = 'alert'; }
       loadCsFormInit(); onChangeJenisProduksi();
     }
-
-    async function submitOrderCs() {
+    
+async function submitOrderCs() {
   const customer = document.getElementById('cs-customer').value.trim(), namaOrder = document.getElementById('cs-nama-order').value.trim();
   const produksi = document.getElementById('cs-produksi').value, keterangan = document.getElementById('cs-keterangan').value, jenisMesin = document.getElementById('cs-mesin').value;
   const catatan = (document.getElementById('cs-catatan')?.value || '').trim().toUpperCase();
@@ -4474,6 +4480,7 @@ ${lkpCancelStampHtml}
   try {
     const res = await callApi({
       action: 'saveOrderCs',
+      allowOverwrite: !!csOverrideAllowed,
       noUrut: document.getElementById('cs-no').value,
       nomorOrder: document.getElementById('cs-nomor-order').value,
       invoice: document.getElementById('cs-invoice').value.trim(),
@@ -4495,6 +4502,9 @@ ${lkpCancelStampHtml}
     });
     if (res.ok) {
       isSavedSuccess = true;
+      if (typeof lockCsOverride === 'function') {
+        lockCsOverride('save-success');
+      }
       if (typeof showAlert === 'function') {
         showAlert('cs-alert', res.message || 'Order baru berhasil disimpan.', true);
       }
@@ -4849,6 +4859,14 @@ function lockCsOverride(reason = 'manual') {
   csOverrideAllowed = false;
   __lastLockReason = reason;
 
+  // Kunci kembali input Nomor Order / PO Customer Service
+  const csPo = document.getElementById('cs-nomor-order');
+  if (csPo) {
+    csPo.readOnly = true;
+    csPo.style.borderColor = '';
+    csPo.style.cursor = 'default';
+  }
+
   if (pendingOvrBtnEl && (!pendingOvrDivKey || !(pendingOvrDivKey in divOverrideAllowed))) {
     pendingOvrBtnEl.classList.remove('is-unlocked');
     pendingOvrBtnEl.removeAttribute('data-ovr-unlocked');
@@ -4906,6 +4924,17 @@ function markDivOverrideUnlocked(divKey) {
   if (divKey === 'cs') {
     csOverrideAllowed = true;
     __divOverrideUnlockTs.cs = Date.now();
+
+    // Buka kunci input Nomor Order / PO Customer Service agar bisa diedit
+    const csPo = document.getElementById('cs-nomor-order');
+    if (csPo) {
+      csPo.readOnly = false;
+      csPo.style.borderColor = '#10b981';
+      csPo.style.cursor = 'text';
+      csPo.focus();
+      csPo.select();
+    }
+
     if (pendingOvrBtnEl) {
       pendingOvrBtnEl.classList.add('is-unlocked');
       pendingOvrBtnEl.setAttribute('data-ovr-unlocked', 'true');
@@ -4921,6 +4950,57 @@ function markDivOverrideUnlocked(divKey) {
     ovrBtn.classList.add('is-unlocked');
     ovrBtn.textContent = '🔓';
   }
+}
+
+function loadOrderIntoCsForm(rawPo) {
+  const po = String(rawPo || '').trim().toUpperCase();
+  if (!po) return;
+  const o = (allOrders || []).find(x => String(x.noOrder || '').trim().toUpperCase() === po);
+  if (!o) {
+    return showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ditemukan di database.`);
+  }
+
+  document.getElementById('cs-nomor-order').value = o.noOrder || po;
+  document.getElementById('cs-invoice').value = (o.invoice && o.invoice !== '-') ? o.invoice : '';
+  document.getElementById('cs-customer').value = (o.nama && o.nama !== '-') ? o.nama : '';
+  document.getElementById('cs-nama-order').value = (o.namaOrder && o.namaOrder !== '-') ? o.namaOrder : '';
+  document.getElementById('cs-catatan').value = (o.catatan && o.catatan !== '-') ? o.catatan : '';
+  document.getElementById('cs-waktu').value = o.waktuHari || 1;
+
+  if (o.produksi) {
+    pickGSelect('gs-produksi', 'cs-produksi', o.produksi, o.produksi);
+    onChangeJenisProduksi();
+  }
+  if (o.keterangan) pickGSelect('gs-keterangan', 'cs-keterangan', o.keterangan, o.keterangan);
+  if (o.mesin && o.mesin !== '-') pickGSelect('gs-mesin', 'cs-mesin', o.mesin, o.mesin);
+
+  // Isi Kertas
+  if (o.kertas && o.kertas !== '-') {
+    const matchKertas = csMasterKertas.find(k => `${k.kode} / ${k.nama}`.toUpperCase().includes(String(o.kertas).toUpperCase()) || String(o.kertas).toUpperCase().includes(k.nama.toUpperCase()));
+    const panjang = parseFloat(o.panjang || 0) || 0;
+    const hargaSatuan = panjang > 0 ? Math.round((Number(o.hargaKertas) || 0) / panjang) : (matchKertas?.harga || 0);
+    csSelectedKertas = matchKertas
+      ? { ...matchKertas, label: `${matchKertas.kode} / ${matchKertas.nama}`, harga: hargaSatuan, panjang }
+      : { kode: '-', nama: o.kertas, label: o.kertas, harga: hargaSatuan, panjang };
+    renderSelectedKertasList();
+  }
+
+  // Isi Kain
+  csSelectedKain = [];
+  if (Array.isArray(o.kainList)) {
+    o.kainList.forEach(k => {
+      const matchKain = csMasterKain.find(mk => String(mk.nama).toUpperCase() === String(k.nama || '').toUpperCase());
+      const berat = parseFloat(k.berat || 0) || 0;
+      const hargaSatuan = berat > 0 ? Math.round((Number(k.harga) || 0) / berat) : (matchKain?.harga || 0);
+      csSelectedKain.push(matchKain
+        ? { ...matchKain, harga: isKainCustomer(matchKain) ? 0 : hargaSatuan, berat }
+        : { kode: '-', nama: k.nama || '-', harga: hargaSatuan, berat });
+    });
+    renderCsKainDropdown();
+    renderSelectedKainList();
+  }
+
+  recalcCsSummary();
 }
 
 function isOverrideRoleAllowed() {
@@ -4960,7 +5040,7 @@ function toggleDivOverride(divKey, btnEl) {
 window.addEventListener('pagehide', () => lockAllDivOverrides('app-close'));
 window.addEventListener('beforeunload', () => lockAllDivOverrides('app-close'));
 
-    let isVerifyingPinOvr = false;
+let isVerifyingPinOvr = false;
 let pinOvrErrorTimer = null;
 
 function clearPinBoxesAndFocus() {
@@ -5053,7 +5133,7 @@ function triggerPinError() {
   }, 1000);
 }
 
-    let cachedMasterPinOvr = ''; // Cache PIN lokal agar verifikasi berikutnya 0 ms
+let cachedMasterPinOvr = localStorage.getItem('prtx_master_pin_ovr') || ''; // Cache PIN lokal permanen agar verifikasi berikutnya 0 ms
 
 async function submitPinOverride() {
   // Ambil 9 digit PIN dari kotak input pin-b0 sampai pin-b8
@@ -5087,8 +5167,9 @@ async function submitPinOverride() {
   if (cachedMasterPinOvr) {
     if (pin === cachedMasterPinOvr && (targetDivKey || isCancelMode)) {
       unlockSuccess();
+      isVerifyingPinOvr = false;
     } else {
-      triggerPinError();
+      triggerPinError(); // isVerifyingPinOvr dilepas otomatis setelah 1000ms
     }
     return;
   }
@@ -5100,8 +5181,10 @@ async function submitPinOverride() {
       pin: pin
     });
     if (res && res.ok && (targetDivKey || isCancelMode)) {
-      cachedMasterPinOvr = pin; // Simpan ke cache lokal agar seterusnya 0 ms
+      cachedMasterPinOvr = pin; // Simpan ke cache lokal
+      try { localStorage.setItem('prtx_master_pin_ovr', pin); } catch (e) {} // Simpan permanen di browser agar seterusnya 0 ms
       unlockSuccess();
+      isVerifyingPinOvr = false;
     } else {
       triggerPinError();
     }
@@ -5109,23 +5192,6 @@ async function submitPinOverride() {
     triggerPinError();
   }
 }
-
-// Event listener kotak PIN: begitu karakter ke-9 (pin-b8) diketik, langsung verifikasi 0 ms tanpa delay
-[0, 1, 2, 3, 4, 5, 6, 7, 8].forEach(i => {
-  const el = document.getElementById('pin-b' + i);
-  if (!el) return;
-  el.addEventListener('input', () => {
-    const val = (el.value || '').trim().toUpperCase();
-    el.value = val ? val.slice(-1) : '';
-    if (el.value) {
-      if (i < 8) {
-        document.getElementById('pin-b' + (i + 1))?.focus();
-      } else {
-        submitPinOverride();
-      }
-    }
-  });
-});
 
     // ===== 2. HAK AKSES TAB DARI KOLOM F (ACCESSS) =====
     const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
@@ -6235,7 +6301,7 @@ function closeKaryawanDetailModal() {
         });
         showAlert('pr-alert', res?.message || 'Tersimpan', !!res?.ok);
         if (res?.ok) {
-          if (typeof lockDivOverride === 'function') lockDivOverride('print', false);
+          if (typeof lockDivOverride === 'function') lockDivOverride('print', false, 'save-success');
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
           setTimeout(() => {
             if (typeof resetActiveDivTabWithStagger === 'function') {
@@ -6274,7 +6340,7 @@ function closeKaryawanDetailModal() {
         });
         showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
         if (res?.ok) {
-          if (typeof lockDivOverride === 'function') lockDivOverride('press', false);
+          if (typeof lockDivOverride === 'function') lockDivOverride('press', false, 'save-success');
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
           setTimeout(() => {
             if (typeof resetActiveDivTabWithStagger === 'function') {
@@ -6307,7 +6373,7 @@ function closeKaryawanDetailModal() {
         });
         showAlert('ct-alert', res?.message || 'Tersimpan', !!res?.ok);
         if (res?.ok) {
-          if (typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
+          if (typeof lockDivOverride === 'function') lockDivOverride('cutting', false, 'save-success');
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
           setTimeout(() => {
             if (typeof resetActiveDivTabWithStagger === 'function') {
@@ -6344,7 +6410,7 @@ function closeKaryawanDetailModal() {
         });
         showAlert('qc-alert', res?.message || 'Tersimpan', !!res?.ok);
         if (res?.ok) {
-          if (typeof lockDivOverride === 'function') lockDivOverride('qc', false);
+          if (typeof lockDivOverride === 'function') lockDivOverride('qc', false, 'save-success');
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
           setTimeout(() => {
             if (typeof resetActiveDivTabWithStagger === 'function') {
