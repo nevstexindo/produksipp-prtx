@@ -6177,11 +6177,13 @@ function playDivStagger(panelIdOrEl) {
       if (btnEl) { btnEl.classList.remove('is-spinning'); void btnEl.offsetWidth; btnEl.classList.add('is-spinning'); setTimeout(() => btnEl.classList.remove('is-spinning'), 600); }
       if (divKey === 'accountant' && typeof resetDivAccountant === 'function') {
         resetDivAccountant();
+        const accCsEl = document.getElementById('acc-cs');
+        if (accCsEl) accCsEl.value = '';
         if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
         return;
       }
       panel.querySelectorAll('input').forEach(el => {
-        if (el.id === 'pr-operator' || el.id === 'acc-cs') return;
+        if (el.id === 'pr-operator') return;
         if (el.type === 'radio') el.checked = (el.value === 'LOLOS');
         else if (el.type === 'checkbox') el.checked = false;
         else el.value = '';
@@ -6257,8 +6259,11 @@ function syncPanelLockByPo(panelId, poInputId) {
 
   const isLocked = poInput.value.trim() === '';
 
+  // Pastikan class po-lock-disabled tidak menempel di panel utama
+  panel.classList.remove('po-lock-disabled');
+
   const fields = panel.querySelectorAll(
-    'input, select, textarea, button, .cs-select-trigger, .custom-select-trigger, .opt-btn, .qc-opt-btn'
+    'input, select, textarea, button, .cs-select-trigger, .custom-select-trigger, .opt-btn, .qc-opt-btn, .custom-file-box'
   );
 
   fields.forEach(el => {
@@ -6277,41 +6282,12 @@ function syncPanelLockByPo(panelId, poInputId) {
     }
     el.classList.toggle('po-lock-disabled', isLocked);
 
-    // 4. Jika input file (upload foto), ikut kunci & redupkan pembungkusnya
-    if (el.type === 'file' && el.parentElement) {
+    // 4. Jika input file (upload foto), hanya redupkan pembungkusnya BUKAN panel utamanya
+    if (el.type === 'file' && el.parentElement && el.parentElement !== panel && !el.parentElement.classList.contains('div-panel')) {
       el.parentElement.classList.toggle('po-lock-disabled', isLocked);
     }
   });
 }
-
-/**
- * Daftar semua panel divisi yang ikut aturan kunci otomatis.
- * Sesuaikan ID jika ada yang berbeda di HTML Anda.
- */
-const PO_LOCK_CONFIG = [
-  { panelId: 'div-panel-accountant', poInputId: 'acc-po' },
-  { panelId: 'div-panel-print',      poInputId: 'pr-po' },
-  { panelId: 'div-panel-press',      poInputId: 'hs-po' },
-  { panelId: 'div-panel-cutting',    poInputId: 'ct-po' },
-  { panelId: 'div-panel-qc',         poInputId: 'qc-po' },
-  { panelId: 'div-panel-dtf',        poInputId: 'dtf-po' }
-];
-
-function syncAllDivisionLocks() {
-  PO_LOCK_CONFIG.forEach(cfg => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
-}
-
-// Jalankan otomatis saat halaman selesai dimuat & setiap kali user mengetik/ubah PO
-document.addEventListener('DOMContentLoaded', () => {
-  syncAllDivisionLocks();
-  PO_LOCK_CONFIG.forEach(cfg => {
-    const poEl = document.getElementById(cfg.poInputId);
-    if (!poEl) return;
-    ['input', 'change', 'blur'].forEach(evt => {
-      poEl.addEventListener(evt, () => syncPanelLockByPo(cfg.panelId, cfg.poInputId));
-    });
-  });
-});
 
   </script>
 
