@@ -4516,7 +4516,8 @@ ${lkpCancelStampHtml}
         const totalDibayar = Number(o.dpNominal || 0);
         const statusBayar  = String(o.statusBayar || 'BELUM LUNAS').toUpperCase().trim();
         const statusAmbil  = String(o.statusAmbil || 'BELUM DIAMBIL').toUpperCase().trim();
-        const isLockedDone = (statusBayar === 'LUNAS' && (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL'));
+        const isLunas      = (statusBayar === 'LUNAS') || (totalTagihan > 0 && totalDibayar >= totalTagihan);
+        const isLockedDone = (isLunas && (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL'));
 
         setVal('acc-cs', o.admin && o.admin !== '-' ? o.admin : '');
         setVal('acc-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
@@ -4529,9 +4530,14 @@ ${lkpCancelStampHtml}
         const mtEl   = document.getElementById('acc-metode');
         const btnAcc = document.getElementById('btn-save-acc');
 
-        if (sb) { sb.value = (statusBayar === 'DP' || statusBayar === 'LUNAS') ? statusBayar : 'BELUM LUNAS'; syncCustomDropdown(sb); }
+        if (sb) { sb.value = isLunas ? 'LUNAS' : (statusBayar === 'DP' ? 'DP' : 'BELUM LUNAS'); syncCustomDropdown(sb); }
         if (sa) { sa.value = (statusAmbil === 'SUDAH DIAMBIL' || statusAmbil === 'DIAMBIL') ? 'SUDAH DIAMBIL' : 'BELUM DIAMBIL'; syncCustomDropdown(sa); }
-        if (dpEl) dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
+        if (dpEl) {
+          dpEl.value = ''; // Kosongkan agar admin menginput DP baru (diakumulasi di backend)
+          dpEl.placeholder = totalDibayar > 0
+            ? `DP masuk: ${fmtRp(totalDibayar)} (input tambah)`
+            : '0';
+        }
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
 
         const box = document.getElementById('acc-detail-box');
@@ -4571,14 +4577,25 @@ ${lkpCancelStampHtml}
         const totalEl = document.getElementById('acc-total-val');
         if (totalEl) totalEl.textContent = fmtRp(totalTagihan);
 
-        // Sinkronkan kunci PO dulu, lalu kunci permanen jika sudah LUNAS & SUDAH DIAMBIL
+        // Sinkronkan kunci PO dulu, lalu terapkan aturan kunci LUNAS / SELESAI
         if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
         if (isLockedDone) {
           [inv, sb, mtEl, dpEl, sa].forEach(el => {
             if (el) { el.disabled = true; el.classList.add('po-lock-disabled'); }
           });
           if (btnAcc) btnAcc.disabled = true;
-          showWarnModal('ORDER SELESAI', `PO "${po}" sudah LUNAS & SUDAH DIAMBIL. Data tidak bisa diubah lagi.`);
+          const tglAmbil = o.waktuAmbil && o.waktuAmbil !== '-' ? o.waktuAmbil : '-';
+          showWarnModal(
+            'ORDERAN SELESAI',
+            `NOMOR ORDER ${po} SUDAH LUNAS DAN SUDAH DIAMBIL PADA ${tglAmbil}`
+          );
+        } else if (isLunas) {
+          // Sudah LUNAS / lebih bayar: kunci dropdown Status Bayar, Metode Bayar & DP; biarkan Status Pengambilan aktif
+          [sb, mtEl, dpEl].forEach(el => {
+            if (el) { el.disabled = true; el.classList.add('po-lock-disabled'); }
+          });
+          if (sa) { sa.disabled = false; sa.classList.remove('po-lock-disabled'); }
+          if (btnAcc) btnAcc.disabled = false;
         } else {
           if (btnAcc) btnAcc.disabled = false;
         }
