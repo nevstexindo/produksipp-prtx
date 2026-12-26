@@ -4872,7 +4872,9 @@ function lockCsOverride(reason = 'manual') {
     pendingOvrBtnEl.removeAttribute('data-ovr-unlocked');
     pendingOvrBtnEl.textContent = '🔒';
   }
-  document.querySelectorAll('[data-cs-override="true"], .cs-ovr-btn.is-unlocked').forEach(el => {
+
+  // Tangkap semua tombol gembok CS yang terbuka (termasuk data-ovr-unlocked="true")
+  document.querySelectorAll('#btn-ovr-cs, [data-cs-override="true"], .cs-ovr-btn.is-unlocked, [data-ovr-unlocked="true"]').forEach(el => {
     el.classList.remove('is-unlocked');
     el.removeAttribute('data-ovr-unlocked');
     el.textContent = '🔒';
