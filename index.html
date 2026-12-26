@@ -3458,7 +3458,6 @@ function handleLogout() {
 
     async function executeCancelOrder(noOrder) {
       if (!noOrder) return;
-      if (!confirm(`Yakin ingin membatalkan (CANCEL) order ${noOrder}?`)) return;
 
       try {
         const data = await callApi({
