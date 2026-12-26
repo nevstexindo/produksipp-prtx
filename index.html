@@ -4715,10 +4715,11 @@ ${lkpCancelStampHtml}
     }
 
     async function submitPinOverride() {
-      const pin = [0, 1, 2, 3, 4, 5]
+      // Ambil 9 digit PIN dari kotak input pin-b0 sampai pin-b8
+      const pin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
         .map(i => (document.getElementById('pin-b' + i)?.value || '').trim().toUpperCase())
         .join('');
-      if (pin.length < 6 || isVerifyingPinOvr) return;
+      if (pin.length < 9 || isVerifyingPinOvr) return;
 
       isVerifyingPinOvr = true;
       const targetDivKey = pendingOvrDivKey;
@@ -4741,35 +4742,21 @@ ${lkpCancelStampHtml}
         closePinOverrideModal();
       };
 
-      // 1. Cek INSTAN (0 ms) dari cache lokal browser — sama seperti pencarian Nomor PO
-      const localPin = cachedUserPin || String(currentUser?.pin || currentUser?.pinPassword || '')
-        .replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      if (localPin && localPin.length === 6) {
-        if (pin === localPin && (targetDivKey || isCancelMode)) {
-          unlockSuccess();
-        } else {
-          triggerPinError();
-        }
-        return;
-      }
-
-      // 2. Cadangan hanya jika cache benar-benar belum sempat termuat
+      // Verifikasi langsung ke server (Kode.gs) menggunakan Master PIN 9 digit
       try {
         const res = await callApi({
           action: 'verifyOverridePin',
-          idKaryawan: currentUser?.username || currentUser?.idKaryawan || '',
-          namaUser: currentUser?.nama || '',
           pin: pin
         });
-        if (res.ok && (targetDivKey || isCancelMode)) {
-          cachedUserPin = pin;
-          if (currentUser) currentUser.pin = pin;
+        if (res && res.ok && (targetDivKey || isCancelMode)) {
           unlockSuccess();
         } else {
           triggerPinError();
         }
       } catch (e) {
         triggerPinError();
+      } finally {
+        isVerifyingPinOvr = false;
       }
     }
 
