@@ -3381,7 +3381,7 @@ function handleLogout() {
 
       const q = (document.getElementById('search-order')?.value || '').toLowerCase().trim();
       const dateFiltered = selectedFilterDate ? allOrders.filter(o => normalizeDateToYMD(o.deadline || o.DEADLINE) === selectedFilterDate) : allOrders;
-      updateKpiDisplay(dateFiltered);
+      updateKpiDisplay(dateFiltered.filter(o => !o.isCancel));
 
       const getOrderStageInfo = (o) => {
         const prodType = String(o.produksi || '').toUpperCase().replace(/[^A-Z]/g, '');
