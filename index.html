@@ -2192,20 +2192,31 @@ select.cs-native-hidden { display:none !important; }
   pointer-events: none;
 }
 
-.order-list.view-compact .ord-v2:hover .ord-v2-po,
-.order-list.view-compact .ord-v2:hover .ord-v2-specs-row,
-.order-list.view-compact .ord-v2:hover .stepper {
-  max-height: 220px;
+.order-list.view-compact .ord-v2:hover .ord-v2-po {
+  max-height: 40px;
   opacity: 1;
-  margin-top: 8px;
+  margin-top: 4px;
   pointer-events: auto;
   overflow: visible;
 }
 
 /* Beri jarak ekstra di bawah baris specs/pay-badge agar tidak kepotong stepper */
 .order-list.view-compact .ord-v2:hover .ord-v2-specs-row {
-  margin-bottom: 10px;
+  max-height: 120px;
+  opacity: 1;
+  margin-top: 10px;
+  margin-bottom: 12px;
   align-items: flex-end;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.order-list.view-compact .ord-v2:hover .stepper {
+  max-height: 60px;
+  opacity: 1;
+  margin-top: 6px;
+  pointer-events: auto;
+  overflow: visible;
 }
 
 .order-list.view-compact .ord-v2:hover .ord-cancel-stamp {
