@@ -4857,6 +4857,7 @@ function formatAccDpInput(el) {
     window.addEventListener('beforeunload', () => lockAllDivOverrides('app-close'));
 
     let isVerifyingPinOvr = false;
+let pinOvrErrorTimer = null;
 
 function clearPinBoxesAndFocus() {
   for (let i = 0; i < 9; i++) {
@@ -4867,78 +4868,85 @@ function clearPinBoxesAndFocus() {
   if (firstBox) firstBox.focus();
 }
 
-    function openPinOverrideModal() {
-      const modal = document.getElementById('pin-ovr-modal');
-      const card = document.getElementById('pin-ovr-card');
-      const err = document.getElementById('pin-ovr-err');
-      isVerifyingPinOvr = false;
-      if (card) card.classList.remove('is-error');
-      if (err) err.textContent = '';
+function openPinOverrideModal() {
+  const modal = document.getElementById('pin-ovr-modal');
+  const card = document.getElementById('pin-ovr-card');
+  const err = document.getElementById('pin-ovr-err');
+  clearTimeout(pinOvrErrorTimer);
+  isVerifyingPinOvr = false;
+  if (card) card.classList.remove('is-error');
+  if (err) err.textContent = '';
 
-      for (let i = 0; i < 9; i++) {
-        const el = document.getElementById('pin-b' + i);
-        if (!el) continue;
-        el.value = '';
-        el.oninput = () => {
-          // Bebas huruf besar & angka di semua 9 kotak
-          el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  for (let i = 0; i < 9; i++) {
+    const el = document.getElementById('pin-b' + i);
+    if (!el) continue;
+    el.value = '';
+    el.oninput = () => {
+      // Bebas huruf besar & angka di semua 9 kotak
+      el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-          // Normalkan warna merah saat user mulai mengetik ulang
-          if (card?.classList.contains('is-error')) {
-            card.classList.remove('is-error');
-            if (err) err.textContent = '';
-          }
-
-          if (el.value && i < 8) {
-            document.getElementById('pin-b' + (i + 1))?.focus();
-          }
-
-          // Otomatis cek PIN begitu kotak ke-9 terisi
-          const fullPin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-            .map(k => (document.getElementById('pin-b' + k)?.value || '').trim())
-            .join('');
-          if (fullPin.length === 9 && !isVerifyingPinOvr) {
-            submitPinOverride();
-          }
-        };
-        el.onkeydown = (e) => {
-          if (e.key === 'Backspace' && !el.value && i > 0) {
-            document.getElementById('pin-b' + (i - 1))?.focus();
-          } else if (e.key === 'Enter') {
-            submitPinOverride();
-          }
-        };
-      }
-      modal?.classList.add('show');
-      setTimeout(() => document.getElementById('pin-b0')?.focus(), 80);
-    }
-
-    function closePinOverrideModal() {
-      document.getElementById('pin-ovr-modal')?.classList.remove('show');
-      document.getElementById('pin-ovr-card')?.classList.remove('is-error');
-      isVerifyingPinOvr = false;
-      pendingOvrDivKey = null;
-      pendingOvrBtnEl = null;
-    }
-
-    function triggerPinError() {
-      const card = document.getElementById('pin-ovr-card');
-      const errEl = document.getElementById('pin-ovr-err');
-      if (card) {
+      // Normalkan warna merah & lepas kunci saat user mulai mengetik ulang
+      if (card?.classList.contains('is-error')) {
+        clearTimeout(pinOvrErrorTimer);
         card.classList.remove('is-error');
-        void card.offsetWidth;
-        card.classList.add('is-error');
-      }
-      if (errEl) errEl.textContent = 'PIN SALAH';
-
-      // Setelah shake selesai (1500ms): kosongkan kotak & kembalikan warna ke awal
-      setTimeout(() => {
-        clearPinBoxesAndFocus();
-        if (card) card.classList.remove('is-error');
-        if (errEl) errEl.textContent = '';
+        if (err) err.textContent = '';
         isVerifyingPinOvr = false;
-      }, 1500);
-    }
+      }
+
+      if (el.value && i < 8) {
+        document.getElementById('pin-b' + (i + 1))?.focus();
+      }
+
+      // Otomatis cek PIN begitu kotak ke-9 terisi
+      const fullPin = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        .map(k => (document.getElementById('pin-b' + k)?.value || '').trim())
+        .join('');
+      if (fullPin.length === 9 && !isVerifyingPinOvr) {
+        submitPinOverride();
+      }
+    };
+    el.onkeydown = (e) => {
+      if (e.key === 'Backspace' && !el.value && i > 0) {
+        document.getElementById('pin-b' + (i - 1))?.focus();
+      } else if (e.key === 'Enter' && !isVerifyingPinOvr) {
+        submitPinOverride();
+      }
+    };
+  }
+
+  modal?.classList.add('show');
+  requestAnimationFrame(() => document.getElementById('pin-b0')?.focus());
+}
+
+function closePinOverrideModal() {
+  clearTimeout(pinOvrErrorTimer);
+  document.getElementById('pin-ovr-modal')?.classList.remove('show');
+  document.getElementById('pin-ovr-card')?.classList.remove('is-error');
+  isVerifyingPinOvr = false;
+  pendingOvrDivKey = null;
+  pendingOvrBtnEl = null;
+}
+
+function triggerPinError() {
+  const card = document.getElementById('pin-ovr-card');
+  const errEl = document.getElementById('pin-ovr-err');
+  clearTimeout(pinOvrErrorTimer);
+
+  if (card) {
+    card.classList.remove('is-error');
+    void card.offsetWidth;
+    card.classList.add('is-error');
+  }
+  if (errEl) errEl.textContent = 'PIN SALAH';
+
+  // Setelah shake selesai (1000ms): kosongkan kotak & kembalikan warna ke awal
+  pinOvrErrorTimer = setTimeout(() => {
+    clearPinBoxesAndFocus();
+    if (card) card.classList.remove('is-error');
+    if (errEl) errEl.textContent = '';
+    isVerifyingPinOvr = false;
+  }, 1000);
+}
 
     let cachedMasterPinOvr = ''; // Cache PIN lokal agar verifikasi berikutnya 0 ms
 
