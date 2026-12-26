@@ -304,81 +304,31 @@ body.login-busy * {
 .cal-foot .btn-cal-today { color:#67e8f9; }
 .cal-foot .btn-cal-today:hover { background:rgba(6,182,212,0.15); }
 
-    /* KPI & ORDER LIST */
-    .mp-strip { background:rgba(9,14,34,0.65); border:1px solid rgba(148,163,184,0.18); border-radius:16px; padding:14px 16px; margin-bottom:14px; }
-    .mp-bar-track { display:flex; height:8px; width:100%; border-radius:999px; overflow:hidden; background:rgba(148,163,184,0.14); margin-bottom:12px; }
-    .mp-bar-seg { height:100%; transition:width 0.5s ease; }
-    .mp-bar-seg.blue { background:linear-gradient(90deg,#3b82f6,#06b6d4); }
-    .mp-bar-seg.green { background:linear-gradient(90deg,#10b981,#34d399); }
-    .mp-bar-seg.red { background:linear-gradient(90deg,#ef4444,#f87171); }
-    .mp-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    .mp-metric-item { display:flex; flex-direction:column; gap:2px; padding-left:10px; border-left:2px solid transparent; }
-    .mp-metric-item.blue { border-left-color:#38bdf8; }
-    .mp-metric-item.green { border-left-color:#34d399; }
-    .mp-metric-item.red { border-left-color:#f87171; }
-    .mp-metric-lbl { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.6px; }
-    .mp-metric-val { font-size:1.02rem; font-weight:800; color:#f8fafc; }
-    .mp-metric-sub { font-size:0.68rem; opacity:0.85; }
-    .mp-metric-item.blue .mp-metric-sub { color:#7dd3fc; }
-    .mp-metric-item.green .mp-metric-sub { color:#6ee7b7; }
-    .mp-metric-item.red .mp-metric-sub { color:#fca5a5; }
-    .mp-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:nowrap; }
-    .mp-search { flex:1; min-width:140px; position:relative; }
-    .mp-search input { width:100%; padding:9px 14px 9px 34px; border-radius:12px; font-size:0.84rem; background:rgba(9,14,34,0.65); }
-    .mp-search span { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:0.82rem; opacity:0.65; pointer-events:none; }
-    .mp-toggle { display:inline-flex; flex-shrink:0; background:rgba(9,14,34,0.72); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:3px; }
-    .mp-toggle button { background:transparent; border:none; color:var(--text-muted); font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:9px; cursor:pointer; transition:0.22s; white-space:nowrap; }
-    .mp-toggle button.active { background:linear-gradient(135deg,rgba(124,58,237,0.7),rgba(6,182,212,0.55)); color:#fff; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
-    .mp-view-wrap { position:relative; flex-shrink:0; }
-    .mp-view-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:12px; border:1px solid rgba(148,163,184,0.24); background:rgba(9,14,34,0.72); color:#e2e8f0; font-size:0.74rem; font-weight:700; letter-spacing:0.4px; cursor:pointer; transition:all 0.2s ease; white-space:nowrap; }
-    .mp-view-btn:hover, .mp-view-btn.active { border-color:#38bdf8; color:#7dd3fc; box-shadow:0 0 12px rgba(56,189,248,0.25); }
-    .mp-view-popover { position:absolute; top:calc(100% + 8px); right:0; width:260px; background:#0f172a; border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:12px; box-shadow:0 16px 36px rgba(0,0,0,0.55); z-index:60; display:none; flex-direction:column; gap:10px; }
-    .mp-view-popover.show { display:flex; }
-    .mp-vp-lbl { font-size:0.62rem; font-weight:800; color:#94a3b8; letter-spacing:0.7px; margin-bottom:5px; }
-    .mp-vp-row { display:flex; gap:5px; flex-wrap:nowrap; }
-    .mp-vp-row .mp-vp-opt { flex:1; white-space:nowrap; }
-    .mp-vp-stages { display:flex; flex-wrap:wrap; gap:5px; }
-    .mp-vp-opt { padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); background:rgba(30,41,59,0.75); color:#cbd5e1; font-size:0.66rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:all 0.15s ease; white-space:nowrap; }
-    .mp-vp-opt:hover { border-color:rgba(148,163,184,0.55); color:#fff; }
-    .mp-vp-opt.active { background:linear-gradient(90deg,rgba(168,85,247,0.35),rgba(56,189,248,0.35)); border-color:#38bdf8; color:#fff; }
-    .mp-vp-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-    .mp-vp-dot.print { background:#38bdf8; }
-    .mp-vp-dot.press { background:#34d399; }
-    .mp-vp-dot.cut { background:#c084fc; }
-    .mp-vp-dot.qc { background:#f472b6; }
-    .order-list { display:flex; flex-direction:column; gap:10px; max-height:68vh; min-height:360px; overflow-y:auto; padding-right:4px; }
-    .order-list.view-grid { display:grid !important; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
-    .order-list.view-compact .ord-v2 { padding:10px 14px !important; gap:0 !important; transition:transform 0.16s ease,border-color 0.2s ease,box-shadow 0.2s ease,padding 0.22s ease; }
-    .order-list.view-compact .ord-v2:hover { padding:12px 14px !important; transform:translateY(-2px); border-color:rgba(103,232,249,0.55); box-shadow:0 8px 24px rgba(6,182,212,0.18); }
-    .order-list.view-compact .ord-v2-name { font-size:0.86rem !important; }
-    .order-list.view-compact .ord-v2-po,
-    .order-list.view-compact .ord-v2-specs-row { max-height:0; opacity:0; overflow:hidden; margin-top:0 !important; transition:max-height 0.26s ease,opacity 0.22s ease,margin-top 0.22s ease; }
-    .order-list.view-compact .ord-v2:hover .ord-v2-po { max-height:28px; opacity:1; margin-top:4px !important; }
-    .order-list.view-compact .ord-v2:hover .ord-v2-specs-row { max-height:60px; opacity:1; margin-top:8px !important; }
-    .order-list.view-compact .stepper { display:none !important; }
-    .ord-compact-dl { display:none; }
-    .order-list.view-compact .ord-compact-dl { display:inline-flex; align-items:center; gap:6px; margin-left:6px; font-size:0.78rem; font-weight:700; color:#f87171; opacity:1; max-width:220px; transform:translateY(0); overflow:hidden; white-space:nowrap; transition:opacity 0.18s ease,transform 0.24s ease,max-width 0.22s ease; }
-    .order-list.view-compact .ord-compact-dl .dl-sep { color:#64748b; font-weight:600; }
-    .order-list.view-compact .ord-v2:hover .ord-compact-dl { opacity:0; transform:translateY(14px); max-width:0; margin-left:0; }
-    .ord-stage-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.62rem; font-weight:800; letter-spacing:0.3px; margin-left:6px; }
-    .ord-stage-pill.print { background:rgba(14,165,233,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
-    .ord-stage-pill.press { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(52,211,153,0.45); }
-    .ord-stage-pill.cut { background:rgba(168,85,247,0.18); color:#d8b4fe; border:1px solid rgba(192,132,252,0.45); }
-    .ord-stage-pill.qc { background:rgba(236,72,153,0.18); color:#f9a8d4; border:1px solid rgba(244,114,182,0.45); }
-    .ord-v2 { position:relative; background:rgba(9,14,34,0.52); border:1px solid rgba(148,163,184,0.16); border-left:4px solid #38bdf8; border-radius:12px; padding:13px 14px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:transform 0.16s ease,border-color 0.2s ease,box-shadow 0.2s ease; }
-    .ord-v2:hover { transform:translateY(-2px); border-color:rgba(103,232,249,0.55); box-shadow:0 8px 24px rgba(6,182,212,0.18); }
-    .ord-v2.done { border-left-color:#34d399; }
-    .ord-v2.late { border-left-color:#ef4444; background:rgba(127,29,29,0.16); }
-    .ord-v2-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-    .ord-v2-name { font-size:0.92rem; font-weight:700; color:#f8fafc; }
-    .ord-v2-po { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
-    .ord-v2-badge { font-size:0.66rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; letter-spacing:0.4px; }
-    .ord-v2-badge.proc { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); }
-    .ord-v2-badge.done { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4); }
-    .ord-v2-badge.late { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); }
-    .ord-v2-specs { display:flex; flex-wrap:wrap; gap:12px; font-size:0.75rem; color:#cbd5e1; }
-    .ord-v2-specs strong { color:#67e8f9; font-weight:600; }
-    .ord-v2.late .ord-v2-dl { color:#fca5a5; font-weight:600; }
+ /* KPI & ORDER LIST */
+.mp-strip { background:rgba(9,14,34,0.65); border:1px solid rgba(148,163,184,0.18); border-radius:16px; padding:14px 16px; margin-bottom:14px; }
+.mp-bar-track { display:flex; height:8px; width:100%; border-radius:999px; overflow:hidden; background:rgba(148,163,184,0.14); margin-bottom:12px; }
+.mp-bar-seg { height:100%; transition:width 0.5s ease; }
+.mp-bar-seg.blue { background:linear-gradient(90deg,#3b82f6,#06b6d4); }
+.mp-bar-seg.green { background:linear-gradient(90deg,#10b981,#34d399); }
+.mp-bar-seg.red { background:linear-gradient(90deg,#ef4444,#f87171); }
+.mp-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.mp-metric-item { display:flex; flex-direction:column; gap:2px; padding-left:10px; border-left:2px solid transparent; }
+.mp-metric-item.blue { border-left-color:#38bdf8; }
+.mp-metric-item.green { border-left-color:#34d399; }
+.mp-metric-item.red { border-left-color:#f87171; }
+.mp-metric-lbl { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.6px; }
+.mp-metric-val { font-size:1.02rem; font-weight:800; color:#f8fafc; }
+.mp-metric-sub { font-size:0.68rem; opacity:0.85; }
+.mp-metric-item.blue .mp-metric-sub { color:#7dd3fc; }
+.mp-metric-item.green .mp-metric-sub { color:#6ee7b7; }
+.mp-metric-item.red .mp-metric-sub { color:#fca5a5; }
+.mp-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:nowrap; }
+.mp-search { flex:1; min-width:140px; position:relative; }
+.mp-search input { width:100%; padding:9px 14px 9px 34px; border-radius:12px; font-size:0.84rem; background:rgba(9,14,34,0.65); }
+.mp-search span { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:0.82rem; opacity:0.65; pointer-events:none; }
+.mp-toggle { display:inline-flex; flex-shrink:0; background:rgba(9,14,34,0.72); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:3px; }
+.mp-toggle button { background:transparent; border:none; color:var(--text-muted); font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:9px; cursor:pointer; transition:0.22s; white-space:nowrap; }
+.mp-toggle button.active { background:linear-gradient(135deg,rgba(124,58,237,0.7),rgba(6,182,212,0.55)); color:#fff; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
 
     /* STEPPER */
     .stepper { display:flex; align-items:center; margin-top:2px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.18); }
@@ -1915,23 +1865,6 @@ select.cs-native-hidden { display:none !important; }
   text-align: center;
 }
 
-.lkp-stamp {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  transform: rotate(-10deg) scale(1);
-  border: 2px solid currentColor;
-  opacity: 0.9;
-  pointer-events: none;
-  animation: lkpStampIn 0.35s cubic-bezier(0.22, 1.4, 0.36, 1) both;
-}
-
 .lkp-stamp.aman {
   color: #16a34a;
   background: rgba(22, 163, 74, 0.1);
@@ -1965,74 +1898,89 @@ select.cs-native-hidden { display:none !important; }
 }
 
     /* === TOMBOL VIEW & FILTER POPOVER === */
-.mp-view-wrap { position: relative; flex-shrink: 0; }
+.mp-view-wrap { position:relative; flex-shrink:0; }
 .mp-view-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 13px; border-radius: 999px;
-  border: 1px solid rgba(148,163,184,0.28);
-  background: rgba(15,23,42,0.72); color: #e2e8f0;
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px;
-  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 13px; border-radius:999px;
+  border:1px solid rgba(148,163,184,0.28);
+  background:rgba(15,23,42,0.72); color:#e2e8f0;
+  font-size:0.72rem; font-weight:800; letter-spacing:0.4px;
+  cursor:pointer; transition:all 0.2s ease; white-space:nowrap;
 }
 .mp-view-btn:hover, .mp-view-btn.active {
-  border-color: #38bdf8; color: #7dd3fc;
-  box-shadow: 0 0 12px rgba(56,189,248,0.28);
+  border-color:#38bdf8; color:#7dd3fc;
+  box-shadow:0 0 12px rgba(56,189,248,0.25);
 }
 .mp-view-popover {
-  position: absolute; top: calc(100% + 8px); right: 0; width: 225px;
-  background: #0f172a; border: 1px solid rgba(148,163,184,0.28);
-  border-radius: 14px; padding: 12px;
-  box-shadow: 0 16px 36px rgba(0,0,0,0.55);
-  z-index: 60; display: none; flex-direction: column; gap: 10px;
+  position:absolute; top:calc(100% + 8px); right:0; width:225px;
+  background:#0f172a; border:1px solid rgba(148,163,184,0.28);
+  border-radius:14px; padding:12px;
+  box-shadow:0 16px 36px rgba(0,0,0,0.55);
+  z-index:60; display:none; flex-direction:column; gap:10px;
 }
-.mp-view-popover.show { display: flex; }
+.mp-view-popover.show { display:flex; }
 .mp-vp-lbl {
-  font-size: 0.62rem; font-weight: 800; color: #94a3b8;
-  letter-spacing: 0.7px; margin-bottom: 5px;
+  font-size:0.62rem; font-weight:800; color:#94a3b8;
+  letter-spacing:0.7px; margin-bottom:5px;
 }
-.mp-vp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.mp-vp-stages { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp-vp-row { display:flex; gap:5px; flex-wrap:nowrap; }
+.mp-vp-row .mp-vp-opt { flex:1; white-space:nowrap; }
+.mp-vp-stages { display:flex; flex-wrap:wrap; gap:5px; }
 .mp-vp-opt {
-  padding: 6px 8px; border-radius: 8px;
-  border: 1px solid rgba(148,163,184,0.22);
-  background: rgba(30,41,59,0.75); color: #cbd5e1;
-  font-size: 0.66rem; font-weight: 800; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  transition: all 0.15s ease;
+  padding:6px 8px; border-radius:8px;
+  border:1px solid rgba(148,163,184,0.22);
+  background:rgba(30,41,59,0.75); color:#cbd5e1;
+  font-size:0.66rem; font-weight:800; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:all 0.15s ease; white-space:nowrap;
 }
-.mp-vp-opt:hover { border-color: rgba(148,163,184,0.55); color: #fff; }
+.mp-vp-opt:hover { border-color:rgba(148,163,184,0.55); color:#fff; }
 .mp-vp-opt.active {
-  background: linear-gradient(90deg, rgba(168,85,247,0.35), rgba(56,189,248,0.35));
-  border-color: #38bdf8; color: #fff;
+  background:linear-gradient(90deg,rgba(168,85,247,0.35),rgba(56,189,248,0.35));
+  border-color:#38bdf8; color:#fff;
 }
-.mp-vp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.mp-vp-dot.print { background: #38bdf8; }
-.mp-vp-dot.press { background: #34d399; }
-.mp-vp-dot.cut   { background: #c084fc; }
-.mp-vp-dot.qc    { background: #f472b6; }
+.mp-vp-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.mp-vp-dot.print { background:#38bdf8; }
+.mp-vp-dot.press { background:#34d399; }
+.mp-vp-dot.cut   { background:#c084fc; }
+.mp-vp-dot.qc    { background:#f472b6; }
 
 /* === MODE TAMPILAN: GRID & COMPACT === */
+.order-list { display:flex; flex-direction:column; gap:10px; max-height:68vh; min-height:360px; overflow-y:auto; padding-right:4px; }
 .order-list.view-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 10px;
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));
+  gap:10px;
 }
-.order-list.view-compact .ord-v2 {
-  padding: 8px 12px !important;
-  gap: 4px !important;
-}
-.order-list.view-compact .ord-v2-name { font-size: 0.84rem !important; }
-.order-list.view-compact .ord-v2-po { font-size: 0.7rem !important; }
-.order-list.view-compact .ord-v2-specs-row { margin-top: 2px !important; }
-.order-list.view-compact .stepper { display: none !important; }
+.order-list.view-compact .ord-v2 { padding:8px 12px !important; gap:4px !important; }
+.order-list.view-compact .ord-v2-name { font-size:0.84rem !important; }
+.order-list.view-compact .ord-v2-po { font-size:0.7rem !important; }
+.order-list.view-compact .ord-v2-specs-row { margin-top:2px !important; }
+.order-list.view-compact .stepper { display:none !important; }
+.ord-compact-dl { display:none; }
 .ord-stage-pill {
-  display: inline-block; padding: 2px 8px; border-radius: 999px;
-  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.3px; margin-left: 6px;
+  display:inline-block; padding:2px 8px; border-radius:999px;
+  font-size:0.62rem; font-weight:800; letter-spacing:0.3px; margin-left:6px;
 }
-.ord-stage-pill.print { background: rgba(14,165,233,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
-.ord-stage-pill.press { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
-.ord-stage-pill.cut   { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(192,132,252,0.45); }
-.ord-stage-pill.qc    { background: rgba(236,72,153,0.18); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.45); }
+.ord-stage-pill.print { background:rgba(14,165,233,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
+.ord-stage-pill.press { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(52,211,153,0.45); }
+.ord-stage-pill.cut   { background:rgba(168,85,247,0.18); color:#d8b4fe; border:1px solid rgba(192,132,252,0.45); }
+.ord-stage-pill.qc    { background:rgba(236,72,153,0.18); color:#f9a8d4; border:1px solid rgba(244,114,182,0.45); }
+
+.ord-v2 { position:relative; background:rgba(9,14,34,0.52); border:1px solid rgba(148,163,184,0.16); border-left:4px solid #38bdf8; border-radius:12px; padding:13px 14px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:transform 0.16s ease,border-color 0.2s ease,box-shadow 0.2s ease; }
+.ord-v2:hover { transform:translateY(-2px); border-color:rgba(103,232,249,0.55); box-shadow:0 8px 24px rgba(6,182,212,0.18); }
+.ord-v2.done { border-left-color:#34d399; }
+.ord-v2.late { border-left-color:#ef4444; background:rgba(127,29,29,0.16); }
+.ord-v2-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.ord-v2-name { font-size:0.92rem; font-weight:700; color:#f8fafc; }
+.ord-v2-po { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+.ord-v2-badge { font-size:0.66rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; letter-spacing:0.4px; }
+.ord-v2-badge.proc { background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); }
+.ord-v2-badge.done { background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4); }
+.ord-v2-badge.late { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); }
+.ord-v2-specs { display:flex; flex-wrap:wrap; gap:12px; font-size:0.75rem; color:#cbd5e1; }
+.ord-v2-specs strong { color:#67e8f9; font-weight:600; }
+.ord-v2.late .ord-v2-dl { color:#fca5a5; font-weight:600; }
 
     /* === TOMBOL CANCEL ORDER DI ATAS BADGE PEMBAYARAN === */
 .ord-pay-col {
@@ -3044,15 +2992,13 @@ select.cs-native-hidden { display:none !important; }
     const fmtRp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     const formatItemHtml = (kode, nama, harga) => `<span class="item-main">${kode} / ${nama}</span> <span style="color:#94a3b8;">~</span> <span class="item-price">${fmtRp(harga)}</span>`;
 
+    function getCurrentUserName(user = currentUser) {
+      return String(user?.user || user?.namaUser || user?.nama || user?.username || '').trim();
+    }
+    
     async function callApi(payload) {
       const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       return await res.json();
-    }
-
-    function showAlert(id, msg, isOk) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.className = 'alert ' + (isOk ? 'ok' : 'err');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3270,7 +3216,7 @@ function handleLogout() {
   document.getElementById('view-login').classList.add('hidden');
   document.getElementById('view-app').classList.remove('hidden');
   document.getElementById('tab-bar').classList.remove('hidden');
-  const displayName = currentUser.user || currentUser.namaUser || currentUser.nama || currentUser.username || '';
+  const displayName = currentUser.user || getCurrentUserName()User || getCurrentUserName() || currentUser.username || '';
   document.getElementById('user-greeting').textContent = `Hai, ${displayName} (${currentUser.role})`;
   const sbName = document.getElementById('sb-user-name'),
         sbRole = document.getElementById('sb-user-role');
@@ -3643,11 +3589,14 @@ function handleLogout() {
       return (m && m[1]) ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : s;
     }
 
-        function openLembarKerja(noOrder) {
+    function openLembarKerja(noOrder) {
       const target = String(noOrder || '').trim().toUpperCase();
       const list = (Array.isArray(allOrders) && allOrders.length > 0) ? allOrders : (Array.isArray(window.prontexOrders) ? window.prontexOrders : []);
       const o = list.find(item => String(item.noOrder || '').trim().toUpperCase() === target);
       if (!o) return showWarnModal('Data Tidak Ditemukan', 'NOMOR ORDER / PO tidak ditemukan dalam sistem.');
+
+      currentLkpNoOrder = String(o.noOrder || '').trim().toUpperCase();
+
       const fmtDeadlineLkp = val => {
         const raw = String(val || '').trim();
         if (!raw || raw === '-') return '-';
@@ -3686,7 +3635,6 @@ function handleLogout() {
       const layoutUrls = rawLayouts.map(toDirectImg).filter(Boolean);
       const layoutHtml = layoutUrls.length ? layoutUrls.map(u => `<img src="${u}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="Gambar Layout" onerror="this.style.display='none';">`).join('') : `<span style="color:#94a3b8; font-size:12px;">Tidak ada gambar layout</span>`;
 
-      // Helper untuk membuat isi kotak Sign Bawah (PRTX-[USER] | [TANGGAL & JAM FINISH] + stempel AMAN/TELAT)
       const buildSignBox = (divName, dlRaw, opUser, finishStr, statusStr) => {
         const cleanOp = String(opUser || '').trim().toUpperCase();
         const cleanFin = String(finishStr || '').trim();
@@ -3707,7 +3655,6 @@ function handleLogout() {
         buildSignBox('QC',      o.dlQc    || o.deadline, o.opQc,    o.finishQc,    o.statusQc)
       ].filter(Boolean);
 
-      // Isi otomatis PANJANG KERTAS di kotak titik-titik jika divisi PRINT sudah menginput
       const hasFinishPrint = String(o.finishPrint || '').trim() !== '' && String(o.finishPrint || '').trim() !== '-';
       const panjangPrintVal = (o.panjangPrint !== undefined && o.panjangPrint !== '' && o.panjangPrint !== null)
         ? String(o.panjangPrint).trim()
@@ -3720,7 +3667,6 @@ function handleLogout() {
       const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(String(o.noOrder||''))}`;
       const kainItems = (Array.isArray(o.kainList)?o.kainList:[]).map(k=>String(k?.nama||'').trim().toUpperCase()).filter(Boolean).slice(0,3);
 
-      // Isi otomatis BERAT KAIN 1/2/3 di kotak titik-titik jika divisi PRESS sudah menginput
       const pressWeights = [o.berat1Press, o.berat2Press, o.berat3Press];
       const kainStripHtml = kainItems.length ? `<div class="lkp-kain-strip" style="grid-template-columns:repeat(${kainItems.length},minmax(0,1fr));">${kainItems.map((n,i)=>{
         const w = String(pressWeights[i] || '').trim();
@@ -3728,13 +3674,11 @@ function handleLogout() {
         return `<div class="lkp-kain-card"><div class="lkp-kain-lbl">KAIN ${i+1}</div><div class="lkp-kain-line"><span class="lkp-kain-name">${n}</span>${dotsHtml}<span class="lkp-fill-unit">KG</span></div></div>`;
       }).join('')}</div>` : '';
 
-      // Baca hasil QC dari LOG PRODUKSI (LOLOS / RIJEK)
       const qcHasilRaw = String(o.hasilQc || o.qcStatus || o.statusQc || '').toUpperCase().trim();
       const isQcLolos = qcHasilRaw.includes('LOLOS') || qcHasilRaw.includes('PASS') || qcHasilRaw.includes('OK');
       const isQcRijek = qcHasilRaw.includes('RIJEK') || qcHasilRaw.includes('REJECT') || qcHasilRaw.includes('GAGAL');
       const qcCheckBoxHtml = `<div class="lkp-qc-check-box"><div class="lkp-qc-opt lolos"><span class="lkp-qc-circle">${isQcLolos ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>LOLOS</span></div><div class="lkp-qc-sep"></div><div class="lkp-qc-opt rijek"><span class="lkp-qc-circle">${isQcRijek ? '<span class="qc-check">&#10003;</span>' : ''}</span><span>RIJEK</span></div></div>`;
 
-      // Stempel besar CANCELED merah untuk order yang dibatalkan
       const lkpCancelStampHtml = o.isCancel
         ? `<div class="lkp-cancel-stamp">CANCELED</div>`
         : '';
@@ -3828,7 +3772,7 @@ ${lkpCancelStampHtml}
 <div class="lkp-catatan-wrap"><div class="lkp-catatan-box"><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan||'').toUpperCase()}</div></div>${qcCheckBoxHtml}<div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
 </div>
 </div>
-<script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el)return;const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder||'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');});}<\/script></body></html>`;
+<script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el||typeof html2pdf==='undefined')return alert('Library PDF belum siap. Pastikan koneksi internet aktif.');const btn=document.querySelector('.btn-pdf');if(btn){btn.disabled=true;btn.textContent='MENYIMPAN PDF...';}const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder||'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).catch(()=>alert('Gagal membuat PDF. Pastikan gambar layout sudah termuat.')).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');if(btn){btn.disabled=false;btn.textContent='SAVE TO PDF';}});}<\/script></body></html>`;
       const win = window.open('', '_blank');
       if (!win) return showWarnModal('Popup Diblokir', 'Izinkan popup/tab baru di browser atau aplikasi untuk membuka Lembar Kerja Produksi.');
       win.document.open(); win.document.write(htmlDoc); win.document.close();
@@ -3836,13 +3780,17 @@ ${lkpCancelStampHtml}
 
     function saveLkpToPdf() {
       const element = document.getElementById('lkp-sheet-content'), btn = document.getElementById('btn-lkp-save-pdf');
-      if (!element || typeof html2pdf === 'undefined') return showWarnModal('Library PDF Belum Siap', 'Pastikan koneksi internet aktif untuk memuat fitur Save to PDF.');
+      if (!element || !element.innerHTML.trim()) {
+        if (currentLkpNoOrder) return openLembarKerja(currentLkpNoOrder);
+        return showWarnModal('LKP Belum Dibuka', 'Silakan klik order terlebih dahulu untuk membuka Lembar Kerja Produksi.');
+      }
+      if (typeof html2pdf === 'undefined') return showWarnModal('Library PDF Belum Siap', 'Pastikan koneksi internet aktif untuk memuat fitur Save to PDF.');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Menyimpan PDF...'; }
       element.classList.add('pdf-mode');
-      html2pdf().set({ margin:[6,6,6,6], filename:`LKP_${currentLkpNoOrder}.pdf`, image:{type:'jpeg',quality:0.96}, html2canvas:{scale:2,useCORS:true,logging:false}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} })
+      html2pdf().set({ margin:[6,6,6,6], filename:`LKP_${currentLkpNoOrder || 'PRONTEX'}.pdf`, image:{type:'jpeg',quality:0.96}, html2canvas:{scale:2,useCORS:true,logging:false}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} })
         .from(element).save()
-        .then(() => { element.classList.remove('pdf-mode'); if (btn) { btn.disabled = false; btn.textContent = '📄 Save to PDF'; } })
-        .catch(() => { element.classList.remove('pdf-mode'); if (btn) { btn.disabled = false; btn.textContent = '📄 Save to PDF'; } showWarnModal('Gagal Export PDF', 'Terjadi kendala saat membuat file PDF. Pastikan gambar layout sudah termuat.'); });
+        .catch(() => showWarnModal('Gagal Export PDF', 'Terjadi kendala saat membuat file PDF. Pastikan gambar layout sudah termuat.'))
+        .finally(() => { element.classList.remove('pdf-mode'); if (btn) { btn.disabled = false; btn.textContent = '📄 Save to PDF'; } });
     }
     function closeLembarKerja() { document.getElementById('lkp-modal')?.classList.remove('show'); }
 
@@ -3893,28 +3841,6 @@ ${lkpCancelStampHtml}
     }
     function removePhoto(type, idx) { (type === 'prod' ? prodPhotos : stokPhotos).splice(idx, 1); renderPreview(type); }
 
-    async function toggleScanner() {
-      const el = document.getElementById('qr-reader');
-      if (scannerActive && html5QrCode) { await html5QrCode.stop(); el.style.display = 'none'; scannerActive = false; return; }
-      el.style.display = 'block'; html5QrCode = new Html5Qrcode('qr-reader'); scannerActive = true;
-      html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } }, decodedText => {
-        document.getElementById('prod-order').value = decodedText.trim(); html5QrCode.stop(); el.style.display = 'none'; scannerActive = false;
-      }).catch(() => { el.style.display = 'none'; scannerActive = false; showAlert('prod-alert', 'Kamera tidak dapat diakses. Izinkan akses kamera di browser.', false); });
-    }
-
-    async function submitProduksi() {
-      const nomorOrder = document.getElementById('prod-order').value.trim(), stage = document.getElementById('prod-stage').value;
-      if (!nomorOrder) return showAlert('prod-alert', 'NOMOR ORDER / PO / PO wajib diisi.', false);
-      if (stage === 'PRESS' && !prodPhotos.length) return showAlert('prod-alert', 'Tahap PRESS wajib melampirkan minimal 1 foto timbangan!', false);
-      const btn = document.getElementById('btn-save-prod'); btn.disabled = true; btn.textContent = 'Mengunggah...';
-      try {
-        const res = await callApi({ action:'uploadLogProduksi', nomorOrder, stage, photos:prodPhotos, operatorName:currentUser?currentUser.nama:'' });
-        showAlert('prod-alert', res.message || 'Selesai', res.ok);
-        if (res.ok) { prodPhotos = []; renderPreview('prod'); }
-      } catch (e) { showAlert('prod-alert', 'Error koneksi saat unggah foto.', false); }
-      finally { btn.disabled = false; btn.textContent = '💾 Simpan Bukti Produksi'; }
-    }
-
     async function submitStok() {
       const jenisMutasi = document.getElementById('stok-jenis').value, kodeItem = document.getElementById('stok-kode').value.trim(), namaItem = document.getElementById('stok-nama').value.trim();
       const jumlahRoll = parseFloat(document.getElementById('stok-roll').value||0), beratPanjang = parseFloat(document.getElementById('stok-berat').value||0), keterangan = document.getElementById('stok-ket').value.trim();
@@ -3922,7 +3848,7 @@ ${lkpCancelStampHtml}
       if (jenisMutasi === 'KELUAR' && !stokPhotos.length) return showAlert('stok-alert', 'Pengambilan barang (KELUAR) wajib foto bukti!', false);
       const btn = document.getElementById('btn-save-stok'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        const res = await callApi({ action:'saveLogStok', jenisMutasi, kodeItem, namaItem, jumlahRoll, beratPanjang, keterangan, userOperator:currentUser?currentUser.nama:'', photos:stokPhotos });
+        const res = await callApi({ action:'saveLogStok', jenisMutasi, kodeItem, namaItem, jumlahRoll, beratPanjang, keterangan, userOperator:currentUser?getCurrentUserName():'', photos:stokPhotos });
         showAlert('stok-alert', res.message || 'Tersimpan', res.ok);
         if (res.ok) { stokPhotos = []; renderPreview('stok'); ['stok-roll','stok-berat','stok-ket'].forEach(id=>document.getElementById(id).value=''); }
       } catch (e) { showAlert('stok-alert', 'Error koneksi saat simpan mutasi stok.', false); }
@@ -4074,7 +4000,7 @@ ${lkpCancelStampHtml}
 
     async function loadCsFormInit() {
       const adminInput = document.getElementById('cs-admin');
-      if (adminInput && currentUser) adminInput.value = currentUser.nama || currentUser.username;
+      if (adminInput && currentUser) adminInput.value = getCurrentUserName() || currentUser.username;
       try {
         const res = await callApi({ action: 'getCsFormInit' });
         if (!res.ok) return showWarnModal('Gagal Memuat Data', res.message || 'Gagal memuat data MASTER dari Spreadsheet. Silakan coba refresh halaman.');
@@ -4330,9 +4256,9 @@ ${lkpCancelStampHtml}
 
     function populateDivMasterDropdowns() {
       const kainOpts = `<option value="">-- Pilih Kain --</option>` + csMasterKain.map(k => `<option value="${k.nama}">${k.kode} / ${k.nama}</option>`).join('');
-      const accCs = document.getElementById('acc-cs'); if (accCs && currentUser && !accCs.value) accCs.value = currentUser.nama || currentUser.username || '';
+      const accCs = document.getElementById('acc-cs'); if (accCs && currentUser && !accCs.value) accCs.value = getCurrentUserName() || currentUser.username || '';
       ['hs-kain-1', 'hs-kain-2', 'hs-kain-3', 'qc-ganti-kain'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = kainOpts; });
-      const prOp = document.getElementById('pr-operator'); if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username;
+      const prOp = document.getElementById('pr-operator'); if (prOp && currentUser) prOp.value = getCurrentUserName() || currentUser.username;
     }
 
     function setDlBadgeStatus(badgeId, dlText) {
@@ -4506,7 +4432,7 @@ ${lkpCancelStampHtml}
       const box = document.getElementById(div === 'print' ? 'pr-preview' : div === 'press' ? 'hs-preview' : 'qc-preview');
       if (box) box.innerHTML = arr.map((p, i) => `<div class="preview-item"><img src="${p.base64Data}" /><button type="button" onclick="divPhotos['${div}'].splice(${i},1); this.parentElement.remove(); ${div === 'print' ? "document.getElementById('pr-file-name').textContent='-- Tidak ada file yang dipilih.. --'; document.getElementById('pr-file-name').classList.remove('has-file');" : ''}">×</button></div>`).join('');
       const meta = document.getElementById(div === 'print' ? 'pr-meta' : div === 'press' ? 'hs-meta' : 'qc-meta');
-      if (meta) meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${currentUser ? (currentUser.nama || currentUser.username) : '-'}`;
+      if (meta) meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${currentUser ? (getCurrentUserName() || currentUser.username) : '-'}`;
     }
 
     function openDivScanner(targetInputId, divKey) {
@@ -4730,8 +4656,8 @@ function clearPinBoxesAndFocus() {
     const ALL_ACCESS_KEYS = ['HOME','INVENTORY','BILL','REPORT','SETTINGS','PROD_CS','PROD_ACC','PROD_PRINT','PROD_PRESS','PROD_CUT','PROD_QC','PROD_DTF'];
     let settingsUsersCache = [];
 
-    function parseUserAccess(user) {
-      const nama = String(user?.nama || '').trim().toUpperCase();
+        function parseUserAccess(user) {
+      const nama = getCurrentUserName(user).toUpperCase();
       const role = String(user?.role || '').trim().toUpperCase();
       const raw = String(user?.access || '').trim().toUpperCase();
 
@@ -5820,19 +5746,25 @@ function clearPinBoxesAndFocus() {
 
       const btn = document.getElementById('btn-save-print');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'uploadLogProduksi',
-        nomorOrder: po,
-        stage: 'PRINT',
-        panjangAktual: panjang,
-        mesin: mesin,
-        kertas: document.getElementById('pr-kertas').value,
-        photos: divPhotos.print,
-        operatorName: currentUser ? currentUser.nama : '',
-        allowOverwrite: !!divOverrideAllowed.print
-      });
-      showAlert('pr-alert', res.message || 'Tersimpan', res.ok);
-      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('print', false);
+      try {
+        const res = await callApi({
+          action: 'uploadLogProduksi',
+          nomorOrder: po,
+          stage: 'PRINT',
+          panjangAktual: panjang,
+          mesin: mesin,
+          kertas: document.getElementById('pr-kertas').value,
+          photos: divPhotos.print,
+          operatorName: currentUser ? getCurrentUserName() : '',
+          allowOverwrite: !!divOverrideAllowed.print
+        });
+        showAlert('pr-alert', res?.message || 'Tersimpan', !!res?.ok);
+        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('print', false);
+      } catch (err) {
+        showAlert('pr-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
+      }
     }
 
     async function submitDivPress() {
@@ -5842,22 +5774,28 @@ function clearPinBoxesAndFocus() {
 
       const btn = document.getElementById('btn-save-press') || document.querySelector('#div-panel-press button.btn');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'uploadLogProduksi',
-        nomorOrder: po,
-        stage: 'PRESS',
-        kain1: document.getElementById('hs-kain-1')?.value || '',
-        berat1: document.getElementById('hs-berat-1')?.value || '',
-        kain2: document.getElementById('hs-kain-2')?.value || '',
-        berat2: document.getElementById('hs-berat-2')?.value || '',
-        kain3: document.getElementById('hs-kain-3')?.value || '',
-        berat3: document.getElementById('hs-berat-3')?.value || '',
-        photos: divPhotos.press,
-        operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? currentUser.nama : ''),
-        allowOverwrite: !!divOverrideAllowed.press
-      });
-      showAlert('hs-alert', res.message || 'Tersimpan', res.ok);
-      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('press', false);
+      try {
+        const res = await callApi({
+          action: 'uploadLogProduksi',
+          nomorOrder: po,
+          stage: 'PRESS',
+          kain1: document.getElementById('hs-kain-1')?.value || '',
+          berat1: document.getElementById('hs-berat-1')?.value || '',
+          kain2: document.getElementById('hs-kain-2')?.value || '',
+          berat2: document.getElementById('hs-berat-2')?.value || '',
+          kain3: document.getElementById('hs-kain-3')?.value || '',
+          berat3: document.getElementById('hs-berat-3')?.value || '',
+          photos: divPhotos.press,
+          operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? getCurrentUserName() : ''),
+          allowOverwrite: !!divOverrideAllowed.press
+        });
+        showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
+        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('press', false);
+      } catch (err) {
+        showAlert('hs-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
+      }
     }
 
     async function submitDivCutting() {
@@ -5866,17 +5804,23 @@ function clearPinBoxesAndFocus() {
 
       const btn = document.getElementById('btn-save-cutting') || document.querySelector('#div-panel-cutting button.btn');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'uploadLogProduksi',
-        nomorOrder: po,
-        stage: 'CUTTING',
-        catatan: document.getElementById('ct-note').value.trim(),
-        photos: [],
-        operatorName: currentUser ? currentUser.nama : '',
-        allowOverwrite: !!divOverrideAllowed.cutting
-      });
-      showAlert('ct-alert', res.message || 'Tersimpan', res.ok);
-      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
+      try {
+        const res = await callApi({
+          action: 'uploadLogProduksi',
+          nomorOrder: po,
+          stage: 'CUTTING',
+          catatan: document.getElementById('ct-note').value.trim(),
+          photos: [],
+          operatorName: currentUser ? getCurrentUserName() : '',
+          allowOverwrite: !!divOverrideAllowed.cutting
+        });
+        showAlert('ct-alert', res?.message || 'Tersimpan', !!res?.ok);
+        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('cutting', false);
+      } catch (err) {
+        showAlert('ct-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
+      }
     }
 
     async function submitDivQc() {
@@ -5885,21 +5829,27 @@ function clearPinBoxesAndFocus() {
 
       const btn = document.getElementById('btn-save-qc') || document.querySelector('#div-panel-qc button.btn');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'uploadLogProduksi',
-        nomorOrder: po,
-        stage: 'QC',
-        hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
-        alasanRijek: document.getElementById('qc-alasan').value.trim(),
-        gantiKertas: document.getElementById('qc-ganti-kertas')?.value || '',
-        gantiKain: document.getElementById('qc-ganti-kain')?.value || '',
-        gantiBerat: document.getElementById('qc-ganti-berat')?.value || '',
-        photos: divPhotos.qc,
-        operatorName: currentUser ? currentUser.nama : '',
-        allowOverwrite: !!divOverrideAllowed.qc
-      });
-      showAlert('qc-alert', res.message || 'Tersimpan', res.ok);
-      if (res.ok && typeof lockDivOverride === 'function') lockDivOverride('qc', false);
+      try {
+        const res = await callApi({
+          action: 'uploadLogProduksi',
+          nomorOrder: po,
+          stage: 'QC',
+          hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
+          alasanRijek: document.getElementById('qc-alasan').value.trim(),
+          gantiKertas: document.getElementById('qc-ganti-kertas')?.value || '',
+          gantiKain: document.getElementById('qc-ganti-kain')?.value || '',
+          gantiBerat: document.getElementById('qc-ganti-berat')?.value || '',
+          photos: divPhotos.qc,
+          operatorName: currentUser ? getCurrentUserName() : '',
+          allowOverwrite: !!divOverrideAllowed.qc
+        });
+        showAlert('qc-alert', res?.message || 'Tersimpan', !!res?.ok);
+        if (res?.ok && typeof lockDivOverride === 'function') lockDivOverride('qc', false);
+      } catch (err) {
+        showAlert('qc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
+      }
     }
 
     async function submitDivAccountant() {
@@ -5911,18 +5861,24 @@ function clearPinBoxesAndFocus() {
 
       const btn = document.getElementById('btn-save-acc') || document.querySelector('#div-panel-accountant button.btn');
       setGlobalSaveLoading(btn, true);
-      const res = await callApi({
-        action: 'updateTagihan',
-        noOrder: po,
-        admin: document.getElementById('acc-cs').value.trim(),
-        invoice: document.getElementById('acc-invoice').value.trim(),
-        statusBayar,
-        metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? document.getElementById('acc-metode').value : '',
-        dpNominal: statusBayar === 'DP' ? dpNominal : 0,
-        statusAmbil: document.getElementById('acc-status-ambil').value,
-        operatorName: currentUser ? currentUser.nama : ''
-      });
-      showAlert('acc-alert', res.message || 'Tersimpan', res.ok);
+      try {
+        const res = await callApi({
+          action: 'updateTagihan',
+          noOrder: po,
+          admin: document.getElementById('acc-cs').value.trim(),
+          invoice: document.getElementById('acc-invoice').value.trim(),
+          statusBayar,
+          metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? document.getElementById('acc-metode').value : '',
+          dpNominal: statusBayar === 'DP' ? dpNominal : 0,
+          statusAmbil: document.getElementById('acc-status-ambil').value,
+          operatorName: currentUser ? getCurrentUserName() : ''
+        });
+        showAlert('acc-alert', res?.message || 'Tersimpan', !!res?.ok);
+      } catch (err) {
+        showAlert('acc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+      } finally {
+        setGlobalSaveLoading(btn, false);
+      }
     }
 
     function disableAllAutocomplete(root = document) {
@@ -5970,7 +5926,7 @@ function clearPinBoxesAndFocus() {
         window.showAlert = function (alertId, msg, isOk) {
       const alertEl = document.getElementById(alertId),
             panel = alertEl ? alertEl.closest('.div-panel, .tab-content, form, .glass') : null,
-            btn = panel ? panel.querySelector('button.btn') : null;
+            btn = panel ? (panel.querySelector('button.btn-is-saving, button[id^="btn-save-"]') || panel.querySelector('button.btn')) : null;
       if (btn && btn._saveTimeout) clearTimeout(btn._saveTimeout);
 
       // Tutup overlay blur 3D logo setiap selesai proses (baik sukses maupun gagal)
@@ -6133,7 +6089,7 @@ function playDivStagger(panelIdOrEl) {
           fnEl.classList.remove('has-file');
         }
         const prOp = document.getElementById('pr-operator');
-        if (prOp && currentUser) prOp.value = currentUser.nama || currentUser.username || '';
+        if (prOp && currentUser) prOp.value = getCurrentUserName() || currentUser.username || '';
         if (typeof updatePrPanjangUnit === 'function') updatePrPanjangUnit();
         if (typeof validatePrintForm === 'function') validatePrintForm();
       }
