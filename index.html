@@ -6483,7 +6483,7 @@ function closeKaryawanDetailModal() {
     }
 
     async function submitDivQc() {
-      const po = document.getElementById('qc-po').value.trim();
+      const po = document.getElementById('qc-po')?.value.trim() || '';
       if (!po) return showAlert('qc-alert', 'Nomor PO wajib diisi.', false);
 
       const btn = document.getElementById('btn-save-qc') || document.querySelector('#div-panel-qc button.btn');
@@ -6494,7 +6494,7 @@ function closeKaryawanDetailModal() {
           nomorOrder: po,
           stage: 'QC',
           hasilQc: document.querySelector('input[name="qc-hasil"]:checked')?.value || 'LOLOS',
-          alasanRijek: document.getElementById('qc-alasan').value.trim(),
+          alasanRijek: document.getElementById('qc-alasan')?.value.trim() || '',
           gantiKertas: document.getElementById('qc-ganti-kertas')?.value || '',
           gantiKain: document.getElementById('qc-ganti-kain')?.value || '',
           gantiBerat: document.getElementById('qc-ganti-berat')?.value || '',
@@ -6506,11 +6506,6 @@ function closeKaryawanDetailModal() {
         if (res?.ok) {
           if (typeof lockDivOverride === 'function') lockDivOverride('qc', false, 'save-success');
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
-          setTimeout(() => {
-            if (typeof resetActiveDivTabWithStagger === 'function') {
-              resetActiveDivTabWithStagger('qc');
-            }
-          }, 1200);
         }
       } catch (err) {
         showAlert('qc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
@@ -6520,9 +6515,9 @@ function closeKaryawanDetailModal() {
     }
 
     async function submitDivAccountant() {
-      const po = document.getElementById('acc-po').value.trim();
+      const po = document.getElementById('acc-po')?.value.trim() || '';
       if (!po) return showAlert('acc-alert', 'Nomor PO wajib diisi.', false);
-      const statusBayar = document.getElementById('acc-status-bayar').value,
+      const statusBayar = document.getElementById('acc-status-bayar')?.value || '',
             dpNominal = Number(String(document.getElementById('acc-dp-nominal')?.value || '0').replace(/\D/g, '')) || 0;
       if (statusBayar === 'DP' && dpNominal <= 0) return showAlert('acc-alert', 'Nominal DP wajib diisi lebih dari Rp 0.', false);
 
@@ -6532,22 +6527,17 @@ function closeKaryawanDetailModal() {
         const res = await callApi({
           action: 'updateTagihan',
           noOrder: po,
-          admin: document.getElementById('acc-cs').value.trim(),
-          invoice: document.getElementById('acc-invoice').value.trim(),
+          admin: document.getElementById('acc-cs')?.value.trim() || '',
+          invoice: document.getElementById('acc-invoice')?.value.trim() || '',
           statusBayar,
-          metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? document.getElementById('acc-metode').value : '',
+          metodeBayar: (statusBayar === 'LUNAS' || statusBayar === 'DP') ? (document.getElementById('acc-metode')?.value || '') : '',
           dpNominal: statusBayar === 'DP' ? dpNominal : 0,
-          statusAmbil: document.getElementById('acc-status-ambil').value,
+          statusAmbil: document.getElementById('acc-status-ambil')?.value || '',
           operatorName: currentUser ? getCurrentUserName() : ''
         });
         showAlert('acc-alert', res?.message || 'Tersimpan', !!res?.ok);
         if (res?.ok) {
           if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
-          setTimeout(() => {
-            if (typeof resetActiveDivTabWithStagger === 'function') {
-              resetActiveDivTabWithStagger('accountant');
-            }
-          }, 1200);
         }
       } catch (err) {
         showAlert('acc-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
