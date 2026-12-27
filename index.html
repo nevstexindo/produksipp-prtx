@@ -4974,7 +4974,7 @@ function closeWarnModal() {
       else if (div === 'press') {
         setTxt('dl-badge-press','DL: -');
         setVal('hs-info','');
-        if (typeof resetPressFormData === 'function') resetPressFormData();
+        if (typeof resetPressFormData === 'function') resetPressFormData(true);
       }
       else if (div === 'cutting') { setTxt('dl-badge-cutting','DL: -'); setVal('ct-info',''); }
       else if (div === 'qc') { setTxt('dl-badge-qc','DL: -'); setVal('qc-info',''); }
@@ -4989,7 +4989,7 @@ function closeWarnModal() {
         if (typeof onChangeAccStatusBayar === 'function') onChangeAccStatusBayar();
       }
     }
-
+    
     function resetDivAccountant() {
       document.getElementById('acc-po').value = '';
       clearDivData('accountant');
@@ -6874,13 +6874,13 @@ function setPressSkeleton(active) {
 }
 
 /* 2. RESET TOTAL SEMUA DATA DI TAB HEAT PRESS */
-function resetPressFormData() {
+function resetPressFormData(keepPo = false) {
   pressKainItems = [];
   pressSelectedOps = [];
   if (typeof divPhotos === 'object' && divPhotos) divPhotos.press = [];
 
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  setVal('hs-po', '');
+  if (!keepPo) setVal('hs-po', '');
   setVal('hs-info', '');
   setVal('hs-catatan', '');
   setVal('hs-operators', '');
