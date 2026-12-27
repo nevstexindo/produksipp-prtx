@@ -2353,6 +2353,205 @@ select.cs-native-hidden { display:none !important; }
   }
 }
 
+    /* ===== HEAT PRESS OPERATOR: BARIS KAIN + TIMBANGAN & MULTI OPERATOR ===== */
+.req-star {
+  color: #fb7185;
+  font-weight: 800;
+  margin-left: 3px;
+}
+
+.press-kain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.press-kain-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) 130px minmax(180px, 1fr) 36px;
+  gap: 10px;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 768px) {
+  .press-kain-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.press-kain-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.press-weight-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(9, 13, 28, 0.85);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 10px;
+  padding: 0 10px;
+  height: 38px;
+}
+
+.press-weight-wrap input {
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  color: #fff !important;
+  font-weight: 700;
+  padding: 0 !important;
+  outline: none !important;
+}
+
+.press-weight-unit {
+  font-size: 11px;
+  font-weight: 800;
+  color: #22d3ee;
+  margin-left: 6px;
+}
+
+.press-foto-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(9, 13, 28, 0.85);
+  border: 1px dashed rgba(168, 85, 247, 0.55);
+  border-radius: 10px;
+  padding: 4px 8px;
+  min-height: 38px;
+}
+
+.press-foto-btn {
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.press-foto-name {
+  font-size: 11px;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.press-remove-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.14);
+  color: #fda4af;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Multi-select Operator Dropdown */
+.press-op-box {
+  position: relative;
+}
+
+.press-op-trigger {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.press-op-chip {
+  background: rgba(6, 182, 212, 0.18);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  color: #67e8f9;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.press-op-chip button {
+  background: none;
+  border: none;
+  color: #fda4af;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.press-op-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #0f172a;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  border-radius: 12px;
+  padding: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 60;
+  display: none;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+}
+
+.press-op-menu.open {
+  display: block;
+}
+
+.press-op-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.press-op-item:hover {
+  background: rgba(124, 58, 237, 0.22);
+}
+
+.press-op-item.selected {
+  background: rgba(6, 182, 212, 0.18);
+  color: #67e8f9;
+  font-weight: 700;
+}
+
+.press-op-role {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
   </style>
 </head>
 <body>
@@ -2833,48 +3032,83 @@ select.cs-native-hidden { display:none !important; }
         </div>
 
         <!-- ========================================================
-             4. DIVISI: HEAT PRESS OPERATOR
-             ======================================================== -->
-        <div id="div-panel-press" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>👕 Heat Press Operator</h3>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Buka Kunci untuk Mengedit">🔐</button>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="hs-po">NOMOR ORDER / PO</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="hs-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('press', this.value)" onblur="lookupOrderForDiv('press', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
-              </div>
-            </div>
-            <div><label for="hs-info">CUSTOMER / ORDER</label><input type="text" id="hs-info" readonly placeholder="Otomatis Terisi.." /></div>
-          </div>
-          <div class="grid-2" id="hs-row-1">
-            <div><label for="hs-kain-1">Jenis Kain 1</label><select id="hs-kain-1"></select></div>
-            <div><label for="hs-berat-1">Berat Kain 1 (KG)</label><input type="text" id="hs-berat-1" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this); toggleNextKainPress();" /></div>
-          </div>
-          <div class="grid-2 hidden" id="hs-row-2">
-            <div><label for="hs-kain-2">Jenis Kain 2 (Opsional)</label><select id="hs-kain-2"></select></div>
-            <div><label for="hs-berat-2">Berat Kain 2 (KG)</label><input type="text" id="hs-berat-2" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this); toggleNextKainPress();" /></div>
-          </div>
-          <div class="grid-2 hidden" id="hs-row-3">
-            <div><label for="hs-kain-3">Jenis Kain 3 (Opsional)</label><select id="hs-kain-3"></select></div>
-            <div><label for="hs-berat-3">Berat Kain 3 (KG)</label><input type="text" id="hs-berat-3" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" /></div>
-          </div>
-          <label for="hs-operators">Nama Operator (Bisa lebih dari 1, pisahkan dengan koma)</label>
-          <input type="text" id="hs-operators" placeholder="Contoh: Budi, Andi" />
-          <label>Foto Real Timbangan Kain (Wajib, Maks 3 Foto)</label>
-          <input type="file" id="hs-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'press', 3)" />
-          <div id="hs-preview" class="preview-grid"></div>
-          <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-press" onclick="submitDivPress()">💾 Simpan Hasil Heat Press</button>
-          <div id="hs-alert" class="alert"></div>
+     4. DIVISI: HEAT PRESS OPERATOR
+     ======================================================== -->
+<div id="div-panel-press" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>👕 Heat Press Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')"><span class="reset-icon">↻</span> Reset Data</button>
+      <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Buka Kunci untuk Mengedit">🔐</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label for="hs-po">NOMOR ORDER / PO <span class="req-star">*</span></label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="hs-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('press', this.value)" onblur="lookupOrderForDiv('press', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
+      </div>
+    </div>
+    <div>
+      <label for="hs-info">CUSTOMER / ORDER</label>
+      <input type="text" id="hs-info" readonly placeholder="Otomatis Terisi.." />
+    </div>
+  </div>
+
+  <!-- JENIS KAIN * / BERAT (KG) * / FOTO TIMBANGAN * (MAKS 3 BARIS, TANPA HARGA) -->
+  <div style="margin-top:12px;">
+    <label>
+      JENIS KAIN <span class="req-star">*</span>
+      / BERAT (KG) <span class="req-star">*</span>
+      / FOTO TIMBANGAN <span class="req-star">*</span>
+      <span style="font-weight:400; color:#94a3b8; font-size:0.72rem;">(Maksimal 3 jenis kain)</span>
+    </label>
+
+    <select id="hs-kain-picker" onchange="addPressKainFromSelect(this)" style="margin-top:6px;">
+      <option value="">+ Klik untuk memilih jenis kain...</option>
+    </select>
+
+    <div id="hs-kain-list" class="press-kain-list"></div>
+  </div>
+
+  <!-- Hidden legacy inputs untuk menjaga kompatibilitas jika ada fungsi lain yang membaca hs-kain-1..3 / hs-berat-1..3 -->
+  <input type="hidden" id="hs-kain-1" />
+  <input type="hidden" id="hs-berat-1" />
+  <input type="hidden" id="hs-kain-2" />
+  <input type="hidden" id="hs-berat-2" />
+  <input type="hidden" id="hs-kain-3" />
+  <input type="hidden" id="hs-berat-3" />
+  <input type="hidden" id="hs-operators" />
+
+  <!-- OPERATOR MULTI-SELECT (MAKS 4 ORANG, ROLE PRODUKSI) -->
+  <div style="margin-top:12px;">
+    <label>
+      OPERATOR <span class="req-star">*</span>
+      <span style="font-weight:400; color:#94a3b8; font-size:0.72rem;">(Pilih 1–4 orang)</span>
+    </label>
+    <div class="press-op-box" id="press-op-box">
+      <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
+        <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span style="color:#64748b; font-size:0.84rem;">+ Pilih operator produksi...</span>
         </div>
+      </div>
+      <div id="press-op-menu" class="press-op-menu"></div>
+    </div>
+  </div>
+
+  <!-- CATATAN SEBELUM TOMBOL SIMPAN -->
+  <div style="margin-top:12px;">
+    <label for="hs-catatan">CATATAN</label>
+    <textarea id="hs-catatan" rows="2" placeholder="Catatan tambahan proses heat press (opsional)..."></textarea>
+  </div>
+
+  <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+  <button class="btn" id="btn-save-press" onclick="submitDivPress()">💾 Simpan Hasil Heat Press</button>
+  <div id="hs-alert" class="alert"></div>
+</div>
 
         <!-- ========================================================
              5. DIVISI: CUTTING OPERATOR
@@ -4439,24 +4673,85 @@ ${lkpCancelStampHtml}
       document.getElementById('cs-sum-deadline').textContent = `${['Min','Sen','Sel','Rab','Kam','Jum','Sab'][dl.getDay()]}, ${String(dl.getDate()).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][dl.getMonth()]} ${dl.getFullYear()}`;
     }
 
-    function resetCsForm(keepAlert = false) {
-  if (typeof lockCsOverride === 'function') lockCsOverride('reset-data');
-  ['cs-invoice','cs-customer','cs-nama-order','cs-catatan','cs-produksi','cs-keterangan','cs-mesin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  document.getElementById('cs-waktu').value = 1;
-  ['gs-produksi','gs-keterangan','gs-mesin'].forEach(id => {
-    const wrap = document.getElementById(id); if (!wrap) return;
-    wrap.querySelectorAll('.g-option').forEach(o => o.classList.remove('selected'));
-    const trig = wrap.querySelector('.g-select-trigger'); if (trig) trig.classList.add('is-placeholder');
-  });
-  document.querySelector('#gs-produksi .g-select-trigger').textContent = 'Pilih Jenis Produksi';
-  document.querySelector('#gs-keterangan .g-select-trigger').textContent = 'Pilih Keterangan';
-  document.querySelector('#gs-mesin .g-select-trigger').textContent = 'Pilih Jenis Mesin';
-  csSelectedKertas = null; csSelectedKain = []; csLayoutPhotos = []; csHargaCuttingPerM = 5000;
-  const cutInp = document.getElementById('cs-cutting-harga'); if (cutInp) cutInp.value = '5.000';
-  const inpFile = document.getElementById('cs-gambar-input'); if (inpFile) inpFile.value = '';
-  renderSelectedKertasList(); renderSelectedKainList(); renderCsKainDropdown(); renderCsGambarPreview();
-  if (!keepAlert) { const alertEl = document.getElementById('cs-alert'); if (alertEl) alertEl.className = 'alert'; }
-  loadCsFormInit(); onChangeJenisProduksi();
+let _isResettingCsForm = false;
+
+function resetCsForm(keepAlert = false) {
+  if (_isResettingCsForm) return;
+  _isResettingCsForm = true;
+
+  try {
+    if (typeof lockCsOverride === 'function') {
+      lockCsOverride('reset-data');
+    }
+
+    [
+      'cs-invoice',
+      'cs-customer',
+      'cs-nama-order',
+      'cs-catatan',
+      'cs-produksi',
+      'cs-keterangan',
+      'cs-mesin'
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    const waktuEl = document.getElementById('cs-waktu');
+    if (waktuEl) waktuEl.value = 1;
+
+    const dropdownConfig = [
+      { wrapId: 'gs-produksi', placeholder: 'Pilih Jenis Produksi' },
+      { wrapId: 'gs-keterangan', placeholder: 'Pilih Keterangan' },
+      { wrapId: 'gs-mesin', placeholder: 'Pilih Jenis Mesin' }
+    ];
+
+    dropdownConfig.forEach(({ wrapId, placeholder }) => {
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+
+      wrap.querySelectorAll('.g-option').forEach((o) => o.classList.remove('selected'));
+      if (wrap.dataset && 'value' in wrap.dataset) wrap.dataset.value = '';
+
+      const trig = wrap.querySelector('.g-select-trigger');
+      if (trig) {
+        trig.textContent = placeholder;
+        trig.classList.add('is-placeholder');
+      }
+
+      const nativeSel = wrap.querySelector('select');
+      if (nativeSel) {
+        nativeSel.selectedIndex = 0;
+        if (typeof syncCustomDropdown === 'function') syncCustomDropdown(nativeSel);
+      }
+    });
+
+    csSelectedKertas = null;
+    csSelectedKain = [];
+    csLayoutPhotos = [];
+    csHargaCuttingPerM = 5000;
+
+    const cutInp = document.getElementById('cs-cutting-harga');
+    if (cutInp) cutInp.value = '5.000';
+
+    const inpFile = document.getElementById('cs-gambar-input');
+    if (inpFile) inpFile.value = '';
+
+    if (typeof renderSelectedKertasList === 'function') renderSelectedKertasList();
+    if (typeof renderSelectedKainList === 'function') renderSelectedKainList();
+    if (typeof renderCsKainDropdown === 'function') renderCsKainDropdown();
+    if (typeof renderCsGambarPreview === 'function') renderCsGambarPreview();
+
+    if (!keepAlert) {
+      const alertEl = document.getElementById('cs-alert');
+      if (alertEl) alertEl.className = 'alert';
+    }
+
+    if (typeof loadCsFormInit === 'function') loadCsFormInit();
+    if (typeof onChangeJenisProduksi === 'function') onChangeJenisProduksi();
+  } finally {
+    _isResettingCsForm = false;
+  }
 }
     
 async function submitOrderCs() {
@@ -4667,6 +4962,9 @@ function closeWarnModal() {
       if (!o) {
         clearDivData(div);
         if (div === 'print') setPrintSkeleton(false);
+        if (div === 'press' && typeof populatePressKainFromOrder === 'function') {
+          populatePressKainFromOrder(null);
+        }
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`; }
         if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ada di Database.`);
         if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
@@ -4688,6 +4986,9 @@ function closeWarnModal() {
       } else if (div === 'press') {
         setDlBadgeStatus('dl-badge-press', o.dlPress || '-');
         setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
+        if (typeof populatePressKainFromOrder === 'function') {
+          populatePressKainFromOrder(o);
+        }
         playDivStagger('div-panel-press');
         if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'cutting') {
@@ -4873,8 +5174,14 @@ function lockCsOverride(reason = 'manual') {
   const wasCsUnlocked =
     csOverrideAllowed ||
     !!(csPo && !csPo.readOnly) ||
-    Array.from(unlockedBtns).some(el => el.classList.contains('is-unlocked') || el.getAttribute('data-ovr-unlocked') === 'true') ||
-    !!(pendingOvrBtnEl && (!pendingOvrDivKey || pendingOvrDivKey === 'cs') && pendingOvrBtnEl.classList.contains('is-unlocked'));
+    Array.from(unlockedBtns).some(
+      (el) => el.classList.contains('is-unlocked') || el.getAttribute('data-ovr-unlocked') === 'true'
+    ) ||
+    !!(
+      pendingOvrBtnEl &&
+      (!pendingOvrDivKey || pendingOvrDivKey === 'cs') &&
+      pendingOvrBtnEl.classList.contains('is-unlocked')
+    );
 
   csOverrideAllowed = false;
   __lastLockReason = reason;
@@ -4893,7 +5200,7 @@ function lockCsOverride(reason = 'manual') {
   }
 
   // Tangkap semua tombol gembok CS yang terbuka
-  unlockedBtns.forEach(el => {
+  unlockedBtns.forEach((el) => {
     el.classList.remove('is-unlocked');
     el.removeAttribute('data-ovr-unlocked');
     el.textContent = '🔒';
@@ -4901,22 +5208,36 @@ function lockCsOverride(reason = 'manual') {
 
   // Reset form HANYA jika gembok sedang terbuka lalu dibatalkan (pindah tab atau klik kunci manual)
   if (wasCsUnlocked && (reason === 'tab-change' || reason === 'toggle-lock')) {
+    const csPanel =
+      document.getElementById('div-panel-cs') ||
+      csPo?.closest('.div-panel, .tab-content, form') ||
+      null;
+
     if (typeof resetCsForm === 'function') {
       resetCsForm();
-    } else if (typeof resetPanelUniversal === 'function') {
-      const csPanel = document.getElementById('div-panel-cs') || csPo?.closest('.div-panel, .tab-content, form');
-      if (csPanel) resetPanelUniversal(csPanel);
     } else if (typeof resetGenericTabForm === 'function') {
       resetGenericTabForm('div-panel-cs', null, 'cs');
+    } else if (typeof resetPanelUniversal === 'function' && csPanel) {
+      resetPanelUniversal(csPanel);
     }
 
-    // Pengaman ekstra: pastikan semua input teks di panel CS benar-benar kosong
-    const csPanelEl = document.getElementById('div-panel-cs') || csPo?.closest('.div-panel, .tab-content, form');
-    if (csPanelEl) {
-      csPanelEl.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => {
-        el.value = '';
-      });
-      csPanelEl.querySelectorAll('select').forEach(sel => {
+    // Pengaman ekstra: pastikan semua input, pilihan, dan status di panel CS bersih
+    if (csPanel) {
+      csPanel
+        .querySelectorAll(
+          'input[type="text"], input[type="number"], input[type="date"], input[type="search"], textarea'
+        )
+        .forEach((el) => {
+          el.value = '';
+        });
+
+      csPanel
+        .querySelectorAll('input[type="checkbox"], input[type="radio"]')
+        .forEach((el) => {
+          el.checked = false;
+        });
+
+      csPanel.querySelectorAll('select').forEach((sel) => {
         sel.selectedIndex = 0;
         if (typeof syncCustomDropdown === 'function') syncCustomDropdown(sel);
       });
@@ -4956,7 +5277,7 @@ function lockDivOverride(divKey, showNotice = false, reason = 'manual') {
 }
 
 function lockAllDivOverrides(reason = 'app-close') {
-  Object.keys(divOverrideAllowed).forEach(k => lockDivOverride(k, false, reason));
+  Object.keys(divOverrideAllowed).forEach((k) => lockDivOverride(k, false, reason));
   lockCsOverride(reason);
   if (EXPLICIT_LOCK_REASONS.includes(reason)) {
     pendingOvrDivKey = null;
@@ -5000,17 +5321,25 @@ function markDivOverrideUnlocked(divKey) {
 function loadOrderIntoCsForm(rawPo) {
   const po = String(rawPo || '').trim().toUpperCase();
   if (!po) return;
-  const o = (allOrders || []).find(x => String(x.noOrder || '').trim().toUpperCase() === po);
+  const o = (allOrders || []).find((x) => String(x.noOrder || '').trim().toUpperCase() === po);
   if (!o) {
     return showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ditemukan di database.`);
   }
 
   // Blokir jika orderan sudah CANCEL / DIBATALKAN (Kolom AK tab ORDER / Kolom P tab TAGIHAN)
-  if (o.isCancel || String(o.status || '').toUpperCase().includes('CANCEL') || String(o.status || '').toUpperCase().includes('BATAL')) {
-    return showWarnModal('ORDER DIBATALKAN', `NOMOR ORDER / PO "${po}" sudah berstatus CANCEL (dibatalkan) dan tidak dapat diakses atau diedit.`);
+  if (
+    o.isCancel ||
+    String(o.status || '').toUpperCase().includes('CANCEL') ||
+    String(o.status || '').toUpperCase().includes('BATAL')
+  ) {
+    return showWarnModal(
+      'ORDER DIBATALKAN',
+      `NOMOR ORDER / PO "${po}" sudah berstatus CANCEL (dibatalkan) dan tidak dapat diakses atau diedit.`
+    );
   }
 
-  document.getElementById('cs-nomor-order').value = o.noOrder || po;
+  const csPoEl = document.getElementById('cs-nomor-order');
+  if (csPoEl) csPoEl.value = o.noOrder || po;
 
   // Isi otomatis kolom NOMOR URUT langsung dari kolom A (NO) asli tab ORDER — tanpa orderIdx + 1
   const noUrutEl =
@@ -5018,51 +5347,71 @@ function loadOrderIntoCsForm(rawPo) {
     document.getElementById('cs-nomor-urut') ||
     document.getElementById('cs-no');
 
-  if (noUrutEl && (o.no !== undefined && o.no !== '')) {
+  if (noUrutEl && o.no !== undefined && o.no !== '') {
     noUrutEl.value = o.no;
-  } else if (noUrutEl && (o.noUrut !== undefined && o.noUrut !== '')) {
+  } else if (noUrutEl && o.noUrut !== undefined && o.noUrut !== '') {
     noUrutEl.value = o.noUrut;
-  } else if (noUrutEl && (o.nomorUrut !== undefined && o.nomorUrut !== '')) {
+  } else if (noUrutEl && o.nomorUrut !== undefined && o.nomorUrut !== '') {
     noUrutEl.value = o.nomorUrut;
   }
 
-  document.getElementById('cs-invoice').value = (o.invoice && o.invoice !== '-') ? o.invoice : '';
-  document.getElementById('cs-customer').value = (o.nama && o.nama !== '-') ? o.nama : '';
-  document.getElementById('cs-nama-order').value = (o.namaOrder && o.namaOrder !== '-') ? o.namaOrder : '';
-  document.getElementById('cs-catatan').value = (o.catatan && o.catatan !== '-') ? o.catatan : '';
-  document.getElementById('cs-waktu').value = o.waktuHari || 1;
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+
+  setVal('cs-invoice', o.invoice && o.invoice !== '-' ? o.invoice : '');
+  setVal('cs-customer', o.nama && o.nama !== '-' ? o.nama : '');
+  setVal('cs-nama-order', o.namaOrder && o.namaOrder !== '-' ? o.namaOrder : '');
+  setVal('cs-catatan', o.catatan && o.catatan !== '-' ? o.catatan : '');
+  setVal('cs-waktu', o.waktuHari || 1);
 
   if (o.produksi) {
-    pickGSelect('gs-produksi', 'cs-produksi', o.produksi, o.produksi);
-    onChangeJenisProduksi();
+    if (typeof pickGSelect === 'function') pickGSelect('gs-produksi', 'cs-produksi', o.produksi, o.produksi);
+    if (typeof onChangeJenisProduksi === 'function') onChangeJenisProduksi();
   }
-  if (o.keterangan) pickGSelect('gs-keterangan', 'cs-keterangan', o.keterangan, o.keterangan);
-  if (o.mesin && o.mesin !== '-') pickGSelect('gs-mesin', 'cs-mesin', o.mesin, o.mesin);
+  if (o.keterangan && typeof pickGSelect === 'function') {
+    pickGSelect('gs-keterangan', 'cs-keterangan', o.keterangan, o.keterangan);
+  }
+  if (o.mesin && o.mesin !== '-' && typeof pickGSelect === 'function') {
+    pickGSelect('gs-mesin', 'cs-mesin', o.mesin, o.mesin);
+  }
 
   // Isi Kertas
   if (o.kertas && o.kertas !== '-') {
-    const matchKertas = csMasterKertas.find(k => `${k.kode} / ${k.nama}`.toUpperCase().includes(String(o.kertas).toUpperCase()) || String(o.kertas).toUpperCase().includes(k.nama.toUpperCase()));
+    const masterKertas = Array.isArray(csMasterKertas) ? csMasterKertas : [];
+    const matchKertas = masterKertas.find(
+      (k) =>
+        `${k.kode} / ${k.nama}`.toUpperCase().includes(String(o.kertas).toUpperCase()) ||
+        String(o.kertas).toUpperCase().includes(k.nama.toUpperCase())
+    );
     const panjang = parseFloat(o.panjang || 0) || 0;
-    const hargaSatuan = panjang > 0 ? Math.round((Number(o.hargaKertas) || 0) / panjang) : (matchKertas?.harga || 0);
+    const hargaSatuan = panjang > 0 ? Math.round((Number(o.hargaKertas) || 0) / panjang) : matchKertas?.harga || 0;
     csSelectedKertas = matchKertas
       ? { ...matchKertas, label: `${matchKertas.kode} / ${matchKertas.nama}`, harga: hargaSatuan, panjang }
       : { kode: '-', nama: o.kertas, label: o.kertas, harga: hargaSatuan, panjang };
-    renderSelectedKertasList();
+    if (typeof renderSelectedKertasList === 'function') renderSelectedKertasList();
   }
 
   // Isi Kain
   csSelectedKain = [];
   if (Array.isArray(o.kainList)) {
-    o.kainList.forEach(k => {
-      const matchKain = csMasterKain.find(mk => String(mk.nama).toUpperCase() === String(k.nama || '').toUpperCase());
+    const masterKain = Array.isArray(csMasterKain) ? csMasterKain : [];
+    o.kainList.forEach((k) => {
+      const matchKain = masterKain.find(
+        (mk) => String(mk.nama).toUpperCase() === String(k.nama || '').toUpperCase()
+      );
       const berat = parseFloat(k.berat || 0) || 0;
-      const hargaSatuan = berat > 0 ? Math.round((Number(k.harga) || 0) / berat) : (matchKain?.harga || 0);
-      csSelectedKain.push(matchKain
-        ? { ...matchKain, harga: isKainCustomer(matchKain) ? 0 : hargaSatuan, berat }
-        : { kode: '-', nama: k.nama || '-', harga: hargaSatuan, berat });
+      const hargaSatuan = berat > 0 ? Math.round((Number(k.harga) || 0) / berat) : matchKain?.harga || 0;
+      const isCust = matchKain && typeof isKainCustomer === 'function' ? isKainCustomer(matchKain) : false;
+      csSelectedKain.push(
+        matchKain
+          ? { ...matchKain, harga: isCust ? 0 : hargaSatuan, berat }
+          : { kode: '-', nama: k.nama || '-', harga: hargaSatuan, berat }
+      );
     });
-    renderCsKainDropdown();
-    renderSelectedKainList();
+    if (typeof renderCsKainDropdown === 'function') renderCsKainDropdown();
+    if (typeof renderSelectedKainList === 'function') renderSelectedKainList();
   }
 
   // Isi Foto / Gambar Layout sebelumnya agar langsung tampil di preview
@@ -5072,8 +5421,8 @@ function loadOrderIntoCsForm(rawPo) {
     ? rawFotos
     : String(rawFotos || '')
         .split(/[\n,|]+/)
-        .map(s => s.trim())
-        .filter(s => s && s !== '-');
+        .map((s) => s.trim())
+        .filter((s) => s && s !== '-');
 
   const toDriveImgUrl = (url) => {
     const s = String(url || '').trim();
@@ -5105,11 +5454,14 @@ function loadOrderIntoCsForm(rawPo) {
       });
     }
   });
+
   if (typeof renderCsGambarPreview === 'function') {
     renderCsGambarPreview();
   }
 
-  recalcCsSummary();
+  if (typeof recalcCsSummary === 'function') {
+    recalcCsSummary();
+  }
 }
 
 function isOverrideRoleAllowed() {
@@ -6425,44 +6777,297 @@ function closeKaryawanDetailModal() {
       }
     }
 
-    async function submitDivPress() {
-      const po = document.getElementById('hs-po').value.trim();
-      if (!po) return showAlert('hs-alert', 'Nomor PO wajib diisi.', false);
-      if (!divPhotos.press.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+    /* ===== STATE & FUNGSI PENDUKUNG HEAT PRESS OPERATOR ===== */
+let pressKainItems = [];       // [{ nama, berat, photoDataUrl, photoName }]
+let pressSelectedOps = [];     // Maks 4 nama operator
+const PRESS_ALLOWED_ROLES = [
+  'PRINT OPERATOR',
+  'HEAT PRESS OPERATOR',
+  'PRODUCTION HELPER',
+  'DTF OPERATOR'
+];
 
-      const btn = document.getElementById('btn-save-press') || document.querySelector('#div-panel-press button.btn');
-      setGlobalSaveLoading(btn, true);
-      try {
-        const res = await callApi({
-          action: 'uploadLogProduksi',
-          nomorOrder: po,
-          stage: 'PRESS',
-          kain1: document.getElementById('hs-kain-1')?.value || '',
-          berat1: document.getElementById('hs-berat-1')?.value || '',
-          kain2: document.getElementById('hs-kain-2')?.value || '',
-          berat2: document.getElementById('hs-berat-2')?.value || '',
-          kain3: document.getElementById('hs-kain-3')?.value || '',
-          berat3: document.getElementById('hs-berat-3')?.value || '',
-          photos: divPhotos.press,
-          operatorName: document.getElementById('hs-operators').value.trim() || (currentUser ? getCurrentUserName() : ''),
-          allowOverwrite: !!divOverrideAllowed.press
-        });
-        showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
-        if (res?.ok) {
-          if (typeof lockDivOverride === 'function') lockDivOverride('press', false, 'save-success');
-          if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
-          setTimeout(() => {
-            if (typeof resetActiveDivTabWithStagger === 'function') {
-              resetActiveDivTabWithStagger('press');
-            }
-          }, 1200);
-        }
-      } catch (err) {
-        showAlert('hs-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
-      } finally {
-        setGlobalSaveLoading(btn, false);
+/* Sinkronisasi ke hidden input lama agar kompatibel penuh */
+function syncPressHiddenFields() {
+  for (let i = 1; i <= 3; i++) {
+    const item = pressKainItems[i - 1];
+    const kEl = document.getElementById(`hs-kain-${i}`);
+    const bEl = document.getElementById(`hs-berat-${i}`);
+    if (kEl) kEl.value = item ? item.nama : '';
+    if (bEl) bEl.value = item ? item.berat : '';
+  }
+  const opEl = document.getElementById('hs-operators');
+  if (opEl) opEl.value = pressSelectedOps.join(', ');
+}
+
+/* Dipanggil dari lookupOrderForDiv('press', ...) untuk mengisi baris kain dari data CS */
+function populatePressKainFromOrder(orderObj) {
+  const rawKain = orderObj?.kainList || orderObj?.kainItems || orderObj?.jenisKainList || orderObj?.kain || [];
+  let parsed = [];
+  if (Array.isArray(rawKain)) {
+    parsed = rawKain.map(k => ({
+      nama: String(k.nama || k.jenisKain || k).trim(),
+      berat: k.berat !== undefined ? String(k.berat) : '',
+      photoDataUrl: '',
+      photoName: ''
+    })).filter(k => k.nama);
+  } else if (typeof rawKain === 'string' && rawKain.trim()) {
+    parsed = rawKain.split(/[,\n|]+/).map(s => s.trim()).filter(Boolean).map(nama => ({
+      nama,
+      berat: '',
+      photoDataUrl: '',
+      photoName: ''
+    }));
+  }
+  pressKainItems = parsed.slice(0, 3);
+  populatePressKainPicker();
+  renderPressKainRows();
+  populatePressOperatorMenu();
+}
+
+function populatePressKainPicker() {
+  const sel = document.getElementById('hs-kain-picker');
+  if (!sel) return;
+  const master = Array.isArray(window.masterKainList) ? window.masterKainList : [];
+  sel.innerHTML = '<option value="">+ Klik untuk memilih jenis kain...</option>';
+  master.forEach(item => {
+    const nama = typeof item === 'string' ? item : (item.nama || item.kodeNama || '');
+    if (!nama) return;
+    const opt = document.createElement('option');
+    opt.value = nama;
+    opt.textContent = nama;
+    sel.appendChild(opt);
+  });
+}
+
+function addPressKainFromSelect(sel) {
+  const nama = sel.value;
+  sel.value = '';
+  if (!nama) return;
+  if (pressKainItems.length >= 3) {
+    return showAlert('hs-alert', 'Maksimal 3 jenis kain untuk satu order.', false);
+  }
+  if (pressKainItems.some(k => k.nama === nama)) {
+    return showAlert('hs-alert', 'Jenis kain tersebut sudah ditambahkan.', false);
+  }
+  pressKainItems.push({ nama, berat: '', photoDataUrl: '', photoName: '' });
+  renderPressKainRows();
+}
+
+function renderPressKainRows() {
+  const box = document.getElementById('hs-kain-list');
+  if (!box) return;
+  if (pressKainItems.length === 0) {
+    box.innerHTML = '<div style="font-size:0.76rem; color:#64748b; padding:6px 2px;">Belum ada jenis kain. Masukkan Nomor Order atau pilih dari dropdown di atas.</div>';
+    syncPressHiddenFields();
+    return;
+  }
+
+  box.innerHTML = pressKainItems.map((item, idx) => `
+    <div class="press-kain-row">
+      <div class="press-kain-name">${item.nama}</div>
+
+      <div class="press-weight-wrap">
+        <input
+          type="text"
+          inputmode="decimal"
+          placeholder="0"
+          value="${item.berat || ''}"
+          oninput="filterAngkaKoma(this); pressKainItems[${idx}].berat = this.value; syncPressHiddenFields();"
+        />
+        <span class="press-weight-unit">KG</span>
+      </div>
+
+      <div class="press-foto-wrap">
+        <input
+          type="file"
+          id="hs-foto-file-${idx}"
+          accept="image/*"
+          capture="environment"
+          style="display:none;"
+          onchange="onPressKainPhotoSelected(${idx}, this)"
+        />
+        <button type="button" class="press-foto-btn" onclick="document.getElementById('hs-foto-file-${idx}').click()">
+          📷 FOTO TIMBANGAN
+        </button>
+        <span class="press-foto-name" id="hs-foto-name-${idx}">
+          ${item.photoName || 'Wajib upload foto...'}
+        </span>
+      </div>
+
+      <button type="button" class="press-remove-btn" onclick="removePressKainRow(${idx})" title="Hapus baris">×</button>
+    </div>
+  `).join('');
+
+  syncPressHiddenFields();
+}
+
+function removePressKainRow(idx) {
+  pressKainItems.splice(idx, 1);
+  renderPressKainRows();
+}
+
+function onPressKainPhotoSelected(idx, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pressKainItems[idx].photoDataUrl = reader.result;
+    pressKainItems[idx].photoName = file.name;
+    const lbl = document.getElementById(`hs-foto-name-${idx}`);
+    if (lbl) lbl.textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ===== MULTI-SELECT OPERATOR (MAKS 4 ORANG, FILTER ROLE PRODUKSI) ===== */
+function populatePressOperatorMenu() {
+  const menu = document.getElementById('press-op-menu');
+  if (!menu) return;
+  const users = Array.isArray(window.allUsers) ? window.allUsers : (typeof allUsers !== 'undefined' ? allUsers : []);
+  const filtered = users.filter(u => {
+    const role = String(u.role || u.jabatan || '').trim().toUpperCase();
+    return PRESS_ALLOWED_ROLES.includes(role);
+  });
+
+  if (filtered.length === 0) {
+    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8;">Daftar operator belum termuat.</div>';
+    return;
+  }
+
+  menu.innerHTML = filtered.map(u => {
+    const nama = String(u.nama || u.name || '').trim();
+    const role = String(u.role || u.jabatan || '').trim();
+    const isSel = pressSelectedOps.includes(nama);
+    return `
+      <div class="press-op-item ${isSel ? 'selected' : ''}" onclick="togglePressOperator('${nama.replace(/'/g, "\\'")}', event)">
+        <span>${nama}</span>
+        <span class="press-op-role">${role}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function togglePressOpMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('press-op-menu');
+  if (!menu) return;
+  populatePressOperatorMenu();
+  menu.classList.toggle('open');
+}
+
+function togglePressOperator(nama, e) {
+  if (e) e.stopPropagation();
+  const idx = pressSelectedOps.indexOf(nama);
+  if (idx >= 0) {
+    pressSelectedOps.splice(idx, 1);
+  } else {
+    if (pressSelectedOps.length >= 4) {
+      return showAlert('hs-alert', 'Maksimal 4 operator yang dapat dipilih.', false);
+    }
+    pressSelectedOps.push(nama);
+  }
+  renderPressOperatorChips();
+  populatePressOperatorMenu();
+  syncPressHiddenFields();
+}
+
+function renderPressOperatorChips() {
+  const wrap = document.getElementById('press-op-chips');
+  if (!wrap) return;
+  if (pressSelectedOps.length === 0) {
+    wrap.innerHTML = '<span style="color:#64748b; font-size:0.84rem;">+ Pilih operator produksi...</span>';
+    return;
+  }
+  wrap.innerHTML = pressSelectedOps.map(nama => `
+    <span class="press-op-chip">
+      ${nama}
+      <button type="button" onclick="togglePressOperator('${nama.replace(/'/g, "\\'")}', event)">×</button>
+    </span>
+  `).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const box = document.getElementById('press-op-box');
+  const menu = document.getElementById('press-op-menu');
+  if (box && menu && !box.contains(e.target)) {
+    menu.classList.remove('open');
+  }
+});
+
+/* ===== SUBMIT HEAT PRESS ===== */
+async function submitDivPress() {
+  const po = document.getElementById('hs-po')?.value.trim() || '';
+  if (!po) return showAlert('hs-alert', 'Nomor Order / PO wajib diisi.', false);
+
+  // Validasi jika menggunakan baris dinamis pressKainItems (maks 3 baris)
+  if (Array.isArray(pressKainItems) && pressKainItems.length > 0) {
+    for (let i = 0; i < pressKainItems.length; i++) {
+      const k = pressKainItems[i];
+      const numBerat = parseFloat(String(k.berat || '').replace(',', '.'));
+      if (!k.nama) {
+        return showAlert('hs-alert', `Jenis Kain baris ${i + 1} wajib dipilih.`, false);
+      }
+      if (!numBerat || numBerat <= 0) {
+        return showAlert('hs-alert', `Berat (KG) untuk "${k.nama}" wajib diisi.`, false);
+      }
+      if (!k.photoDataUrl) {
+        return showAlert('hs-alert', `Foto timbangan untuk "${k.nama}" wajib diupload.`, false);
       }
     }
+    // Sinkronkan ke hidden input kain1..3, berat1..3 & divPhotos.press
+    if (typeof syncPressHiddenFields === 'function') syncPressHiddenFields();
+    divPhotos.press = pressKainItems.map((k, idx) => ({
+      name: k.photoName || `timbangan-${idx + 1}.jpg`,
+      dataUrl: k.photoDataUrl
+    }));
+  } else {
+    return showAlert('hs-alert', 'Minimal 1 Jenis Kain wajib dipilih dan dilengkapi berat serta foto timbangan.', false);
+  }
+
+  if (!divPhotos.press.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+
+  const operatorVal = (Array.isArray(pressSelectedOps) && pressSelectedOps.length > 0)
+    ? pressSelectedOps.join(', ')
+    : (document.getElementById('hs-operators')?.value.trim() || '');
+  if (!operatorVal) {
+    return showAlert('hs-alert', 'Minimal 1 Operator wajib dipilih.', false);
+  }
+
+  const btn = document.getElementById('btn-save-press') || document.querySelector('#div-panel-press button.btn');
+  setGlobalSaveLoading(btn, true);
+  try {
+    const res = await callApi({
+      action: 'uploadLogProduksi',
+      nomorOrder: po,
+      stage: 'PRESS',
+      kain1: document.getElementById('hs-kain-1')?.value || '',
+      berat1: document.getElementById('hs-berat-1')?.value || '',
+      kain2: document.getElementById('hs-kain-2')?.value || '',
+      berat2: document.getElementById('hs-berat-2')?.value || '',
+      kain3: document.getElementById('hs-kain-3')?.value || '',
+      berat3: document.getElementById('hs-berat-3')?.value || '',
+      photos: divPhotos.press,
+      operatorName: operatorVal || (currentUser ? getCurrentUserName() : ''),
+      catatan: document.getElementById('hs-catatan')?.value.trim() || '',
+      allowOverwrite: !!divOverrideAllowed.press
+    });
+    showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
+    if (res?.ok) {
+      if (typeof lockDivOverride === 'function') lockDivOverride('press', false, 'save-success');
+      if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
+      setTimeout(() => {
+        if (typeof resetActiveDivTabWithStagger === 'function') {
+          resetActiveDivTabWithStagger('press');
+        }
+      }, 1200);
+    }
+  } catch (err) {
+    showAlert('hs-alert', 'Terjadi kesalahan jaringan/server: ' + (err?.message || err), false);
+  } finally {
+    setGlobalSaveLoading(btn, false);
+  }
+}
 
     async function submitDivCutting() {
       const po = document.getElementById('ct-po').value.trim();
