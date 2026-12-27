@@ -2552,6 +2552,69 @@ select.cs-native-hidden { display:none !important; }
   text-transform: uppercase;
 }
 
+    /* Animasi Skeleton khusus field input saat mengetik PO */
+@keyframes pressSkeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.press-skeleton {
+  background: linear-gradient(90deg,
+    rgba(30, 41, 59, 0.85) 25%,
+    rgba(124, 58, 237, 0.32) 50%,
+    rgba(30, 41, 59, 0.85) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: pressSkeletonShimmer 1.2s infinite linear !important;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+/* Preview foto timbangan 1 per 1 tepat di bawah baris kain */
+.press-kain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+
+.press-kain-card .press-kain-row {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.press-foto-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.press-foto-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  cursor: pointer;
+}
+
+.press-foto-del {
+  background: rgba(251, 113, 133, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
   </style>
 </head>
 <body>
@@ -3039,7 +3102,7 @@ select.cs-native-hidden { display:none !important; }
     <h3>👕 Heat Press Operator</h3>
     <div style="display:flex; align-items:center; gap:8px;">
       <span class="badge badge-opt" id="dl-badge-press">DL: -</span>
-      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press')"><span class="reset-icon">↻</span> Reset Data</button>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-press', this, 'press'); resetPressFormData();"><span class="reset-icon">↻</span> Reset Data</button>
       <button type="button" class="btn-override-lock" id="btn-ovr-press" onclick="toggleDivOverride('press', this)" title="Buka Kunci untuk Mengedit">🔐</button>
     </div>
   </div>
@@ -4908,7 +4971,11 @@ function closeWarnModal() {
       const setTxt = (id,v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setVal = (id,v) => { const el = document.getElementById(id); if (el) el.value = v; };
       if (div === 'print') { setTxt('dl-badge-print','DL: -'); setVal('pr-nama-order',''); }
-      else if (div === 'press') { setTxt('dl-badge-press','DL: -'); setVal('hs-info',''); }
+      else if (div === 'press') {
+        setTxt('dl-badge-press','DL: -');
+        setVal('hs-info','');
+        if (typeof resetPressFormData === 'function') resetPressFormData();
+      }
       else if (div === 'cutting') { setTxt('dl-badge-cutting','DL: -'); setVal('ct-info',''); }
       else if (div === 'qc') { setTxt('dl-badge-qc','DL: -'); setVal('qc-info',''); }
       else if (div === 'accountant') {
@@ -4945,11 +5012,13 @@ function closeWarnModal() {
       if (!po) {
         clearDivData(div);
         if (div === 'print') setPrintSkeleton(false);
+        if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(false);
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`; }
         return;
       }
       clearDivData(div);
       if (div === 'print') setPrintSkeleton(true);
+      if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(true);
       if (div === 'accountant') showAccSkeleton();
     }
 
@@ -6777,7 +6846,7 @@ function closeKaryawanDetailModal() {
       }
     }
 
-    /* ===== STATE & FUNGSI PENDUKUNG HEAT PRESS OPERATOR ===== */
+    /* ===== STATE & FUNGSI PENDUKUNG HEAT PRESS OPERATOR (REVISI) ===== */
 let pressKainItems = [];       // [{ nama, berat, photoDataUrl, photoName }]
 let pressSelectedOps = [];     // Maks 4 nama operator
 const PRESS_ALLOWED_ROLES = [
@@ -6786,6 +6855,52 @@ const PRESS_ALLOWED_ROLES = [
   'PRODUCTION HELPER',
   'DTF OPERATOR'
 ];
+
+/* 1. ANIMASI SKELETON LOADING SAAT MENGETIK PO */
+function setPressSkeleton(active) {
+  const infoEl = document.getElementById('hs-info');
+  const listEl = document.getElementById('hs-kain-list');
+  if (infoEl) {
+    infoEl.classList.toggle('press-skeleton', !!active);
+    if (active) infoEl.placeholder = 'Mencari data order...';
+  }
+  if (listEl) {
+    if (active) {
+      listEl.innerHTML = `
+        <div class="press-kain-card press-skeleton" style="height:52px;"></div>
+      `;
+    }
+  }
+}
+
+/* 2. RESET TOTAL SEMUA DATA DI TAB HEAT PRESS */
+function resetPressFormData() {
+  pressKainItems = [];
+  pressSelectedOps = [];
+  if (typeof divPhotos === 'object' && divPhotos) divPhotos.press = [];
+
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('hs-po', '');
+  setVal('hs-info', '');
+  setVal('hs-catatan', '');
+  setVal('hs-operators', '');
+  setVal('hs-kain-picker', '');
+  for (let i = 1; i <= 3; i++) {
+    setVal(`hs-kain-${i}`, '');
+    setVal(`hs-berat-${i}`, '');
+  }
+
+  const dl = document.getElementById('dl-badge-press');
+  if (dl) dl.textContent = 'DL: -';
+  const meta = document.getElementById('hs-meta');
+  if (meta) meta.textContent = '';
+
+  setPressSkeleton(false);
+  renderPressKainRows();
+  renderPressOperatorChips();
+  populatePressKainPicker();
+  populatePressOperatorMenu();
+}
 
 /* Sinkronisasi ke hidden input lama agar kompatibel penuh */
 function syncPressHiddenFields() {
@@ -6800,8 +6915,62 @@ function syncPressHiddenFields() {
   if (opEl) opEl.value = pressSelectedOps.join(', ');
 }
 
-/* Dipanggil dari lookupOrderForDiv('press', ...) untuk mengisi baris kain dari data CS */
+/* 3. AMBIL DAFTAR KAIN DARI SUMBER YANG SAMA DENGAN TAB CS */
+function getPressMasterKainOptions() {
+  // Prioritas 1: salin langsung dari opsi dropdown jenis kain di Tab CS jika ada di DOM
+  const csSelect = document.getElementById('cs-kain')
+    || document.getElementById('cs-jenis-kain')
+    || document.querySelector('#tab-cs select[id*="kain"]');
+  if (csSelect && csSelect.options && csSelect.options.length > 1) {
+    return Array.from(csSelect.options)
+      .map(opt => String(opt.value || opt.textContent || '').trim())
+      .filter(v => v && !v.startsWith('+') && !v.toLowerCase().includes('pilih jenis kain'));
+  }
+
+  // Prioritas 2: variabel master kain global yang biasa dipakai CS
+  const candidates = [
+    window.masterKainList,
+    window.kainOptions,
+    window.listKain,
+    window.configKain,
+    (typeof masterKainList !== 'undefined' ? masterKainList : null),
+    (typeof kainOptions !== 'undefined' ? kainOptions : null),
+    (typeof hargaKainList !== 'undefined' ? hargaKainList : null)
+  ];
+  for (const src of candidates) {
+    if (Array.isArray(src) && src.length > 0) {
+      return src
+        .map(item => typeof item === 'string' ? item : (item.nama || item.kodeNama || item.jenisKain || ''))
+        .map(s => String(s).trim())
+        .filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function populatePressKainPicker() {
+  const sel = document.getElementById('hs-kain-picker');
+  if (!sel) return;
+  const list = [...new Set(getPressMasterKainOptions())];
+  sel.innerHTML = '<option value="">+ Klik untuk memilih / menambah jenis kain...</option>';
+  list.forEach(nama => {
+    const opt = document.createElement('option');
+    opt.value = nama;
+    opt.textContent = nama;
+    sel.appendChild(opt);
+  });
+}
+
 function populatePressKainFromOrder(orderObj) {
+  setPressSkeleton(false);
+  if (!orderObj) {
+    pressKainItems = [];
+    populatePressKainPicker();
+    renderPressKainRows();
+    populatePressOperatorMenu();
+    return;
+  }
+
   const rawKain = orderObj?.kainList || orderObj?.kainItems || orderObj?.jenisKainList || orderObj?.kain || [];
   let parsed = [];
   if (Array.isArray(rawKain)) {
@@ -6819,25 +6988,11 @@ function populatePressKainFromOrder(orderObj) {
       photoName: ''
     }));
   }
+
   pressKainItems = parsed.slice(0, 3);
   populatePressKainPicker();
   renderPressKainRows();
   populatePressOperatorMenu();
-}
-
-function populatePressKainPicker() {
-  const sel = document.getElementById('hs-kain-picker');
-  if (!sel) return;
-  const master = Array.isArray(window.masterKainList) ? window.masterKainList : [];
-  sel.innerHTML = '<option value="">+ Klik untuk memilih jenis kain...</option>';
-  master.forEach(item => {
-    const nama = typeof item === 'string' ? item : (item.nama || item.kodeNama || '');
-    if (!nama) return;
-    const opt = document.createElement('option');
-    opt.value = nama;
-    opt.textContent = nama;
-    sel.appendChild(opt);
-  });
 }
 
 function addPressKainFromSelect(sel) {
@@ -6845,57 +7000,70 @@ function addPressKainFromSelect(sel) {
   sel.value = '';
   if (!nama) return;
   if (pressKainItems.length >= 3) {
-    return showAlert('hs-alert', 'Maksimal 3 jenis kain untuk satu order.', false);
+    return showAlert('hs-alert', 'Maksimal 3 jenis kain. Hapus salah satu jika ingin mengganti.', false);
   }
   if (pressKainItems.some(k => k.nama === nama)) {
-    return showAlert('hs-alert', 'Jenis kain tersebut sudah ditambahkan.', false);
+    return showAlert('hs-alert', 'Jenis kain tersebut sudah ada di daftar.', false);
   }
   pressKainItems.push({ nama, berat: '', photoDataUrl: '', photoName: '' });
   renderPressKainRows();
 }
 
+/* 4. RENDER BARIS KAIN + BERAT AKTUAL + PREVIEW FOTO 1 PER 1 DI BAWAHNYA */
 function renderPressKainRows() {
   const box = document.getElementById('hs-kain-list');
   if (!box) return;
   if (pressKainItems.length === 0) {
-    box.innerHTML = '<div style="font-size:0.76rem; color:#64748b; padding:6px 2px;">Belum ada jenis kain. Masukkan Nomor Order atau pilih dari dropdown di atas.</div>';
+    box.innerHTML = '<div style="font-size:0.76rem; color:#64748b; padding:6px 2px;">Belum ada jenis kain. Masukkan Nomor Order atau pilih dari dropdown di atas (maksimal 3 jenis kain).</div>';
     syncPressHiddenFields();
     return;
   }
 
   box.innerHTML = pressKainItems.map((item, idx) => `
-    <div class="press-kain-row">
-      <div class="press-kain-name">${item.nama}</div>
+    <div class="press-kain-card">
+      <div class="press-kain-row">
+        <div class="press-kain-name">${item.nama}</div>
 
-      <div class="press-weight-wrap">
-        <input
-          type="text"
-          inputmode="decimal"
-          placeholder="0"
-          value="${item.berat || ''}"
-          oninput="filterAngkaKoma(this); pressKainItems[${idx}].berat = this.value; syncPressHiddenFields();"
-        />
-        <span class="press-weight-unit">KG</span>
+        <div class="press-weight-wrap">
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="Berat aktual"
+            value="${item.berat || ''}"
+            oninput="filterAngkaKoma(this); pressKainItems[${idx}].berat = this.value; syncPressHiddenFields();"
+          />
+          <span class="press-weight-unit">KG</span>
+        </div>
+
+        <div class="press-foto-wrap">
+          <input
+            type="file"
+            id="hs-foto-file-${idx}"
+            accept="image/*"
+            capture="environment"
+            style="display:none;"
+            onchange="onPressKainPhotoSelected(${idx}, this)"
+          />
+          <button type="button" class="press-foto-btn" onclick="document.getElementById('hs-foto-file-${idx}').click()">
+            📷 ${item.photoDataUrl ? 'GANTI FOTO' : 'FOTO TIMBANGAN'}
+          </button>
+          <span class="press-foto-name" id="hs-foto-name-${idx}">
+            ${item.photoName || 'Wajib upload foto...'}
+          </span>
+        </div>
+
+        <button type="button" class="press-remove-btn" onclick="removePressKainRow(${idx})" title="Hapus jenis kain ini">×</button>
       </div>
 
-      <div class="press-foto-wrap">
-        <input
-          type="file"
-          id="hs-foto-file-${idx}"
-          accept="image/*"
-          capture="environment"
-          style="display:none;"
-          onchange="onPressKainPhotoSelected(${idx}, this)"
-        />
-        <button type="button" class="press-foto-btn" onclick="document.getElementById('hs-foto-file-${idx}').click()">
-          📷 FOTO TIMBANGAN
-        </button>
-        <span class="press-foto-name" id="hs-foto-name-${idx}">
-          ${item.photoName || 'Wajib upload foto...'}
-        </span>
-      </div>
-
-      <button type="button" class="press-remove-btn" onclick="removePressKainRow(${idx})" title="Hapus baris">×</button>
+      ${item.photoDataUrl ? `
+        <div class="press-foto-preview-box">
+          <img src="${item.photoDataUrl}" alt="Foto ${item.nama}" class="press-foto-thumb" onclick="window.open('${item.photoDataUrl}', '_blank')" />
+          <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
+            <span style="font-size:0.74rem; color:#67e8f9; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.photoName || 'Foto timbangan'}</span>
+            <button type="button" class="press-foto-del" onclick="removePressKainPhoto(${idx})">🗑 Hapus Foto</button>
+          </div>
+        </div>
+      ` : ''}
     </div>
   `).join('');
 
@@ -6907,6 +7075,13 @@ function removePressKainRow(idx) {
   renderPressKainRows();
 }
 
+function removePressKainPhoto(idx) {
+  if (!pressKainItems[idx]) return;
+  pressKainItems[idx].photoDataUrl = '';
+  pressKainItems[idx].photoName = '';
+  renderPressKainRows();
+}
+
 function onPressKainPhotoSelected(idx, input) {
   const file = input.files?.[0];
   if (!file) return;
@@ -6914,30 +7089,46 @@ function onPressKainPhotoSelected(idx, input) {
   reader.onload = () => {
     pressKainItems[idx].photoDataUrl = reader.result;
     pressKainItems[idx].photoName = file.name;
-    const lbl = document.getElementById(`hs-foto-name-${idx}`);
-    if (lbl) lbl.textContent = file.name;
+    renderPressKainRows();
   };
   reader.readAsDataURL(file);
 }
 
-/* ===== MULTI-SELECT OPERATOR (MAKS 4 ORANG, FILTER ROLE PRODUKSI) ===== */
+/* 5. MULTI-SELECT OPERATOR DARI TABSHEET USERS (FILTER ROLE PRODUKSI) */
+function getPressUsersSource() {
+  const candidates = [
+    window.allUsers,
+    window.usersList,
+    window.userList,
+    window.masterUsers,
+    (typeof allUsers !== 'undefined' ? allUsers : null),
+    (typeof usersList !== 'undefined' ? usersList : null),
+    (typeof userList !== 'undefined' ? userList : null)
+  ];
+  for (const src of candidates) {
+    if (Array.isArray(src) && src.length > 0) return src;
+  }
+  return [];
+}
+
 function populatePressOperatorMenu() {
   const menu = document.getElementById('press-op-menu');
   if (!menu) return;
-  const users = Array.isArray(window.allUsers) ? window.allUsers : (typeof allUsers !== 'undefined' ? allUsers : []);
+  const users = getPressUsersSource();
   const filtered = users.filter(u => {
-    const role = String(u.role || u.jabatan || '').trim().toUpperCase();
+    const role = String(u.role || u.ROLE || u.jabatan || '').trim().toUpperCase();
     return PRESS_ALLOWED_ROLES.includes(role);
   });
 
   if (filtered.length === 0) {
-    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8;">Daftar operator belum termuat.</div>';
+    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8;">Belum ada user dengan role produksi (Print / Heat Press / Helper / DTF).</div>';
     return;
   }
 
   menu.innerHTML = filtered.map(u => {
-    const nama = String(u.nama || u.name || '').trim();
-    const role = String(u.role || u.jabatan || '').trim();
+    const nama = String(u.nama || u.NAMA || u.name || '').trim();
+    const role = String(u.role || u.ROLE || u.jabatan || '').trim();
+    if (!nama) return '';
     const isSel = pressSelectedOps.includes(nama);
     return `
       <div class="press-op-item ${isSel ? 'selected' : ''}" onclick="togglePressOperator('${nama.replace(/'/g, "\\'")}', event)">
