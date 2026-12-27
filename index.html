@@ -2369,7 +2369,7 @@ select.cs-native-hidden { display:none !important; }
 
 .press-kain-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1.4fr) 130px minmax(180px, 1fr) 36px;
+  grid-template-columns: minmax(180px, 1.5fr) 130px auto 36px;
   gap: 10px;
   align-items: center;
   background: rgba(15, 23, 42, 0.72);
@@ -2421,11 +2421,9 @@ select.cs-native-hidden { display:none !important; }
 .press-foto-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(9, 13, 28, 0.85);
-  border: 1px dashed rgba(168, 85, 247, 0.55);
-  border-radius: 10px;
-  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  padding: 0;
   min-height: 38px;
 }
 
@@ -2434,18 +2432,10 @@ select.cs-native-hidden { display:none !important; }
   color: #fff;
   border: none;
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-}
-
-.press-foto-name {
-  font-size: 11px;
-  color: #94a3b8;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -2613,6 +2603,32 @@ select.cs-native-hidden { display:none !important; }
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+    /* Ubah teks dropdown Jenis Kain Heat Press agar sama seperti form CS */
+#hs-kain-picker,
+#hs-kain-picker option:first-child,
+#div-panel-press select#hs-kain-picker {
+  text-transform: none !important;
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+/* Jika teksnya dibungkus oleh custom dropdown wrapper */
+#div-panel-press .custom-select-trigger,
+#div-panel-press .custom-dropdown-label,
+#div-panel-press .custom-select .selected-text {
+  text-transform: none !important;
+}
+
+    /* Hapus paksaan huruf kapital pada keterangan & placeholder Operator */
+#div-panel-press .press-op-box,
+#div-panel-press .press-op-trigger,
+#div-panel-press #press-op-chips,
+#div-panel-press #press-op-chips span,
+#div-panel-press label span:not(.req-star) {
+  text-transform: none !important;
 }
 
   </style>
@@ -3121,13 +3137,10 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-  <!-- JENIS KAIN * / BERAT (KG) * / FOTO TIMBANGAN * (MAKS 3 BARIS, TANPA HARGA) -->
+  <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * (MAKS 3 BARIS, TANPA HARGA) -->
   <div style="margin-top:12px;">
     <label>
-      JENIS KAIN <span class="req-star">*</span>
-      / BERAT (KG) <span class="req-star">*</span>
-      / FOTO TIMBANGAN <span class="req-star">*</span>
-      <span style="font-weight:400; color:#94a3b8; font-size:0.72rem;">(Maksimal 3 jenis kain)</span>
+      JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN <span class="req-star">*</span>
     </label>
 
     <select id="hs-kain-picker" onchange="addPressKainFromSelect(this)" style="margin-top:6px;">
@@ -3147,20 +3160,20 @@ select.cs-native-hidden { display:none !important; }
   <input type="hidden" id="hs-operators" />
 
   <!-- OPERATOR MULTI-SELECT (MAKS 4 ORANG, ROLE PRODUKSI) -->
-  <div style="margin-top:12px;">
-    <label>
-      OPERATOR <span class="req-star">*</span>
-      <span style="font-weight:400; color:#94a3b8; font-size:0.72rem;">(Pilih 1–4 orang)</span>
-    </label>
-    <div class="press-op-box" id="press-op-box">
-      <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
-        <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <span style="color:#64748b; font-size:0.84rem;">+ Pilih operator produksi...</span>
-        </div>
+<div style="margin-top:12px;">
+  <label>
+    OPERATOR <span class="req-star">*</span>
+  </label>
+  <div class="press-op-box" id="press-op-box">
+    <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
+      <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span style="color:#64748b; font-size:0.84rem; text-transform:none; font-style:italic;">+ Pilih operator produksi...</span>
       </div>
-      <div id="press-op-menu" class="press-op-menu"></div>
     </div>
+    <div id="press-op-menu" class="press-op-menu"></div>
   </div>
+</div>
+
 
   <!-- CATATAN SEBELUM TOMBOL SIMPAN -->
   <div style="margin-top:12px;">
@@ -6915,9 +6928,38 @@ function syncPressHiddenFields() {
   if (opEl) opEl.value = pressSelectedOps.join(', ');
 }
 
-/* 3. AMBIL DAFTAR KAIN DARI SUMBER YANG SAMA DENGAN TAB CS */
+/* ===== CACHE DROPDOWN KAIN (MASTER) & OPERATOR (USERS) DARI SPREADSHEET ===== */
+window.pressMasterKainCache = window.pressMasterKainCache || [];
+window.pressOperatorsCache = window.pressOperatorsCache || [];
+let pressDropdownLoading = false;
+
+async function ensurePressDropdownData(forceReload = false) {
+  if (!forceReload && window.pressMasterKainCache.length > 0 && window.pressOperatorsCache.length > 0) {
+    return;
+  }
+  if (pressDropdownLoading) return;
+  pressDropdownLoading = true;
+  try {
+    const res = await callApi({ action: 'getPressDropdownData' });
+    if (res && res.ok) {
+      if (Array.isArray(res.kainList)) window.pressMasterKainCache = res.kainList;
+      if (Array.isArray(res.operators)) window.pressOperatorsCache = res.operators;
+    }
+  } catch (err) {
+    console.warn('Gagal memuat dropdown Press dari server:', err);
+  } finally {
+    pressDropdownLoading = false;
+  }
+}
+
+/* 3. AMBIL DAFTAR KAIN DARI TAB MASTER SPREADSHEET (KATEGORI KAIN) */
 function getPressMasterKainOptions() {
-  // Prioritas 1: salin langsung dari opsi dropdown jenis kain di Tab CS jika ada di DOM
+  // Prioritas 1: data langsung dari endpoint getPressDropdownData (tab MASTER kategori KAIN)
+  if (Array.isArray(window.pressMasterKainCache) && window.pressMasterKainCache.length > 0) {
+    return window.pressMasterKainCache;
+  }
+
+  // Prioritas 2: salin langsung dari opsi dropdown jenis kain di Tab CS jika ada di DOM
   const csSelect = document.getElementById('cs-kain')
     || document.getElementById('cs-jenis-kain')
     || document.querySelector('#tab-cs select[id*="kain"]');
@@ -6927,7 +6969,7 @@ function getPressMasterKainOptions() {
       .filter(v => v && !v.startsWith('+') && !v.toLowerCase().includes('pilih jenis kain'));
   }
 
-  // Prioritas 2: variabel master kain global yang biasa dipakai CS
+  // Prioritas 3: variabel master kain global yang biasa dipakai CS
   const candidates = [
     window.masterKainList,
     window.kainOptions,
@@ -6948,11 +6990,21 @@ function getPressMasterKainOptions() {
   return [];
 }
 
-function populatePressKainPicker() {
+async function populatePressKainPicker() {
   const sel = document.getElementById('hs-kain-picker');
   if (!sel) return;
+
+  if (window.pressMasterKainCache.length === 0) {
+    sel.innerHTML = '<option value="">Memuat daftar jenis kain...</option>';
+    await ensurePressDropdownData();
+  }
+
   const list = [...new Set(getPressMasterKainOptions())];
-  sel.innerHTML = '<option value="">+ Klik untuk memilih / menambah jenis kain...</option>';
+  sel.innerHTML = '<option value="">+ Klik untuk mengubah/menambah jenis kain...</option>';
+  if (list.length === 0) {
+    sel.innerHTML = '<option value="">(Tidak ada data kategori KAIN diDatabase)</option>';
+    return;
+  }
   list.forEach(nama => {
     const opt = document.createElement('option');
     opt.value = nama;
@@ -7014,7 +7066,7 @@ function renderPressKainRows() {
   const box = document.getElementById('hs-kain-list');
   if (!box) return;
   if (pressKainItems.length === 0) {
-    box.innerHTML = '<div style="font-size:0.76rem; color:#64748b; padding:6px 2px;">Belum ada jenis kain. Masukkan Nomor Order atau pilih dari dropdown di atas (maksimal 3 jenis kain).</div>';
+    box.innerHTML = '<div style="font-size:0.76rem; color:#64748b; padding:6px 2px;">Belum ada jenis kain. Masukkan Nomor Order terlebih dahulu.</div>';
     syncPressHiddenFields();
     return;
   }
@@ -7047,9 +7099,6 @@ function renderPressKainRows() {
           <button type="button" class="press-foto-btn" onclick="document.getElementById('hs-foto-file-${idx}').click()">
             📷 ${item.photoDataUrl ? 'GANTI FOTO' : 'FOTO TIMBANGAN'}
           </button>
-          <span class="press-foto-name" id="hs-foto-name-${idx}">
-            ${item.photoName || 'Wajib upload foto...'}
-          </span>
         </div>
 
         <button type="button" class="press-remove-btn" onclick="removePressKainRow(${idx})" title="Hapus jenis kain ini">×</button>
@@ -7213,7 +7262,7 @@ async function submitDivPress() {
       dataUrl: k.photoDataUrl
     }));
   } else {
-    return showAlert('hs-alert', 'Minimal 1 Jenis Kain wajib dipilih dan dilengkapi berat serta foto timbangan.', false);
+    return showAlert('hs-alert', 'Minimal 1 Jenis Kain WAJIB + Foto.', false);
   }
 
   if (!divPhotos.press.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
