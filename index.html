@@ -2597,24 +2597,6 @@ select.cs-native-hidden { display:none !important; }
   text-transform: uppercase;
 }
 
-/* Animasi Skeleton khusus field input saat mengetik PO */
-@keyframes pressSkeletonShimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.press-skeleton {
-  background: linear-gradient(90deg,
-    rgba(30, 41, 59, 0.85) 25%,
-    rgba(124, 58, 237, 0.32) 50%,
-    rgba(30, 41, 59, 0.85) 75%
-  ) !important;
-  background-size: 200% 100% !important;
-  animation: pressSkeletonShimmer 1.2s infinite linear !important;
-  color: transparent !important;
-  pointer-events: none;
-}
-
 /* Override global uppercase & style placeholder Jenis Kain Heat Press */
 #div-panel-press #hs-kain-picker,
 #div-panel-press #hs-kain-picker option,
@@ -2687,6 +2669,73 @@ select.cs-native-hidden { display:none !important; }
   color: rgba(148, 163, 184, 0.72) !important;
 }
 
+    /* Tampilan dropdown Jenis Kain Heat Press persis seperti tab CS (Gambar 2) */
+#gs-press-kain-menu {
+  display: none;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px 0;
+  background: #0b1120;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 12px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+}
+
+#gs-press-kain.open #gs-press-kain-menu {
+  display: flex;
+}
+
+#gs-press-kain-menu .g-select-option {
+  display: flex !important;
+  align-items: center;
+  width: 100% !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 16px !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  color: #f8fafc !important;
+  cursor: pointer;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+#gs-press-kain-menu .g-select-option:hover {
+  background: rgba(168, 85, 247, 0.18) !important;
+}
+
+/* Warna Kode Item (Ungu Tema) & Nama Kain (Putih Tema) */
+#gs-press-kain-menu .press-kain-kode {
+  color: #c084fc !important;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+#gs-press-kain-menu .press-kain-sep {
+  color: #64748b !important;
+  font-weight: 600;
+}
+
+#gs-press-kain-menu .press-kain-label {
+  color: #f8fafc !important;
+  font-weight: 700;
+}
+
+/* Scrollbar ungu tipis seperti Gambar 2 */
+#gs-press-kain-menu::-webkit-scrollbar {
+  width: 6px;
+}
+#gs-press-kain-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+#gs-press-kain-menu::-webkit-scrollbar-thumb {
+  background: #7c3aed;
+  border-radius: 999px;
+}
     
   </style>
 </head>
@@ -5079,25 +5128,64 @@ function closeWarnModal() {
 
 
     function showAccSkeleton() {
-      const box = document.getElementById('acc-detail-box');
-      if (box) box.innerHTML = Array.from({length:4}).map(()=>`<div class="sk-row"><div class="sk-bar" style="width:72%;"></div><div class="sk-bar" style="width:55%;margin:0 auto;"></div><div class="sk-bar" style="width:70%;margin-left:auto;"></div></div>`).join('');
-      const totalEl = document.getElementById('acc-total-val'); if (totalEl) totalEl.innerHTML = `<span class="sk-bar" style="display:inline-block;width:110px;height:18px;"></span>`;
-    }
+  const box = document.getElementById('acc-detail-box');
+  if (box) {
+    box.innerHTML = Array.from({ length: 4 }).map(() =>
+      `<div class="sk-row"><div class="sk-bar" style="width:72%;"></div><div class="sk-bar" style="width:55%;margin:0 auto;"></div><div class="sk-bar" style="width:70%;margin-left:auto;"></div></div>`
+    ).join('');
+  }
+  const totalEl = document.getElementById('acc-total-val');
+  if (totalEl) {
+    totalEl.innerHTML = `<span class="sk-bar" style="display:inline-block;width:110px;height:18px;"></span>`;
+  }
+}
 
-    function onPoTyping(div, rawPo) {
-      const po = String(rawPo||'').trim().toUpperCase();
-      if (!po) {
-        clearDivData(div);
-        if (div === 'print') setPrintSkeleton(false);
-        if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(false);
-        if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`; }
-        return;
+function onPoTyping(div, rawPo) {
+  const po = String(rawPo || '').trim().toUpperCase();
+
+  if (!po) {
+    clearDivData(div);
+    if (div === 'print') setPrintSkeleton(false);
+    if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(false);
+    if (div === 'accountant') {
+      const box = document.getElementById('acc-detail-box');
+      if (box) {
+        box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan Nomor Order untuk melihat rincian tagihan LKP.</div>`;
       }
-      clearDivData(div);
-      if (div === 'print') setPrintSkeleton(true);
-      if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(true);
-      if (div === 'accountant') showAccSkeleton();
     }
+    return;
+  }
+
+  clearDivData(div);
+  if (div === 'print') setPrintSkeleton(true);
+  if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(true);
+  if (div === 'accountant') showAccSkeleton();
+}
+
+function setPressSkeleton(isLoading) {
+  const infoEl = document.getElementById('hs-customer-order') || document.getElementById('hs-info');
+  const kainListEl = document.getElementById('hs-kain-list');
+
+  if (infoEl) {
+    infoEl.classList.toggle('sk-bar', !!isLoading);
+    if (isLoading && 'value' in infoEl) infoEl.value = '';
+  }
+
+  if (!kainListEl) return;
+
+  if (isLoading) {
+    kainListEl.innerHTML = Array.from({ length: 2 }).map(() => `
+      <div class="press-kain-card sk-row" data-skeleton="1" style="padding:14px; border-radius:12px; border:1px solid rgba(148,163,184,0.18); background:rgba(15,23,42,0.55); display:flex; align-items:center; gap:12px;">
+        <div class="sk-bar" style="height:16px; flex:1; border-radius:6px;"></div>
+        <div class="sk-bar" style="height:32px; width:86px; border-radius:8px;"></div>
+        <div class="sk-bar" style="height:32px; width:130px; border-radius:8px;"></div>
+      </div>
+    `).join('');
+  } else {
+    // Hapus hanya placeholder skeleton agar data kain asli yang sudah masuk tidak hilang
+    kainListEl.querySelectorAll('[data-skeleton="1"]').forEach(el => el.remove());
+  }
+}
 
     function lookupOrderForDiv(div, rawPo, showNotFound = false) {
       const po = String(rawPo||'').trim().toUpperCase();
@@ -7094,7 +7182,17 @@ async function populatePressKainPicker() {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'g-select-option';
-    item.textContent = cleanLabel;
+
+    // Pisahkan "PRTX-2001 / NAMA KAIN" agar kode berwarna ungu & nama berwarna putih
+    const slashIdx = cleanLabel.indexOf(' / ');
+    if (slashIdx > 0) {
+      const kode = cleanLabel.slice(0, slashIdx).trim();
+      const nama = cleanLabel.slice(slashIdx + 3).trim();
+      item.innerHTML = `<span class="press-kain-kode">${kode}</span><span class="press-kain-sep">/</span><span class="press-kain-label">${nama}</span>`;
+    } else {
+      item.innerHTML = `<span class="press-kain-label">${cleanLabel}</span>`;
+    }
+
     item.onclick = () => {
       addPressKainByName(cleanLabel);
       const wrap = document.getElementById('gs-press-kain');
