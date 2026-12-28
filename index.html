@@ -2360,6 +2360,16 @@ select.cs-native-hidden { display:none !important; }
   margin-left: 3px;
 }
 
+.press-kain-placeholder,
+.press-op-placeholder {
+  color: rgba(148, 163, 184, 0.72);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.9rem;
+}
+
 .press-kain-list {
   display: flex;
   flex-direction: column;
@@ -2542,7 +2552,7 @@ select.cs-native-hidden { display:none !important; }
   text-transform: uppercase;
 }
 
-    /* Animasi Skeleton khusus field input saat mengetik PO */
+/* Animasi Skeleton khusus field input saat mengetik PO */
 @keyframes pressSkeletonShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -7024,14 +7034,14 @@ async function populatePressKainPicker() {
   if (!sel) return;
 
   if (window.pressMasterKainCache.length === 0) {
-    sel.innerHTML = '<option value="" style="text-transform:none; font-style:italic; color:#64748b;">Memuat daftar jenis kain...</option>';
+    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">Memuat daftar jenis kain...</option>';
     await ensurePressDropdownData();
   }
 
   const list = [...new Set(getPressMasterKainOptions())];
-  sel.innerHTML = '<option value="" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk mengubah/menambah jenis kain...</option>';
+  sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk memilih jenis kain...</option>';
   if (list.length === 0) {
-    sel.innerHTML = '<option value="" style="text-transform:none; font-style:italic; color:#64748b;">(Tidak ada data kategori KAIN di Database)</option>';
+    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">(Tidak ada data kategori KAIN di Database)</option>';
     return;
   }
   list.forEach(nama => {
@@ -7176,6 +7186,11 @@ function onPressKainPhotoSelected(idx, input) {
 
 /* 5. MULTI-SELECT OPERATOR DARI TABSHEET USERS (FILTER ROLE PRODUKSI) */
 function getPressUsersSource() {
+  // Prioritas 1: data langsung dari endpoint getPressDropdownData (tab USERS kolom E)
+  if (Array.isArray(window.pressOperatorsCache) && window.pressOperatorsCache.length > 0) {
+    return window.pressOperatorsCache;
+  }
+
   const candidates = [
     window.allUsers,
     window.usersList,
@@ -7191,13 +7206,19 @@ function getPressUsersSource() {
   return [];
 }
 
-function populatePressOperatorMenu() {
+async function populatePressOperatorMenu() {
   const menu = document.getElementById('press-op-menu');
   if (!menu) return;
+
+  if (window.pressOperatorsCache.length === 0) {
+    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8; font-style:italic;">Memuat daftar operator...</div>';
+    await ensurePressDropdownData();
+  }
+
   const users = getPressUsersSource();
   const filtered = users.filter(u => {
     const role = String(u.role || u.ROLE || u.jabatan || '').trim().toUpperCase();
-    return PRESS_ALLOWED_ROLES.includes(role);
+    return PRESS_ALLOWED_ROLES.some(r => role.includes(r));
   });
 
   if (filtered.length === 0) {
@@ -7247,7 +7268,7 @@ function renderPressOperatorChips() {
   const wrap = document.getElementById('press-op-chips');
   if (!wrap) return;
   if (pressSelectedOps.length === 0) {
-    wrap.innerHTML = '<span style="color:#64748b; font-size:0.84rem; text-transform:none; font-style:italic;">+ Pilih operator produksi...</span>';
+    wrap.innerHTML = '<span class="press-op-placeholder" style="color:#64748b; font-size:0.84rem; text-transform:none; font-style:italic;">+ Pilih operator produksi...</span>';
     return;
   }
   wrap.innerHTML = pressSelectedOps.map(nama => `
