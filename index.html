@@ -2645,6 +2645,24 @@ select.cs-native-hidden { display:none !important; }
   text-transform: none !important;
 }
 
+/* Samakan placeholder Jenis Kain Heat Press dengan tab CS (.g-select-trigger) */
+#div-panel-press .g-select-trigger,
+#div-panel-press .g-select-trigger.is-placeholder {
+  text-transform: none !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-size: 0.84rem !important;
+  color: rgba(148, 163, 184, 0.72) !important;
+}
+
+/* Pastikan teks opsi di dalam menu g-select tetap tegak & terang */
+#div-panel-press .g-select-menu,
+#div-panel-press .g-select-menu *,
+#div-panel-press .g-select-option {
+  text-transform: none !important;
+  font-style: normal !important;
+}
+
 /* Daftar pilihan kain di dalam dropdown tetap tegak & jelas */
 #div-panel-press #hs-kain-picker option:not(:first-child) {
   text-transform: none !important;
@@ -2668,6 +2686,7 @@ select.cs-native-hidden { display:none !important; }
   font-size: 0.84rem !important;
   color: rgba(148, 163, 184, 0.72) !important;
 }
+
     
   </style>
 </head>
