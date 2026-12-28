@@ -3169,51 +3169,50 @@ select.cs-native-hidden { display:none !important; }
   </div>
 
   <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
-<div style="margin-top:12px;">
-  <label>
-    JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN <span class="req-star">*</span>
-  </label>
+  <div style="margin-top:12px;">
+    <label>
+      JENIS KAIN / BERAT / FOTO TIMBANGAN <span class="req-star">*</span>
+    </label>
 
-  <select id="hs-kain-picker" onchange="addPressKainFromSelect(this)" style="margin-top:6px; text-transform:none !important; font-style:italic !important; color:#64748b !important; font-size:0.84rem;">
-    <option value="" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk memilih jenis kain...</option>
-  </select>
+    <select id="hs-kain-picker" onchange="addPressKainFromSelect(this)" style="margin-top:6px; text-transform:none !important; font-size:0.84rem;">
+      <option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk memilih jenis kain...</option>
+    </select>
 
-  <div id="hs-kain-list" class="press-kain-list"></div>
-</div>
+    <div id="hs-kain-list" class="press-kain-list"></div>
+  </div>
 
-<!-- Hidden legacy inputs untuk menjaga kompatibilitas jika ada fungsi lain yang membaca hs-kain-1..3 / hs-berat-1..3 -->
-<input type="hidden" id="hs-kain-1" />
-<input type="hidden" id="hs-berat-1" />
-<input type="hidden" id="hs-kain-2" />
-<input type="hidden" id="hs-berat-2" />
-<input type="hidden" id="hs-kain-3" />
-<input type="hidden" id="hs-berat-3" />
-<input type="hidden" id="hs-operators" />
+  <!-- Hidden legacy inputs untuk menjaga kompatibilitas jika ada fungsi lain yang membaca hs-kain-1..3 / hs-berat-1..3 -->
+  <input type="hidden" id="hs-kain-1" />
+  <input type="hidden" id="hs-berat-1" />
+  <input type="hidden" id="hs-kain-2" />
+  <input type="hidden" id="hs-berat-2" />
+  <input type="hidden" id="hs-kain-3" />
+  <input type="hidden" id="hs-berat-3" />
+  <input type="hidden" id="hs-operators" />
 
   <!-- OPERATOR MULTI-SELECT (MAKS 4 ORANG, ROLE PRODUKSI) -->
-<div style="margin-top:12px;">
-  <label>
-    OPERATOR <span class="req-star">*</span>
-  </label>
-  <div class="press-op-box" id="press-op-box">
-    <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
-      <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-        <span style="color:#64748b; font-size:0.84rem; text-transform:none; font-style:italic;">+ Pilih operator produksi...</span>
+  <div style="margin-top:12px;">
+    <label>
+      OPERATOR <span class="req-star">*</span>
+    </label>
+    <div class="press-op-box" id="press-op-box">
+      <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
+        <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span class="press-op-placeholder">+ Pilih operator produksi...</span>
+        </div>
       </div>
+      <div id="press-op-menu" class="press-op-menu"></div>
     </div>
-    <div id="press-op-menu" class="press-op-menu"></div>
   </div>
-</div>
-
 
   <!-- CATATAN SEBELUM TOMBOL SIMPAN -->
   <div style="margin-top:12px;">
     <label for="hs-catatan">CATATAN</label>
-    <textarea id="hs-catatan" rows="2" placeholder="Catatan tambahan proses heat press (opsional)..."></textarea>
+    <textarea id="hs-catatan" rows="2" placeholder="Catatan tambahan..."></textarea>
   </div>
 
   <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
-  <button class="btn" id="btn-save-press" onclick="submitDivPress()">💾 Simpan Hasil Heat Press</button>
+  <button class="btn" id="btn-save-press" onclick="submitDivPress()">💾 Simpan Hasil Press</button>
   <div id="hs-alert" class="alert"></div>
 </div>
 
