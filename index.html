@@ -2377,6 +2377,16 @@ select.cs-native-hidden { display:none !important; }
   margin-top: 8px;
 }
 
+.press-kain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+
 .press-kain-row {
   display: grid;
   grid-template-columns: minmax(180px, 1.5fr) 130px auto 36px;
@@ -2386,6 +2396,12 @@ select.cs-native-hidden { display:none !important; }
   border: 1px solid rgba(168, 85, 247, 0.35);
   border-radius: 14px;
   padding: 10px 12px;
+}
+
+.press-kain-card .press-kain-row {
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
 @media (max-width: 768px) {
@@ -2449,6 +2465,34 @@ select.cs-native-hidden { display:none !important; }
   white-space: nowrap;
 }
 
+.press-foto-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.press-foto-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  cursor: pointer;
+}
+
+.press-foto-del {
+  background: rgba(251, 113, 133, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .press-remove-btn {
   width: 34px;
   height: 34px;
@@ -2490,6 +2534,7 @@ select.cs-native-hidden { display:none !important; }
   padding: 3px 10px;
   font-size: 12px;
   font-weight: 700;
+  font-style: normal;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2570,52 +2615,7 @@ select.cs-native-hidden { display:none !important; }
   pointer-events: none;
 }
 
-/* Preview foto timbangan 1 per 1 tepat di bawah baris kain */
-.press-kain-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  border-radius: 12px;
-  padding: 9px 12px;
-}
-
-.press-kain-card .press-kain-row {
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-
-.press-foto-preview-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.25);
-}
-
-.press-foto-thumb {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid rgba(34, 211, 238, 0.55);
-  cursor: pointer;
-}
-
-.press-foto-del {
-  background: rgba(251, 113, 133, 0.16);
-  border: 1px solid rgba(251, 113, 133, 0.45);
-  color: #fda4af;
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* Ubah teks dropdown Jenis Kain Heat Press agar sama seperti form CS & Operator */
+/* Override global uppercase & style placeholder Jenis Kain Heat Press */
 #div-panel-press #hs-kain-picker,
 #div-panel-press #hs-kain-picker option,
 #div-panel-press #hs-kain-picker ~ *,
@@ -2627,39 +2627,37 @@ select.cs-native-hidden { display:none !important; }
   text-transform: none !important;
 }
 
-/* Gaya placeholder miring & redup seperti di form CS & Operator */
 #div-panel-press #hs-kain-picker,
 #div-panel-press #hs-kain-picker option:first-child,
 #div-panel-press .custom-select-trigger {
   font-style: italic !important;
   font-weight: 400 !important;
   font-size: 0.84rem !important;
-  color: #64748b !important;
+  color: rgba(148, 163, 184, 0.72) !important;
 }
 
-/* Pastikan daftar pilihan kain di dalam dropdown tetap tegak & jelas */
+/* Daftar pilihan kain di dalam dropdown tetap tegak & jelas */
 #div-panel-press #hs-kain-picker option:not(:first-child) {
   text-transform: none !important;
   font-style: normal !important;
   color: #f8fafc !important;
-  background: #0f172a;
+  background: #0f172a !important;
 }
 
-/* Hapus paksaan huruf kapital pada keterangan & placeholder Operator */
+/* Override global uppercase pada Operator & jaga chip terpilih tetap normal */
 #div-panel-press .press-op-box,
 #div-panel-press .press-op-trigger,
 #div-panel-press #press-op-chips,
-#div-panel-press #press-op-chips span,
 #div-panel-press label span:not(.req-star) {
   text-transform: none !important;
 }
 
-/* Placeholder Operator huruf kecil & miring */
-#div-panel-press #press-op-chips > span {
+#div-panel-press #press-op-chips > span:not(.press-op-chip) {
   text-transform: none !important;
   font-style: italic !important;
   font-weight: 400 !important;
-  color: rgba(148, 163, 184, 0.85) !important;
+  font-size: 0.84rem !important;
+  color: rgba(148, 163, 184, 0.72) !important;
 }
 
   </style>
