@@ -3194,15 +3194,23 @@ select.cs-native-hidden { display:none !important; }
     </div>
   </div>
 
-  <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
+    <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
   <div style="margin-top:12px;">
     <label>
       JENIS KAIN / BERAT / FOTO TIMBANGAN <span class="req-star">*</span>
     </label>
 
-    <select id="hs-kain-picker" onchange="addPressKainFromSelect(this)" style="margin-top:6px; text-transform:none !important; font-size:0.84rem;">
-      <option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk memilih jenis kain...</option>
-    </select>
+    <div class="g-select" id="gs-press-kain" style="margin-top:6px;">
+      <button type="button"
+              id="gs-press-kain-trigger"
+              class="g-select-trigger is-placeholder"
+              onclick="toggleGSelect('gs-press-kain', event)">
+        + Klik untuk memilih jenis kain...
+      </button>
+      <div class="g-select-menu" id="gs-press-kain-menu">
+        <!-- Daftar kain akan diisi otomatis oleh populatePressKainPicker() -->
+      </div>
+    </div>
 
     <div id="hs-kain-list" class="press-kain-list"></div>
   </div>
@@ -7055,11 +7063,17 @@ function formatPressKainLabel(raw) {
 }
 
 async function populatePressKainPicker() {
-  const sel = document.getElementById('hs-kain-picker');
-  if (!sel) return;
+  const menu = document.getElementById('gs-press-kain-menu');
+  const trigger = document.getElementById('gs-press-kain-trigger');
+  if (!menu) return;
+
+  if (trigger) {
+    trigger.textContent = '+ Klik untuk memilih jenis kain...';
+    trigger.classList.add('is-placeholder');
+  }
 
   if (!Array.isArray(window.pressMasterKainCache) || window.pressMasterKainCache.length === 0) {
-    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">Memuat daftar jenis kain...</option>';
+    menu.innerHTML = '<div class="g-select-option" style="font-style:italic; color:rgba(148,163,184,0.72); pointer-events:none;">Memuat daftar jenis kain...</div>';
     await ensurePressDropdownData();
   }
 
@@ -7071,19 +7085,23 @@ async function populatePressKainPicker() {
   )];
 
   if (cleanedList.length === 0) {
-    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">(Tidak ada data kategori KAIN di Database)</option>';
+    menu.innerHTML = '<div class="g-select-option" style="font-style:italic; color:rgba(148,163,184,0.72); pointer-events:none;">(Tidak ada data kategori KAIN di Database)</div>';
     return;
   }
 
-  sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">+ Klik untuk memilih jenis kain...</option>';
+  menu.innerHTML = '';
   cleanedList.forEach(cleanLabel => {
-    const opt = document.createElement('option');
-    opt.value = cleanLabel;
-    opt.textContent = cleanLabel;
-    sel.appendChild(opt);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'g-select-option';
+    item.textContent = cleanLabel;
+    item.onclick = () => {
+      addPressKainByName(cleanLabel);
+      const wrap = document.getElementById('gs-press-kain');
+      if (wrap) wrap.classList.remove('open');
+    };
+    menu.appendChild(item);
   });
-
-  sel.value = '';
 }
 
 function populatePressKainFromOrder(orderObj) {
@@ -7120,18 +7138,23 @@ function populatePressKainFromOrder(orderObj) {
   populatePressOperatorMenu();
 }
 
-function addPressKainFromSelect(sel) {
-  const nama = formatPressKainLabel(sel.value);
-  sel.value = '';
-  if (!nama) return;
+function addPressKainByName(nama) {
+  const clean = formatPressKainLabel(nama);
+  if (!clean) return;
   if (pressKainItems.length >= 3) {
     return showAlert('hs-alert', 'Maksimal 3 jenis kain. Hapus salah satu jika ingin mengganti.', false);
   }
-  if (pressKainItems.some(k => String(k.nama || '').trim().toUpperCase() === nama.toUpperCase())) {
+  if (pressKainItems.some(k => String(k.nama || '').trim().toUpperCase() === clean.toUpperCase())) {
     return showAlert('hs-alert', 'Jenis kain tersebut sudah ada di daftar.', false);
   }
-  pressKainItems.push({ nama, berat: '', photoDataUrl: '', photoName: '' });
+  pressKainItems.push({ nama: clean, berat: '', photoDataUrl: '', photoName: '' });
   renderPressKainRows();
+}
+
+function addPressKainFromSelect(sel) {
+  if (!sel) return;
+  addPressKainByName(sel.value);
+  sel.value = '';
 }
 
 function openPressPhotoPreview(idx) {
