@@ -2527,9 +2527,9 @@ select.cs-native-hidden { display:none !important; }
 }
 
 .press-op-chip {
-  background: rgba(6, 182, 212, 0.18);
-  border: 1px solid rgba(34, 211, 238, 0.45);
-  color: #67e8f9;
+  background: rgba(244, 114, 182, 0.16);
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  color: #f9a8d4;
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 12px;
@@ -2582,12 +2582,12 @@ select.cs-native-hidden { display:none !important; }
 }
 
 .press-op-item:hover {
-  background: rgba(124, 58, 237, 0.22);
+  background: rgba(244, 114, 182, 0.12);
 }
 
 .press-op-item.selected {
-  background: rgba(6, 182, 212, 0.18);
-  color: #67e8f9;
+  background: rgba(244, 114, 182, 0.18);
+  color: #f9a8d4;
   font-weight: 700;
 }
 
@@ -2620,20 +2620,29 @@ select.cs-native-hidden { display:none !important; }
 #div-panel-press #hs-kain-picker option,
 #div-panel-press #hs-kain-picker ~ *,
 #div-panel-press #hs-kain-picker ~ * *,
+#div-panel-press #hs-kain-picker + *,
+#div-panel-press #hs-kain-picker + * *,
 #div-panel-press .custom-select-trigger,
 #div-panel-press .custom-select-trigger *,
 #div-panel-press .custom-dropdown-label,
-#div-panel-press .custom-select .selected-text {
+#div-panel-press .custom-select .selected-text,
+#div-panel-press [class*="custom-select"] *,
+#div-panel-press [class*="dropdown"] button,
+#div-panel-press [class*="dropdown"] span {
   text-transform: none !important;
 }
 
+/* Placeholder Jenis Kain -> huruf kecil, italic & redup */
 #div-panel-press #hs-kain-picker,
 #div-panel-press #hs-kain-picker option:first-child,
-#div-panel-press .custom-select-trigger {
+#div-panel-press #hs-kain-picker + * > *:first-child,
+#div-panel-press .custom-select-trigger,
+#div-panel-press .custom-select-trigger .selected-text {
   font-style: italic !important;
   font-weight: 400 !important;
   font-size: 0.84rem !important;
   color: rgba(148, 163, 184, 0.72) !important;
+  text-transform: none !important;
 }
 
 /* Daftar pilihan kain di dalam dropdown tetap tegak & jelas */
@@ -2659,7 +2668,7 @@ select.cs-native-hidden { display:none !important; }
   font-size: 0.84rem !important;
   color: rgba(148, 163, 184, 0.72) !important;
 }
-
+    
   </style>
 </head>
 <body>
@@ -7030,25 +7039,32 @@ async function populatePressKainPicker() {
   const sel = document.getElementById('hs-kain-picker');
   if (!sel) return;
 
-  if (window.pressMasterKainCache.length === 0) {
-    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">Memuat daftar jenis kain...</option>';
+  if (!Array.isArray(window.pressMasterKainCache) || window.pressMasterKainCache.length === 0) {
+    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">Memuat daftar jenis kain...</option>';
     await ensurePressDropdownData();
   }
 
-  const list = [...new Set(getPressMasterKainOptions())];
-  sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">+ Klik untuk memilih jenis kain...</option>';
-  if (list.length === 0) {
-    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:#64748b;">(Tidak ada data kategori KAIN di Database)</option>';
+  // Bersihkan harga terlebih dahulu, lalu buang duplikat
+  const cleanedList = [...new Set(
+    getPressMasterKainOptions()
+      .map(nama => formatPressKainLabel(nama))
+      .filter(Boolean)
+  )];
+
+  if (cleanedList.length === 0) {
+    sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">(Tidak ada data kategori KAIN di Database)</option>';
     return;
   }
-  list.forEach(nama => {
-    const cleanLabel = formatPressKainLabel(nama);
-    if (!cleanLabel) return;
+
+  sel.innerHTML = '<option value="" class="press-kain-placeholder" style="text-transform:none; font-style:italic; color:rgba(148,163,184,0.72);">+ Klik untuk memilih jenis kain...</option>';
+  cleanedList.forEach(cleanLabel => {
     const opt = document.createElement('option');
     opt.value = cleanLabel;
     opt.textContent = cleanLabel;
     sel.appendChild(opt);
   });
+
+  sel.value = '';
 }
 
 function populatePressKainFromOrder(orderObj) {
@@ -7086,17 +7102,26 @@ function populatePressKainFromOrder(orderObj) {
 }
 
 function addPressKainFromSelect(sel) {
-  const nama = sel.value;
+  const nama = formatPressKainLabel(sel.value);
   sel.value = '';
   if (!nama) return;
   if (pressKainItems.length >= 3) {
     return showAlert('hs-alert', 'Maksimal 3 jenis kain. Hapus salah satu jika ingin mengganti.', false);
   }
-  if (pressKainItems.some(k => k.nama === nama)) {
+  if (pressKainItems.some(k => String(k.nama || '').trim().toUpperCase() === nama.toUpperCase())) {
     return showAlert('hs-alert', 'Jenis kain tersebut sudah ada di daftar.', false);
   }
   pressKainItems.push({ nama, berat: '', photoDataUrl: '', photoName: '' });
   renderPressKainRows();
+}
+
+function openPressPhotoPreview(idx) {
+  const dataUrl = pressKainItems[idx]?.photoDataUrl;
+  if (!dataUrl) return;
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.write(`<title>Preview Foto Timbangan</title><body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
+  }
 }
 
 /* 4. RENDER BARIS KAIN + BERAT AKTUAL + PREVIEW FOTO 1 PER 1 DI BAWAHNYA */
@@ -7109,6 +7134,8 @@ function renderPressKainRows() {
     return;
   }
 
+  const escAttr = (str) => String(str || '').replace(/"/g, '&quot;');
+
   box.innerHTML = pressKainItems.map((item, idx) => `
     <div class="press-kain-card">
       <div class="press-kain-row">
@@ -7119,7 +7146,7 @@ function renderPressKainRows() {
             type="text"
             inputmode="decimal"
             placeholder="Berat aktual"
-            value="${item.berat || ''}"
+            value="${escAttr(item.berat)}"
             oninput="filterAngkaKoma(this); pressKainItems[${idx}].berat = this.value; syncPressHiddenFields();"
           />
           <span class="press-weight-unit">KG</span>
@@ -7144,7 +7171,7 @@ function renderPressKainRows() {
 
       ${item.photoDataUrl ? `
         <div class="press-foto-preview-box">
-          <img src="${item.photoDataUrl}" alt="Foto ${item.nama}" class="press-foto-thumb" onclick="window.open('${item.photoDataUrl}', '_blank')" />
+          <img src="${item.photoDataUrl}" alt="Foto ${escAttr(item.nama)}" class="press-foto-thumb" onclick="openPressPhotoPreview(${idx})" />
           <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
             <span style="font-size:0.74rem; color:#67e8f9; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.photoName || 'Foto timbangan'}</span>
             <button type="button" class="press-foto-del" onclick="removePressKainPhoto(${idx})">🗑 Hapus Foto</button>
@@ -7174,8 +7201,10 @@ function onPressKainPhotoSelected(idx, input) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
+    if (!pressKainItems[idx]) return;
     pressKainItems[idx].photoDataUrl = reader.result;
     pressKainItems[idx].photoName = file.name;
+    input.value = '';
     renderPressKainRows();
   };
   reader.readAsDataURL(file);
