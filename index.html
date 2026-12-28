@@ -7221,7 +7221,7 @@ async function populatePressOperatorMenu() {
   });
 
   if (filtered.length === 0) {
-    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8;">Belum ada user dengan role produksi (Print / Heat Press / Helper / DTF).</div>';
+    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8;">Belum ada operator PRODUKSI.</div>';
     return;
   }
 
@@ -7291,7 +7291,9 @@ async function submitDivPress() {
   const po = document.getElementById('hs-po')?.value.trim() || '';
   if (!po) return showAlert('hs-alert', 'Nomor Order / PO wajib diisi.', false);
 
-  // Validasi jika menggunakan baris dinamis pressKainItems (maks 3 baris)
+  let pressPhotos = [];
+
+  // Validasi baris dinamis pressKainItems (maks 3 baris)
   if (Array.isArray(pressKainItems) && pressKainItems.length > 0) {
     for (let i = 0; i < pressKainItems.length; i++) {
       const k = pressKainItems[i];
@@ -7306,17 +7308,17 @@ async function submitDivPress() {
         return showAlert('hs-alert', `Foto timbangan untuk "${k.nama}" wajib diupload.`, false);
       }
     }
-    // Sinkronkan ke hidden input kain1..3, berat1..3 & divPhotos.press
     if (typeof syncPressHiddenFields === 'function') syncPressHiddenFields();
-    divPhotos.press = pressKainItems.map((k, idx) => ({
+    pressPhotos = pressKainItems.map((k, idx) => ({
       name: k.photoName || `timbangan-${idx + 1}.jpg`,
       dataUrl: k.photoDataUrl
     }));
+    if (typeof divPhotos === 'object' && divPhotos) divPhotos.press = pressPhotos;
   } else {
     return showAlert('hs-alert', 'Minimal 1 Jenis Kain WAJIB + Foto.', false);
   }
 
-  if (!divPhotos.press.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+  if (!pressPhotos.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
 
   const operatorVal = (Array.isArray(pressSelectedOps) && pressSelectedOps.length > 0)
     ? pressSelectedOps.join(', ')
@@ -7338,7 +7340,7 @@ async function submitDivPress() {
       berat2: document.getElementById('hs-berat-2')?.value || '',
       kain3: document.getElementById('hs-kain-3')?.value || '',
       berat3: document.getElementById('hs-berat-3')?.value || '',
-      photos: divPhotos.press,
+      photos: pressPhotos,
       operatorName: operatorVal || (currentUser ? getCurrentUserName() : ''),
       catatan: document.getElementById('hs-catatan')?.value.trim() || '',
       allowOverwrite: !!divOverrideAllowed.press
@@ -7348,6 +7350,7 @@ async function submitDivPress() {
       if (typeof lockDivOverride === 'function') lockDivOverride('press', false, 'save-success');
       if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
       setTimeout(() => {
+        if (typeof resetPressFormData === 'function') resetPressFormData();
         if (typeof resetActiveDivTabWithStagger === 'function') {
           resetActiveDivTabWithStagger('press');
         }
