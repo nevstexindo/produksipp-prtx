@@ -7376,13 +7376,18 @@ async function populatePressOperatorMenu() {
   const menu = document.getElementById('press-op-menu');
   if (!menu) return;
 
-  if (window.pressOperatorsCache.length === 0) {
-    menu.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8; font-style:italic;">Memuat daftar operator...</div>';
-    await ensurePressDropdownData();
+  // 1. Cek sumber data lokal dulu agar dropdown langsung terbuka tanpa "Memuat..."
+  let users = typeof getPressUsersSource === 'function' ? getPressUsersSource() : [];
+
+  // 2. Hanya ambil ke server jika data benar-benar belum ada
+  if (!Array.isArray(users) || users.length === 0) {
+    if (typeof ensurePressDropdownData === 'function') {
+      await ensurePressDropdownData();
+      users = typeof getPressUsersSource === 'function' ? getPressUsersSource() : [];
+    }
   }
 
-  const users = getPressUsersSource();
-  const filtered = users.filter(u => {
+  const filtered = (Array.isArray(users) ? users : []).filter(u => {
     const role = String(u.role || u.ROLE || u.jabatan || '').trim().toUpperCase();
     return PRESS_ALLOWED_ROLES.some(r => role.includes(r));
   });
@@ -7410,8 +7415,9 @@ function togglePressOpMenu(e) {
   e.stopPropagation();
   const menu = document.getElementById('press-op-menu');
   if (!menu) return;
-  populatePressOperatorMenu();
-  menu.classList.toggle('open');
+  const willOpen = !menu.classList.contains('open');
+  menu.classList.toggle('open', willOpen);
+  if (willOpen) populatePressOperatorMenu();
 }
 
 function togglePressOperator(nama, e) {
@@ -7450,6 +7456,16 @@ document.addEventListener('click', (e) => {
   const menu = document.getElementById('press-op-menu');
   if (box && menu && !box.contains(e.target)) {
     menu.classList.remove('open');
+  }
+});
+
+// Pre-load daftar operator & kain sejak halaman selesai dimuat
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof ensurePressDropdownData === 'function') {
+    ensurePressDropdownData().then(() => {
+      if (typeof populatePressOperatorMenu === 'function') populatePressOperatorMenu();
+      if (typeof populatePressKainPicker === 'function') populatePressKainPicker();
+    });
   }
 });
 
