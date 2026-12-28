@@ -561,10 +561,42 @@ select.cs-native-hidden { display:none !important; }
     #div-panel-accountant .cs-dd-wrap { position:relative; z-index:45; }
     #div-panel-accountant .cs-dd-menu.open { z-index:99999 !important; }
     #btn-save-acc { position:relative; z-index:1; }
-    @keyframes skShimmer { 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
-    .sk-bar { height:14px; border-radius:6px; background:linear-gradient(90deg,rgba(148,163,184,0.12) 25%,rgba(148,163,184,0.28) 50%,rgba(148,163,184,0.12) 75%); background-size:200% 100%; animation:skShimmer 1.2s ease-in-out infinite; }
-    .sk-row { display:grid; grid-template-columns:1fr 70px 100px; gap:12px; align-items:center; padding:6px 0; }
-    #acc-detail-box .acc-line.stagger-item { opacity:0; animation:csStaggerCascade 0.36s cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes skShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.sk-bar {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 25%,
+    rgba(148, 163, 184, 0.28) 50%,
+    rgba(148, 163, 184, 0.12) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: skShimmer 1.2s ease-in-out infinite !important;
+}
+
+input.sk-bar {
+  height: auto;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.sk-row {
+  display: grid;
+  grid-template-columns: 1fr 70px 100px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+#acc-detail-box .acc-line.stagger-item {
+  opacity: 0;
+  animation: csStaggerCascade 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 
     /* RESPONSIVE & PRINT */
     @media (max-width:820px) {
@@ -7289,7 +7321,7 @@ function renderPressKainRows() {
             value="${escAttr(item.berat)}"
             oninput="filterAngkaKoma(this); pressKainItems[${idx}].berat = this.value; syncPressHiddenFields();"
           />
-          <span class="press-weight-unit">KG</span>
+          <span class="press-weight-unit" style="color:#c084fc !important; font-weight:800;">KG</span>
         </div>
 
         <div class="press-foto-wrap">
