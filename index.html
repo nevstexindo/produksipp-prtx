@@ -7445,6 +7445,12 @@ async function populatePressOperatorMenu() {
 
 function togglePressOpMenu(e) {
   e.stopPropagation();
+  const poEl = document.getElementById('hs-po');
+  const po = poEl ? poEl.value.trim() : '';
+
+  // Diam saja & cegah dropdown terbuka jika Nomor Order / PO masih kosong
+  if (!po) return;
+
   const menu = document.getElementById('press-op-menu');
   if (!menu) return;
   const willOpen = !menu.classList.contains('open');
