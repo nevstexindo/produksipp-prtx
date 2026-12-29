@@ -2629,6 +2629,14 @@ input.sk-bar {
   text-transform: uppercase;
 }
 
+/* Saat terkunci (Nomor Order / PO masih kosong), kursor tidak jadi tangan */
+#press-op-box.is-locked,
+#press-op-box.is-locked *,
+.press-op-box.is-locked,
+.press-op-box.is-locked * {
+  cursor: not-allowed !important;
+}
+
 /* Override global uppercase & style placeholder Jenis Kain Heat Press */
 #div-panel-press #hs-kain-picker,
 #div-panel-press #hs-kain-picker option,
@@ -3275,7 +3283,7 @@ input.sk-bar {
     </div>
   </div>
 
-    <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
+  <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
   <div style="margin-top:12px;">
     <label>
       JENIS KAIN / BERAT / FOTO TIMBANGAN <span class="req-star">*</span>
@@ -3310,10 +3318,10 @@ input.sk-bar {
     <label>
       OPERATOR <span class="req-star">*</span>
     </label>
-    <div class="press-op-box" id="press-op-box">
+    <div class="press-op-box is-locked" id="press-op-box">
       <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
         <div id="press-op-chips" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <span class="press-op-placeholder">+ Pilih operator produksi...</span>
+          <span class="press-op-placeholder" style="color:#64748b; font-size:0.84rem; text-transform:none; font-style:italic;">+ Pilih operator produksi...</span>
         </div>
       </div>
       <div id="press-op-menu" class="press-op-menu"></div>
@@ -5178,7 +5186,13 @@ function onPoTyping(div, rawPo) {
   if (!po) {
     clearDivData(div);
     if (div === 'print') setPrintSkeleton(false);
-    if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(false);
+    if (div === 'press') {
+      if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
+      const opBox = document.getElementById('press-op-box');
+      if (opBox) opBox.classList.add('is-locked');
+      const opMenu = document.getElementById('press-op-menu');
+      if (opMenu) opMenu.classList.remove('open');
+    }
     if (div === 'accountant') {
       const box = document.getElementById('acc-detail-box');
       if (box) {
@@ -5190,7 +5204,11 @@ function onPoTyping(div, rawPo) {
 
   clearDivData(div);
   if (div === 'print') setPrintSkeleton(true);
-  if (div === 'press' && typeof setPressSkeleton === 'function') setPressSkeleton(true);
+  if (div === 'press') {
+    if (typeof setPressSkeleton === 'function') setPressSkeleton(true);
+    const opBox = document.getElementById('press-op-box');
+    if (opBox) opBox.classList.remove('is-locked');
+  }
   if (div === 'accountant') showAccSkeleton();
 }
 
