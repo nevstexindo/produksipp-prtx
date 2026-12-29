@@ -5204,7 +5204,13 @@ function onPoTyping(div, rawPo) {
   // agar resetPressFormData() tidak langsung menghapus skeleton yang dirender
   if (div === 'press') {
     const dlBadge = document.getElementById('dl-badge-press');
-    if (dlBadge) dlBadge.textContent = 'DL: -';
+    if (dlBadge) {
+      dlBadge.textContent = 'DL: -';
+      dlBadge.className = 'dl-badge'; // ganti dengan nama class netral/default di CSS Anda
+      dlBadge.style.color = '';
+      dlBadge.style.borderColor = '';
+      dlBadge.style.background = '';
+    }
     if (typeof setPressSkeleton === 'function') setPressSkeleton(true);
     const opBox = document.getElementById('press-op-box');
     if (opBox) opBox.classList.remove('is-locked');
