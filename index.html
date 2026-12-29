@@ -2629,12 +2629,13 @@ input.sk-bar {
   text-transform: uppercase;
 }
 
-/* Saat terkunci (Nomor Order / PO masih kosong), kursor tidak jadi tangan */
+/* Saat terkunci (Nomor Order / PO masih kosong), kursor normal & tidak bisa diklik */
 #press-op-box.is-locked,
 #press-op-box.is-locked *,
 .press-op-box.is-locked,
 .press-op-box.is-locked * {
-  cursor: not-allowed !important;
+  cursor: default !important;
+  pointer-events: none !important;
 }
 
 /* Override global uppercase & style placeholder Jenis Kain Heat Press */
