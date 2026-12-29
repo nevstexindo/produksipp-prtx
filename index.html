@@ -5206,7 +5206,6 @@ function onPoTyping(div, rawPo) {
     const dlBadge = document.getElementById('dl-badge-press');
     if (dlBadge) {
       dlBadge.textContent = 'DL: -';
-      dlBadge.className = 'dl-badge'; // ganti dengan nama class netral/default di CSS Anda
       dlBadge.style.color = '';
       dlBadge.style.borderColor = '';
       dlBadge.style.background = '';
@@ -5256,8 +5255,11 @@ function setPressSkeleton(isLoading) {
       if (!o) {
         clearDivData(div);
         if (div === 'print') setPrintSkeleton(false);
-        if (div === 'press' && typeof populatePressKainFromOrder === 'function') {
-          populatePressKainFromOrder(null);
+        if (div === 'press') {
+          if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
+          if (typeof populatePressKainFromOrder === 'function') {
+            populatePressKainFromOrder(null);
+          }
         }
         if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`; }
         if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ada di Database.`);
@@ -5278,6 +5280,7 @@ function setPressSkeleton(isLoading) {
         playDivStagger('div-panel-print');
         if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
       } else if (div === 'press') {
+        if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
         setDlBadgeStatus('dl-badge-press', o.dlPress || '-');
         setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
         if (typeof populatePressKainFromOrder === 'function') {
