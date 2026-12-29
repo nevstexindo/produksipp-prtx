@@ -5214,7 +5214,7 @@ function onPoTyping(div, rawPo) {
 }
 
 function setPressSkeleton(isLoading) {
-  const infoEl = document.getElementById('hs-customer-order') || document.getElementById('hs-info');
+  const infoEl = document.getElementById('hs-info') || document.getElementById('hs-customer-order');
   const kainListEl = document.getElementById('hs-kain-list');
 
   if (infoEl) {
@@ -5226,7 +5226,7 @@ function setPressSkeleton(isLoading) {
 
   if (isLoading) {
     kainListEl.innerHTML = Array.from({ length: 2 }).map(() => `
-      <div class="press-kain-card sk-row" data-skeleton="1" style="padding:14px; border-radius:12px; border:1px solid rgba(148,163,184,0.18); background:rgba(15,23,42,0.55); display:flex; align-items:center; gap:12px;">
+      <div class="press-kain-card" data-skeleton="1" style="padding:14px; border-radius:12px; border:1px solid rgba(148,163,184,0.18); background:rgba(15,23,42,0.55); display:flex; align-items:center; gap:12px;">
         <div class="sk-bar" style="height:16px; flex:1; border-radius:6px;"></div>
         <div class="sk-bar" style="height:32px; width:86px; border-radius:8px;"></div>
         <div class="sk-bar" style="height:32px; width:130px; border-radius:8px;"></div>
@@ -7529,23 +7529,30 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ===== SUBMIT HEAT PRESS ===== */
 async function submitDivPress() {
   const po = document.getElementById('hs-po')?.value.trim() || '';
-  if (!po) return showAlert('hs-alert', 'Nomor Order / PO wajib diisi.', false);
+  if (!po) {
+    showAlert('hs-alert', 'Nomor Order / PO wajib diisi.', false);
+    return;
+  }
 
   let pressPhotos = [];
 
   // Validasi baris dinamis pressKainItems (maks 3 baris)
+  // Jika gagal: HANYA tampilkan peringatan & berhenti (JANGAN reset form)
   if (Array.isArray(pressKainItems) && pressKainItems.length > 0) {
     for (let i = 0; i < pressKainItems.length; i++) {
       const k = pressKainItems[i];
       const numBerat = parseFloat(String(k.berat || '').replace(',', '.'));
       if (!k.nama) {
-        return showAlert('hs-alert', `Jenis Kain baris ${i + 1} wajib dipilih.`, false);
+        showAlert('hs-alert', `Jenis Kain baris ${i + 1} wajib dipilih.`, false);
+        return;
       }
       if (!numBerat || numBerat <= 0) {
-        return showAlert('hs-alert', `Berat (KG) untuk "${k.nama}" wajib diisi.`, false);
+        showAlert('hs-alert', `Berat (KG) untuk "${k.nama}" wajib diisi.`, false);
+        return;
       }
       if (!k.photoDataUrl) {
-        return showAlert('hs-alert', `Foto timbangan untuk "${k.nama}" wajib diupload.`, false);
+        showAlert('hs-alert', `Foto timbangan untuk "${k.nama}" wajib diupload.`, false);
+        return;
       }
     }
     if (typeof syncPressHiddenFields === 'function') syncPressHiddenFields();
@@ -7555,16 +7562,21 @@ async function submitDivPress() {
     }));
     if (typeof divPhotos === 'object' && divPhotos) divPhotos.press = pressPhotos;
   } else {
-    return showAlert('hs-alert', 'Minimal 1 Jenis Kain WAJIB + Foto.', false);
+    showAlert('hs-alert', 'Minimal 1 Jenis Kain WAJIB + Foto.', false);
+    return;
   }
 
-  if (!pressPhotos.length) return showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+  if (!pressPhotos.length) {
+    showAlert('hs-alert', 'Wajib foto timbangan kain!', false);
+    return;
+  }
 
   const operatorVal = (Array.isArray(pressSelectedOps) && pressSelectedOps.length > 0)
     ? pressSelectedOps.join(', ')
     : (document.getElementById('hs-operators')?.value.trim() || '');
   if (!operatorVal) {
-    return showAlert('hs-alert', 'Minimal 1 Operator wajib dipilih.', false);
+    showAlert('hs-alert', 'Minimal 1 Operator wajib dipilih.', false);
+    return;
   }
 
   const btn = document.getElementById('btn-save-press') || document.querySelector('#div-panel-press button.btn');
@@ -7585,7 +7597,10 @@ async function submitDivPress() {
       catatan: document.getElementById('hs-catatan')?.value.trim() || '',
       allowOverwrite: !!divOverrideAllowed.press
     });
+
     showAlert('hs-alert', res?.message || 'Tersimpan', !!res?.ok);
+
+    // Reset HANYA dijalankan jika penyimpanan dari server benar-benar sukses (res.ok === true)
     if (res?.ok) {
       if (typeof lockDivOverride === 'function') lockDivOverride('press', false, 'save-success');
       if (typeof loadMonitoringOrders === 'function') loadMonitoringOrders();
