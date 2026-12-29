@@ -5080,9 +5080,6 @@ async function submitOrderCs() {
 
 function closeWarnModal() {
   document.getElementById('warn-modal')?.classList.remove('show');
-  if (typeof resetActiveDivTabWithStagger === 'function') {
-    resetActiveDivTabWithStagger();
-  }
 }
 
     function filterAngkaKoma(el) {
@@ -5203,13 +5200,19 @@ function onPoTyping(div, rawPo) {
     return;
   }
 
-  clearDivData(div);
-  if (div === 'print') setPrintSkeleton(true);
+  // Untuk tab press, jangan panggil clearDivData('press') sebelum skeleton
+  // agar resetPressFormData() tidak langsung menghapus skeleton yang dirender
   if (div === 'press') {
+    const dlBadge = document.getElementById('dl-badge-press');
+    if (dlBadge) dlBadge.textContent = 'DL: -';
     if (typeof setPressSkeleton === 'function') setPressSkeleton(true);
     const opBox = document.getElementById('press-op-box');
     if (opBox) opBox.classList.remove('is-locked');
+  } else {
+    clearDivData(div);
   }
+
+  if (div === 'print') setPrintSkeleton(true);
   if (div === 'accountant') showAccSkeleton();
 }
 
