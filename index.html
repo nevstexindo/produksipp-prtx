@@ -763,21 +763,6 @@
     .pr-sk-wrap {
       position: relative;
     }
-    .pr-sk-overlay {
-      position: absolute;
-      inset: 0;
-      border-radius: 12px;
-      background: linear-gradient(90deg, rgba(30,41,59,0.92) 25%, rgba(71,85,105,0.85) 50%, rgba(30,41,59,0.92) 75%);
-      background-size: 200% 100%;
-      animation: skShimmer 1.2s ease-in-out infinite;
-      border: 1px solid rgba(148,163,184,0.25);
-      z-index: 60;
-      pointer-events: none;
-      display: none;
-    }
-    .pr-sk-wrap.is-loading .pr-sk-overlay {
-      display: block;
-    }
 
     /* ===== UNIFIED SAVE BUTTON & 3D LOGO LOADING OVERLAY ===== */
     button.btn.btn-is-saving,
@@ -2670,10 +2655,41 @@
       border-radius: 999px;
     }
 
-    .press-skeleton {
-  position: relative;
-  overflow: hidden;
-  pointer-events: none;
+    /* ========================================================
+   SATU ATURAN SKELETON LOADING UNTUK SEMUA DIVISI
+   ======================================================== */
+.div-sk-loading {
+  position: relative !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Sembunyikan isi sementara saat skeleton aktif */
+.div-sk-loading > *:not(.div-sk-overlay):not(.pr-sk-overlay) {
+  visibility: hidden !important;
+}
+
+/* Lapisan kilau shimmer */
+.div-sk-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skShimmer 1.3s ease-in-out infinite;
+  z-index: 5;
+}
+
+/* Khusus input/textarea/select yang tidak punya wrapper div */
+input.div-sk-loading,
+textarea.div-sk-loading,
+select.div-sk-loading,
+button.div-sk-loading {
   color: transparent !important;
   background: linear-gradient(
     90deg,
@@ -2685,11 +2701,8 @@
   animation: skShimmer 1.3s ease-in-out infinite !important;
 }
 
-.press-skeleton * {
-  visibility: hidden !important;
-}
-
-.press-skeleton::placeholder {
+input.div-sk-loading::placeholder,
+textarea.div-sk-loading::placeholder {
   color: rgba(255, 255, 255, 0.35) !important;
 }
 
@@ -2697,6 +2710,7 @@
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
 
 </style>
 </head>
@@ -3050,134 +3064,134 @@
         </div>
 
                 <!-- ========================================================
-             2. DIVISI: ACCOUNTANT (TAGIHAN CUSTOMER)
-             ======================================================== -->
-        <div id="div-panel-accountant" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>💵 Accountant — Tagihan Customer</h3>
-            <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')"><span class="reset-icon">↻</span> Reset Data</button>
-          </div>
-          <div class="grid-2">
-            <div><label for="acc-cs">Customer Service</label><input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." /></div>
-            <div>
-              <label for="acc-po">NOMOR ORDER / PO</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="acc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('accountant', this.value)" onblur="lookupOrderForDiv('accountant', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
-              </div>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div><label for="acc-invoice">Invoice</label><input type="text" id="acc-invoice" placeholder="Masukkan Nomor Invoice" /></div>
-            <div><label for="acc-cust-order">Customer / Order</label><input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." /></div>
-          </div>
-          <div id="acc-detail-box" class="acc-detail-box">
-            <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan NOMOR ORDER untuk melihat rincian tagihan LKP.</div>
-          </div>
-          <div id="acc-total-card" class="acc-total-card">
-            <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
-            <span class="val" id="acc-total-val">Rp 0</span>
-          </div>
-          <div id="acc-status-row" class="acc-status-row">
-            <div>
-              <label for="acc-status-bayar">Status Pembayaran</label>
-              <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()">
-                <option value="BELUM LUNAS">Belum Lunas</option>
-                <option value="DP">DP</option>
-                <option value="LUNAS">Lunas</option>
-              </select>
-            </div>
-            <div id="acc-metode-wrap" class="hidden">
-              <label for="acc-metode">Metode Bayar</label>
-              <select id="acc-metode"><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
-            </div>
-            <div id="acc-dp-wrap" class="hidden">
-              <label for="acc-dp-nominal">Nominal DP</label>
-              <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" />
-            </div>
-            <div>
-              <label for="acc-status-ambil">Status Pengambilan</label>
-              <select id="acc-status-ambil"><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
-            </div>
-          </div>
-          <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
-          <div id="acc-alert" class="alert"></div>
-        </div>
+     2. DIVISI: ACCOUNTANT (TAGIHAN CUSTOMER)
+     ======================================================== -->
+<div id="div-panel-accountant" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>💵 Accountant — Tagihan Customer</h3>
+    <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-accountant', this, 'accountant')"><span class="reset-icon">↻</span> Reset Data</button>
+  </div>
+  <div class="grid-2">
+    <div><label for="acc-cs">Customer Service</label><input type="text" id="acc-cs" readonly placeholder="Otomatis Terisi.." /></div>
+    <div>
+      <label for="acc-po">NOMOR ORDER / PO</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="acc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('accountant', this.value)" onblur="lookupOrderForDiv('accountant', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        <button type="button" class="mp-refresh-btn" onclick="openDivScanner('acc-po', 'accountant')">📷 Scan</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div><label for="acc-invoice">Invoice</label><input type="text" id="acc-invoice" placeholder="Masukkan Nomor Invoice" /></div>
+    <div><label for="acc-cust-order">Customer / Order</label><input type="text" id="acc-cust-order" readonly placeholder="Otomatis Terisi.." /></div>
+  </div>
+  <div id="acc-detail-box" class="acc-detail-box">
+    <div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Input / Scan NOMOR ORDER untuk melihat rincian tagihan LKP.</div>
+  </div>
+  <div id="acc-total-card" class="acc-total-card">
+    <span class="lbl">ESTIMASI TOTAL TAGIHAN</span>
+    <span class="val" id="acc-total-val">Rp 0</span>
+  </div>
+  <div id="acc-status-row" class="acc-status-row">
+    <div>
+      <label for="acc-status-bayar">Status Pembayaran</label>
+      <select id="acc-status-bayar" onchange="onChangeAccStatusBayar()">
+        <option value="BELUM LUNAS">Belum Lunas</option>
+        <option value="DP">DP</option>
+        <option value="LUNAS">Lunas</option>
+      </select>
+    </div>
+    <div id="acc-metode-wrap" class="hidden">
+      <label for="acc-metode">Metode Bayar</label>
+      <select id="acc-metode"><option value="CASH">CASH</option><option value="TRANSFER">TRANSFER</option></select>
+    </div>
+    <div id="acc-dp-wrap" class="hidden">
+      <label for="acc-dp-nominal">Nominal DP</label>
+      <input type="text" id="acc-dp-nominal" inputmode="numeric" placeholder="0" oninput="formatAccDpInput(this)" />
+    </div>
+    <div>
+      <label for="acc-status-ambil">Status Pengambilan</label>
+      <select id="acc-status-ambil"><option value="BELUM DIAMBIL">Belum Diambil</option><option value="SUDAH DIAMBIL">Sudah Diambil</option></select>
+    </div>
+  </div>
+  <button class="btn" id="btn-save-acc" onclick="submitDivAccountant()">💾 Simpan Tagihan</button>
+  <div id="acc-alert" class="alert"></div>
+</div>
 
-                <!-- ========================================================
-             3. DIVISI: PRINT OPERATOR
-             ======================================================== -->
-        <div id="div-panel-print" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>🖨️ Print Operator</h3>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka Kunci untuk Mengedit">🔐</button>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="pr-po">Nomor Order / PO <span style="color:#f87171;">*</span></label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="pr-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('print', this.value)" onblur="lookupOrderForDiv('print', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
-              </div>
-            </div>
-            <div>
-              <label for="pr-mesin">Jenis Mesin <span style="color:#f87171;">*</span></label>
-              <div class="pr-sk-wrap" id="sk-pr-mesin">
-                <select id="pr-mesin" onchange="validatePrintForm()"><option value="">-- Pilih Mesin --</option><option value="MESIN 1">MESIN 1</option><option value="MESIN 2">MESIN 2</option></select>
-                <div class="pr-sk-overlay"></div>
-              </div>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="pr-kertas">Kode / Jenis Kertas</label>
-              <div class="pr-sk-wrap" id="sk-pr-kertas">
-                <input type="text" id="pr-kertas" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
-                <div class="pr-sk-overlay"></div>
-              </div>
-            </div>
-            <div>
-              <label for="pr-panjang">Panjang Kertas Aktual (M) <span style="color:#f87171;">*</span></label>
-              <div class="pr-sk-wrap pr-unit-wrap" id="sk-pr-panjang">
-                <input type="text" id="pr-panjang" inputmode="decimal" placeholder="Masukkan Panjang Kertas" oninput="filterAngkaKoma(this); updatePrPanjangUnit(); validatePrintForm();" />
-                <span class="pr-unit-tag" id="pr-panjang-unit" style="display:none;">METER</span>
-                <div class="pr-sk-overlay"></div>
-              </div>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="pr-nama-order">Customer / Order</label>
-              <div class="pr-sk-wrap" id="sk-pr-nama">
-                <input type="text" id="pr-nama-order" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
-                <div class="pr-sk-overlay"></div>
-              </div>
-            </div>
-            <div>
-              <label for="pr-operator">Operator</label>
-              <div class="pr-sk-wrap" id="sk-pr-operator">
-                <input type="text" id="pr-operator" readonly style="cursor:default;" />
-                <div class="pr-sk-overlay"></div>
-              </div>
-            </div>
-          </div>
-          <label>FOTO PROSES PRINT / LKP <span style="text-transform:none !important; color:#94a3b8;">(opsional)</span></label>
-          <div class="custom-file-box" onclick="document.getElementById('pr-file').click()">
-            <span class="custom-file-btn">Pilih File</span>
-            <span class="custom-file-name" id="pr-file-name">-- Tidak ada file yang dipilih.. --</span>
-          </div>
-          <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
-          <div id="pr-preview" class="preview-grid"></div>
-          <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
-          <div id="pr-alert" class="alert"></div>
-        </div>
+<!-- ========================================================
+     3. DIVISI: PRINT OPERATOR
+     ======================================================== -->
+<div id="div-panel-print" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>🖨️ Print Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-print">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-print', this, 'print')"><span class="reset-icon">↻</span> Reset Data</button>
+      <button type="button" class="btn-override-lock" id="btn-ovr-print" onclick="toggleDivOverride('print', this)" title="Buka Kunci untuk Mengedit">🔐</button>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="pr-po">Nomor Order / PO <span style="color:#f87171;">*</span></label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="pr-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('print', this.value)" onblur="lookupOrderForDiv('print', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        <button type="button" class="mp-refresh-btn" onclick="openDivScanner('pr-po', 'print')">📷 Scan</button>
+      </div>
+    </div>
+    <div>
+      <label for="pr-mesin">Jenis Mesin <span style="color:#f87171;">*</span></label>
+      <div class="pr-sk-wrap" id="sk-pr-mesin">
+        <select id="pr-mesin" onchange="validatePrintForm()"><option value="">-- Pilih Mesin --</option><option value="MESIN 1">MESIN 1</option><option value="MESIN 2">MESIN 2</option></select>
+        <div class="pr-sk-overlay"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="pr-kertas">Kode / Jenis Kertas</label>
+      <div class="pr-sk-wrap" id="sk-pr-kertas">
+        <input type="text" id="pr-kertas" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
+        <div class="pr-sk-overlay"></div>
+      </div>
+    </div>
+    <div>
+      <label for="pr-panjang">Panjang Kertas Aktual (M) <span style="color:#f87171;">*</span></label>
+      <div class="pr-sk-wrap pr-unit-wrap" id="sk-pr-panjang">
+        <input type="text" id="pr-panjang" inputmode="decimal" placeholder="Masukkan Panjang Kertas" oninput="filterAngkaKoma(this); updatePrPanjangUnit(); validatePrintForm();" />
+        <span class="pr-unit-tag" id="pr-panjang-unit" style="display:none;">METER</span>
+        <div class="pr-sk-overlay"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="pr-nama-order">Customer / Order</label>
+      <div class="pr-sk-wrap" id="sk-pr-nama">
+        <input type="text" id="pr-nama-order" readonly placeholder="Otomatis Terisi.." style="cursor:default;" />
+        <div class="pr-sk-overlay"></div>
+      </div>
+    </div>
+    <div>
+      <label for="pr-operator">Operator</label>
+      <div class="pr-sk-wrap" id="sk-pr-operator">
+        <input type="text" id="pr-operator" readonly style="cursor:default;" />
+        <div class="pr-sk-overlay"></div>
+      </div>
+    </div>
+  </div>
+  <label>FOTO PROSES PRINT / LKP <span style="text-transform:none !important; color:#94a3b8;">(opsional)</span></label>
+  <div class="custom-file-box" onclick="document.getElementById('pr-file').click()">
+    <span class="custom-file-btn">Pilih File</span>
+    <span class="custom-file-name" id="pr-file-name">-- Tidak ada file yang dipilih.. --</span>
+  </div>
+  <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
+  <div id="pr-preview" class="preview-grid"></div>
+  <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
+  <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
+  <div id="pr-alert" class="alert"></div>
+</div>
 
-        <!-- ========================================================
+<!-- ========================================================
      4. DIVISI: HEAT PRESS OPERATOR
      ======================================================== -->
 <div id="div-panel-press" class="div-panel hidden">
@@ -3225,7 +3239,7 @@
     <div id="hs-kain-list" class="press-kain-list"></div>
   </div>
 
-  <!-- Hidden legacy inputs untuk menjaga kompatibilitas jika ada fungsi lain yang membaca hs-kain-1..3 / hs-berat-1..3 -->
+  <!-- Hidden legacy inputs untuk kompatibilitas -->
   <input type="hidden" id="hs-kain-1" />
   <input type="hidden" id="hs-berat-1" />
   <input type="hidden" id="hs-kain-2" />
@@ -3260,78 +3274,109 @@
   <div id="hs-alert" class="alert"></div>
 </div>
 
-        <!-- ========================================================
-             5. DIVISI: CUTTING OPERATOR
-             ======================================================== -->
-        <div id="div-panel-cutting" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>✂️ Cutting Operator</h3>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-cutting', this, 'cutting')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-cutting" onclick="toggleDivOverride('cutting', this)" title="Buka Kunci untuk Mengedit">🔐</button>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="ct-po">NOMOR ORDER / PO</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="ct-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('cutting', this.value)" onblur="lookupOrderForDiv('cutting', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
-              </div>
-            </div>
-            <div><label for="ct-info">Info Order / Jenis Produksi</label><input type="text" id="ct-info" readonly placeholder="Otomatis Terisi.." /></div>
-          </div>
-          <label for="ct-note">Catatan Cutting / Status</label>
-          <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
-          <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
-          <div id="ct-alert" class="alert"></div>
-        </div>
+<!-- ========================================================
+     5. DIVISI: CUTTING OPERATOR
+     ======================================================== -->
+<div id="div-panel-cutting" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>✂️ Cutting Operator</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-cutting">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-cutting', this, 'cutting')"><span class="reset-icon">↻</span> Reset Data</button>
+      <button type="button" class="btn-override-lock" id="btn-ovr-cutting" onclick="toggleDivOverride('cutting', this)" title="Buka Kunci untuk Mengedit">🔐</button>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="ct-po">NOMOR ORDER / PO</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="ct-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('cutting', this.value)" onblur="lookupOrderForDiv('cutting', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        <button type="button" class="mp-refresh-btn" onclick="openDivScanner('ct-po', 'cutting')">📷 Scan</button>
+      </div>
+    </div>
+    <div><label for="ct-info">Info Order / Jenis Produksi</label><input type="text" id="ct-info" readonly placeholder="Otomatis Terisi.." /></div>
+  </div>
+  <label for="ct-note">Catatan Cutting / Status</label>
+  <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
+  <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+  <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
+  <div id="ct-alert" class="alert"></div>
+</div>
 
-        <!-- ========================================================
-             6. DIVISI: QUALITY CONTROL (QC)
-             ======================================================== -->
-        <div id="div-panel-qc" class="div-panel hidden">
-          <div class="mp-header" style="margin-bottom:8px;">
-            <h3>🫟 Quality Control (QC)</h3>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
-              <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')"><span class="reset-icon">↻</span> Reset Data</button>
-              <button type="button" class="btn-override-lock" id="btn-ovr-qc" onclick="toggleDivOverride('qc', this)" title="Buka Kunci untuk Mengedit">🔐</button>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="qc-po">NOMOR ORDER / PO</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="qc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('qc', this.value)" onblur="lookupOrderForDiv('qc', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
-                <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
-              </div>
-            </div>
-            <div><label for="qc-info">CUSTOMER / ORDER</label><input type="text" id="qc-info" readonly placeholder="Otomatis Terisi.." /></div>
-          </div>
-          <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
-            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos QC</label>
-            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fca5a5; cursor:pointer;"><input type="radio" name="qc-hasil" value="RIJEK" onchange="toggleQcRijek()" style="width:auto;" /> Rijek</label>
-          </div>
-          <div id="qc-rijek-box" class="hidden">
-            <label for="qc-alasan">Alasan Rijek</label>
-            <input type="text" id="qc-alasan" placeholder="Jelaskan kendala / cacat" />
-            <div class="grid-2">
-              <div><label for="qc-ganti-kertas">Penggantian Kertas (M)</label><input type="text" id="qc-ganti-kertas" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" /></div>
-              <div><label for="qc-ganti-kain">Jenis Kain Pengganti</label><select id="qc-ganti-kain"></select></div>
-            </div>
-            <label for="qc-ganti-berat">Berat Kain Pengganti (KG)</label>
-            <input type="text" id="qc-ganti-berat" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
-          </div>
-          <label>Foto Barang Selesai / Rijek (Maks 3 Foto)</label>
-          <input type="file" id="qc-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'qc', 3)" />
-          <div id="qc-preview" class="preview-grid"></div>
-          <div id="qc-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
-          <button class="btn" id="btn-save-qc" onclick="submitDivQc()">💾 Simpan Hasil QC</button>
-          <div id="qc-alert" class="alert"></div>
+<!-- ========================================================
+     6. DIVISI: QUALITY CONTROL (QC)
+     ======================================================== -->
+<div id="div-panel-qc" class="div-panel hidden">
+  <div class="mp-header" style="margin-bottom:8px;">
+    <h3>🫟 Quality Control (QC)</h3>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge badge-opt" id="dl-badge-qc">DL: -</span>
+      <button type="button" class="btn-reset-tab" onclick="resetGenericTabForm('div-panel-qc', this, 'qc')"><span class="reset-icon">↻</span> Reset Data</button>
+      <button type="button" class="btn-override-lock" id="btn-ovr-qc" onclick="toggleDivOverride('qc', this)" title="Buka Kunci untuk Mengedit">🔐</button>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="qc-po">NOMOR ORDER / PO</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="qc-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('qc', this.value)" onblur="lookupOrderForDiv('qc', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        <button type="button" class="mp-refresh-btn" onclick="openDivScanner('qc-po', 'qc')">📷 Scan</button>
+      </div>
+    </div>
+    <div><label for="qc-info">CUSTOMER / ORDER</label><input type="text" id="qc-info" readonly placeholder="Otomatis Terisi.." /></div>
+  </div>
+  <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
+    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos QC</label>
+    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fca5a5; cursor:pointer;"><input type="radio" name="qc-hasil" value="RIJEK" onchange="toggleQcRijek()" style="width:auto;" /> Rijek</label>
+  </div>
+  <div id="qc-rijek-box" class="hidden">
+    <label for="qc-alasan">Alasan Rijek</label>
+    <input type="text" id="qc-alasan" placeholder="Jelaskan kendala / cacat" />
+    <div class="grid-2">
+      <div><label for="qc-ganti-kertas">Penggantian Kertas (M)</label><input type="text" id="qc-ganti-kertas" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" /></div>
+      <div><label for="qc-ganti-kain">Jenis Kain Pengganti</label><select id="qc-ganti-kain"></select></div>
+    </div>
+    <label for="qc-ganti-berat">Berat Kain Pengganti (KG)</label>
+    <input type="text" id="qc-ganti-berat" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
+  </div>
+  <label>Foto Barang Selesai / Rijek (Maks 3 Foto)</label>
+  <input type="file" id="qc-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'qc', 3)" />
+  <div id="qc-preview" class="preview-grid"></div>
+  <div id="qc-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
+  <button class="btn" id="btn-save-qc" onclick="submitDivQc()">💾 Simpan Hasil QC</button>
+  <div id="qc-alert" class="alert"></div>
+</div>
+      </div>
+    </div>
+
+    <div id="tab-gudang" class="tab-content hidden">
+      <div class="glass">
+        <h3 style="font-size:0.95rem;">📦 Catat Mutasi Gudang (LOG STOK)</h3>
+        <label for="stok-jenis">Jenis Mutasi</label>
+        <select id="stok-jenis" onchange="updateStokBadge()">
+          <option value="KELUAR">KELUAR - Ambil Barang (WAJIB Foto)</option>
+          <option value="MASUK">MASUK - Barang Supplier</option>
+          <option value="OPNAME">OPNAME - Penyesuaian Fisik</option>
+          <option value="CACAT">CACAT - Barang Cacat Bawaan</option>
+        </select>
+        <div class="grid-2">
+          <div><label for="stok-kode">Kode Item</label><input type="text" id="stok-kode" placeholder="PRTX-xxxx" /></div>
+          <div><label for="stok-nama">Nama Item</label><input type="text" id="stok-nama" placeholder="Jenis Bahan Kain" /></div>
         </div>
+        <div class="grid-2">
+          <div><label for="stok-roll">Jumlah Roll / Pcs</label><input type="number" id="stok-roll" step="1" placeholder="0" /></div>
+          <div><label for="stok-berat">Berat / Panjang (KG/M)</label><input type="number" id="stok-berat" step="0.01" placeholder="00.00" /></div>
+        </div>
+        <label for="stok-ket">Keterangan / No. Order</label>
+        <input type="text" id="stok-ket" placeholder="Nama supplier atau nomor PO" />
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted);">Bukti Foto Gudang (Maks <span class="max-foto-lbl">3</span>)</span>
+          <span id="stok-badge" class="badge badge-req">WAJIB</span>
+        </div>
+        <input type="file" id="stok-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'stok')" style="margin-top:8px;" />
+        <div id="stok-preview" class="preview-grid"></div>
+        <button class="btn" id="btn-save-stok" onclick="submitStok()">💾 Simpan Mutasi Stok</button>
+        <div id="stok-alert" class="alert"></div>
       </div>
     </div>
 
@@ -5096,16 +5141,18 @@ function showAccSkeleton() {
 function onPoTyping(div, rawPo) {
   const po = String(rawPo || '').trim().toUpperCase();
 
+  // Jika kolom Nomor Order dikosongkan
   if (!po) {
     clearDivData(div);
-    if (div === 'print') setPrintSkeleton(false);
+    setDivSkeleton(div, false);
+
     if (div === 'press') {
-      if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
       const opBox = document.getElementById('press-op-box');
       if (opBox) opBox.classList.add('is-locked');
       const opMenu = document.getElementById('press-op-menu');
       if (opMenu) opMenu.classList.remove('open');
     }
+
     if (div === 'accountant') {
       const box = document.getElementById('acc-detail-box');
       if (box) {
@@ -5125,15 +5172,14 @@ function onPoTyping(div, rawPo) {
       dlBadge.style.borderColor = '';
       dlBadge.style.background = '';
     }
-    if (typeof setPressSkeleton === 'function') setPressSkeleton(true);
     const opBox = document.getElementById('press-op-box');
     if (opBox) opBox.classList.remove('is-locked');
   } else {
     clearDivData(div);
   }
 
-  if (div === 'print') setPrintSkeleton(true);
-  if (div === 'accountant') showAccSkeleton();
+  // 1 panggilan skeleton untuk semua tab (accountant, print, press, cutting, qc)
+  setDivSkeleton(div, true);
 }
 
 function lookupOrderForDiv(div, rawPo, showNotFound = false) {
@@ -5141,23 +5187,28 @@ function lookupOrderForDiv(div, rawPo, showNotFound = false) {
   const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   if (!po) return onPoTyping(div, '');
+
   const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === po);
   if (!o) {
     clearDivData(div);
-    if (div === 'print') setPrintSkeleton(false);
-    if (div === 'press') {
-      if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
-      if (typeof populatePressKainFromOrder === 'function') {
-        populatePressKainFromOrder(null);
-      }
+    setDivSkeleton(div, false);
+
+    if (div === 'press' && typeof populatePressKainFromOrder === 'function') {
+      populatePressKainFromOrder(null);
     }
-    if (div === 'accountant') { const box = document.getElementById('acc-detail-box'); if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`; }
+    if (div === 'accountant') {
+      const box = document.getElementById('acc-detail-box');
+      if (box) box.innerHTML = `<div style="color:#f87171; font-size:0.8rem; text-align:center; font-weight:600;">Data tidak ditemukan.</div>`;
+    }
     if (showNotFound) showWarnModal('DATA TIDAK DITEMUKAN', `NOMOR ORDER / PO "${po}" tidak ada di Database.`);
     if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
     return;
   }
+
+  // Matikan skeleton untuk semua divisi sebelum mengisi data & menyinkronkan kunci
+  setDivSkeleton(div, false);
+
   if (div === 'print') {
-    setPrintSkeleton(false);
     setDlBadgeStatus('dl-badge-print', o.dlPrint || '-');
     setVal('pr-nama-order', `${o.nama} — ${o.namaOrder}`);
     const pm = document.getElementById('pr-mesin');
@@ -5170,7 +5221,6 @@ function lookupOrderForDiv(div, rawPo, showNotFound = false) {
     playDivStagger('div-panel-print');
     if (typeof syncAllDivisionLocks === 'function') syncAllDivisionLocks();
   } else if (div === 'press') {
-    if (typeof setPressSkeleton === 'function') setPressSkeleton(false);
     setDlBadgeStatus('dl-badge-press', o.dlPress || '-');
     setVal('hs-info', `${o.nama} — ${o.namaOrder}`);
     if (typeof populatePressKainFromOrder === 'function') {
