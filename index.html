@@ -514,30 +514,77 @@
     .lkp-sheet.pdf-mode .lkp-logo { filter:brightness(0) !important; }
 
     /* ACCOUNTANT & SKELETON */
-    .acc-detail-box { margin-top:12px; padding:12px 14px; border-radius:12px; background:rgba(15,20,48,0.72); border:1px solid rgba(138,180,255,0.28); display:flex; flex-direction:column; gap:7px; font-size:0.82rem; }
-    .acc-line { display:grid; grid-template-columns:1.5fr 0.7fr 1fr; gap:8px; align-items:center; border-bottom:1px dashed rgba(148,163,184,0.22); padding-bottom:5px; }
-    .acc-line .acc-name { color:#f8fafc; font-weight:600; }
-    .acc-line .acc-qty { color:#c4b5fd; font-weight:700; text-align:center; }
-    .acc-line .acc-prc { color:#6ee7b7; font-weight:700; text-align:right; }
-    .acc-line.acc-total { border-bottom:none; padding-top:4px; font-size:0.96rem; }
-    .acc-line.acc-total .acc-name { color:#f8fafc; font-weight:800; }
-    .acc-line.acc-total .acc-prc { color:#34d399; font-weight:800; font-size:1.05rem; }
-    #div-panel-accountant select, #div-panel-accountant select option { background-color:#0f1430; color:#f8fafc; }
-    .acc-total-card { margin-top:10px; padding:13px 16px; border-radius:12px; background:linear-gradient(135deg,rgba(16,185,129,0.16),rgba(6,182,212,0.14)); border:1px solid rgba(52,211,153,0.55); display:flex; justify-content:space-between; align-items:center; box-shadow:0 6px 18px rgba(16,185,129,0.14); }
-    .acc-total-card .lbl { font-size:0.85rem; font-weight:800; letter-spacing:0.5px; color:#a7f3d0; }
-    .acc-total-card .val { font-size:1.18rem; font-weight:800; color:#22d3ee; text-shadow:0 0 12px rgba(34,211,238,0.35); }
-    .acc-prc.acc-zero { color:#f87171 !important; }
-    #acc-invoice { color:#f472b6 !important; font-weight:600; }
-    .acc-status-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end; position:relative; z-index:40; }
-    .acc-status-row.has-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .acc-status-row.has-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    #div-panel-accountant .cs-dd-wrap { position:relative; z-index:45; }
-    #div-panel-accountant .cs-dd-menu.open { z-index:99999 !important; }
-    #btn-save-acc { position:relative; z-index:1; }
-    @keyframes skShimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
+.acc-detail-box { margin-top:12px; padding:12px 14px; border-radius:12px; background:rgba(15,20,48,0.72); border:1px solid rgba(138,180,255,0.28); display:flex; flex-direction:column; gap:7px; font-size:0.82rem; }
+.acc-line { display:grid; grid-template-columns:1.5fr 0.7fr 1fr; gap:8px; align-items:center; border-bottom:1px dashed rgba(148,163,184,0.22); padding-bottom:5px; }
+.acc-line .acc-name { color:#f8fafc; font-weight:600; }
+.acc-line .acc-qty { color:#c4b5fd; font-weight:700; text-align:center; }
+.acc-line .acc-prc { color:#6ee7b7; font-weight:700; text-align:right; }
+.acc-line.acc-total { border-bottom:none; padding-top:4px; font-size:0.96rem; }
+.acc-line.acc-total .acc-name { color:#f8fafc; font-weight:800; }
+.acc-line.acc-total .acc-prc { color:#34d399; font-weight:800; font-size:1.05rem; }
+#div-panel-accountant select, #div-panel-accountant select option { background-color:#0f1430; color:#f8fafc; }
+.acc-total-card { margin-top:10px; padding:13px 16px; border-radius:12px; background:linear-gradient(135deg,rgba(16,185,129,0.16),rgba(6,182,212,0.14)); border:1px solid rgba(52,211,153,0.55); display:flex; justify-content:space-between; align-items:center; box-shadow:0 6px 18px rgba(16,185,129,0.14); }
+.acc-total-card .lbl { font-size:0.85rem; font-weight:800; letter-spacing:0.5px; color:#a7f3d0; }
+.acc-total-card .val { font-size:1.18rem; font-weight:800; color:#22d3ee; text-shadow:0 0 12px rgba(34,211,238,0.35); }
+.acc-prc.acc-zero { color:#f87171 !important; }
+#acc-invoice { color:#f472b6 !important; font-weight:600; }
+.acc-status-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end; position:relative; z-index:40; }
+.acc-status-row.has-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.acc-status-row.has-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#div-panel-accountant .cs-dd-wrap { position:relative; z-index:45; }
+#div-panel-accountant .cs-dd-menu.open { z-index:99999 !important; }
+#btn-save-acc { position:relative; z-index:1; }
+
+/* ========================================================
+   SKELETON SERAGAM UNTUK SEMUA DIVISI
+   ======================================================== */
+.div-sk-wrap {
+  position: relative !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+.div-sk-loading {
+  position: relative !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  color: transparent !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: skShimmer 1.3s ease-in-out infinite !important;
+}
+
+.div-sk-loading > *:not(.div-sk-overlay):not(.pr-sk-overlay),
+.div-sk-loading::placeholder {
+  color: transparent !important;
+  visibility: hidden !important;
+}
+
+.div-sk-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: skShimmer 1.3s ease-in-out infinite !important;
+  z-index: 10 !important;
+}
+
+@keyframes skShimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
 
     .sk-bar {
       height: 14px;
@@ -2656,61 +2703,57 @@
     }
 
     /* ========================================================
-   SATU ATURAN SKELETON LOADING UNTUK SEMUA DIVISI
+   SKELETON SERAGAM (IDENTIK DENGAN TAB PRINT)
    ======================================================== */
-.div-sk-loading {
+.div-sk-wrap {
   position: relative !important;
   overflow: hidden !important;
   pointer-events: none !important;
 }
 
-/* Sembunyikan isi sementara saat skeleton aktif */
-.div-sk-loading > *:not(.div-sk-overlay):not(.pr-sk-overlay) {
+.div-sk-loading {
+  position: relative !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  color: transparent !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: divSkShimmer 1.3s ease-in-out infinite !important;
+}
+
+/* Sembunyikan isi & teks placeholder saat loading */
+.div-sk-loading > *:not(.div-sk-overlay):not(.pr-sk-overlay),
+.div-sk-loading::placeholder {
+  color: transparent !important;
   visibility: hidden !important;
 }
 
-/* Lapisan kilau shimmer */
+/* Lapisan shimmer untuk div pembungkus (acc-detail-box, acc-status-row, pr-sk-wrap, dll) */
 .div-sk-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background-image: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.14) 50%,
-    rgba(255, 255, 255, 0.04) 75%
-  );
-  background-size: 200% 100%;
-  animation: skShimmer 1.3s ease-in-out infinite;
-  z-index: 5;
-}
-
-/* Khusus input/textarea/select yang tidak punya wrapper div */
-input.div-sk-loading,
-textarea.div-sk-loading,
-select.div-sk-loading,
-button.div-sk-loading {
-  color: transparent !important;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.14) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
   ) !important;
   background-size: 200% 100% !important;
-  animation: skShimmer 1.3s ease-in-out infinite !important;
+  animation: divSkShimmer 1.3s ease-in-out infinite !important;
+  z-index: 10 !important;
 }
 
-input.div-sk-loading::placeholder,
-textarea.div-sk-loading::placeholder {
-  color: rgba(255, 255, 255, 0.35) !important;
-}
-
-@keyframes skShimmer {
+@keyframes divSkShimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
-
 
 </style>
 </head>
@@ -5073,12 +5116,6 @@ function setDlBadgeStatus(badgeId, dlText) {
   }
 }
 
-function setPrintSkeleton(isLoading) {
-  ['sk-pr-mesin', 'sk-pr-kertas', 'sk-pr-panjang', 'sk-pr-nama', 'sk-pr-operator'].forEach(id => {
-    document.getElementById(id)?.classList.toggle('is-loading', !!isLoading);
-  });
-}
-
 function updatePrPanjangUnit() {
   const inp = document.getElementById('pr-panjang');
   const unit = document.getElementById('pr-panjang-unit');
@@ -5123,19 +5160,6 @@ function resetDivAccountant() {
   const box = document.getElementById('acc-detail-box');
   if (box) box.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; text-align:center;">Masukkan / Scan NOMOR ORDER / PO untuk melihat rincian tagihan LKP.</div>`;
   if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
-}
-
-function showAccSkeleton() {
-  const box = document.getElementById('acc-detail-box');
-  if (box) {
-    box.innerHTML = Array.from({ length: 4 }).map(() =>
-      `<div class="sk-row"><div class="sk-bar" style="width:72%;"></div><div class="sk-bar" style="width:55%;margin:0 auto;"></div><div class="sk-bar" style="width:70%;margin-left:auto;"></div></div>`
-    ).join('');
-  }
-  const totalEl = document.getElementById('acc-total-val');
-  if (totalEl) {
-    totalEl.innerHTML = `<span class="sk-bar" style="display:inline-block;width:110px;height:18px;"></span>`;
-  }
 }
 
 function onPoTyping(div, rawPo) {
@@ -7025,47 +7049,6 @@ const PRESS_ALLOWED_ROLES = [
   'PRODUCTION HELPER',
   'DTF OPERATOR'
 ];
-
-/* 1. ANIMASI SKELETON LOADING SAAT MENGETIK PO */
-function setPressSkeleton(active) {
-  const isLoad = !!active;
-
-  // Kolom CUSTOMER / ORDER
-  const infoEl = document.getElementById('hs-info');
-  if (infoEl) {
-    infoEl.classList.toggle('press-skeleton', isLoad);
-    if (isLoad) {
-      infoEl.placeholder = 'Mencari data order...';
-    } else if (!infoEl.value) {
-      infoEl.placeholder = 'Otomatis Terisi..';
-    }
-  }
-
-  // Kotak daftar baris kain (JENIS KAIN / BERAT / FOTO TIMBANGAN)
-  const listEl = document.getElementById('hs-kain-list');
-  if (listEl && isLoad) {
-    listEl.innerHTML = `
-      <div class="press-kain-card press-skeleton" style="height:52px;"></div>
-    `;
-  }
-
-  // Kolom lain: dropdown jenis kain, kotak operator, dan catatan
-  const otherIds = [
-    'gs-press-kain-trigger',
-    'press-op-box',
-    'hs-catatan'
-  ];
-
-  otherIds.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.classList.toggle('press-skeleton', isLoad);
-      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'BUTTON') {
-        el.disabled = isLoad;
-      }
-    }
-  });
-}
 
 /* 2. RESET TOTAL SEMUA DATA DI TAB HEAT PRESS */
 function resetPressFormData(keepPo = false) {
