@@ -49,6 +49,13 @@
     .login-card h1 { font-size:1.9rem; font-weight:700; color:#f8fafc; letter-spacing:-0.3px; }
     .login-subtitle { font-size:0.84rem; color:var(--text-muted); margin-top:6px; margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.2); }
 
+    /* Matikan paksa huruf besar pada input login */
+.login-card input,
+.login-card input[type="text"],
+.login-card input[type="password"] {
+  text-transform: none !important;
+}
+
     /* === 1. ANIMASI GETAR (SHAKE) LEBIH MULUS & WARNA MERAH === */
     @keyframes loginShake {
       0%, 100% { transform: translateX(0); }
