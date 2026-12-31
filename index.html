@@ -8120,6 +8120,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+// Muat ulang data order saat kembali ke aplikasi (mis. setelah mengedit spreadsheet)
+window.addEventListener('focus', () => { if (currentUser) loadMonitoringOrders(); });
 </script>
 </body>
 </html>
