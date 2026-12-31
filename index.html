@@ -2810,6 +2810,7 @@ input.sk-now::placeholder{color:transparent!important}
 .cs-dd-menu{background:#0b1224!important;border-color:#1e3a5f!important;border-radius:12px!important;padding:6px!important}
 .cs-dd-opt,.cs-dd-opt:hover{border-radius:9px}
 .cs-dd-opt:hover,.g-option:hover{background:linear-gradient(90deg,rgba(124,58,237,.42),rgba(6,182,212,.28))!important;color:#f8fafc!important}
+#gs-press-kain .g-select-trigger::after{font-size:.9rem!important;color:#67e8f9!important}
 </style>
 </head>
 <body>
@@ -3042,7 +3043,7 @@ input.sk-now::placeholder{color:transparent!important}
             <div><label for="cs-no">Nomor Urut</label><input type="text" id="cs-no" readonly placeholder="1" /></div>
             <div>
               <label for="cs-nomor-order">NOMOR ORDER / PO</label>
-              <input type="text" id="cs-nomor-order" readonly placeholder="PP202612-0001"
+              <input type="text" id="cs-nomor-order" readonly oninput="if(csOverrideAllowed) setDivSkeleton('cs', !!this.value.trim())" placeholder="PP202612-0001"
                      onblur="if(csOverrideAllowed) loadOrderIntoCsForm(this.value)"
                      onkeydown="if(event.key==='Enter' && csOverrideAllowed){ event.preventDefault(); loadOrderIntoCsForm(this.value); }" />
             </div>
@@ -4718,9 +4719,7 @@ async function loadCsFormInit() {
   const adminInput = document.getElementById('cs-admin');
   if (adminInput && currentUser) adminInput.value = getCurrentUserName() || currentUser.username;
   try {
-    const skFields = ['cs-no','cs-nomor-order'].map(id => document.getElementById(id)).filter(Boolean);
-    skFields.forEach(el => el.classList.add('sk-now'));
-    const res = await callApi({ action: 'getCsFormInit' }).finally(() => skFields.forEach(el => el.classList.remove('sk-now')));
+    const res = await callApi({ action: 'getCsFormInit' });
     if (!res.ok) return showWarnModal('Gagal Memuat Data', res.message || 'Gagal memuat data MASTER dari Spreadsheet. Silakan coba refresh halaman.');
     document.getElementById('cs-no').value = res.nextNo || 1;
     document.getElementById('cs-nomor-order').value = res.nextPo || '';
@@ -5156,19 +5155,8 @@ function resetDivAccountant() {
   if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
 }
 
-const skTimer = {};
-const skPo = { cs:'cs-nomor-order', accountant:'acc-po', print:'pr-po', press:'hs-po', cutting:'ct-po', qc:'qc-po' };
 function setDivSkeleton(div, on) {
-  const panel = document.getElementById('div-panel-' + div);
-  if (!panel) return;
-  clearTimeout(skTimer[div]);
-  panel.classList.toggle('sk-panel', on);
-  if (!on) return;
-  skTimer[div] = setTimeout(() => {
-    panel.classList.remove('sk-panel');
-    const po = (document.getElementById(skPo[div])?.value || '').trim().toUpperCase();
-    if (div !== 'cs' && allOrders.some(o => String(o.noOrder || '').trim().toUpperCase() === po)) lookupOrderForDiv(div, po);
-  }, 600);
+  document.getElementById('div-panel-' + div)?.classList.toggle('sk-panel', on);
 }
 
 function onPoTyping(div, rawPo) {
@@ -5450,7 +5438,7 @@ function lockCsOverride(reason = 'manual') {
       pendingOvrBtnEl.classList.contains('is-unlocked')
     );
 
-  csOverrideAllowed = false;
+  csOverrideAllowed = false; setDivSkeleton('cs', false);
   __lastLockReason = reason;
 
   // Kunci kembali input Nomor Order / PO Customer Service
@@ -5586,6 +5574,7 @@ function markDivOverrideUnlocked(divKey) {
 }
 
 function loadOrderIntoCsForm(rawPo) {
+  setDivSkeleton('cs', false);
   const po = String(rawPo || '').trim().toUpperCase();
   if (!po) return;
   const o = (allOrders || []).find((x) => String(x.noOrder || '').trim().toUpperCase() === po);
@@ -5604,7 +5593,6 @@ function loadOrderIntoCsForm(rawPo) {
       `NOMOR ORDER / PO "${po}" sudah berstatus CANCEL (dibatalkan) dan tidak dapat diakses atau diedit.`
     );
   }
-  setDivSkeleton('cs', true);
 
   const csPoEl = document.getElementById('cs-nomor-order');
   if (csPoEl) csPoEl.value = o.noOrder || po;
@@ -7221,6 +7209,8 @@ async function populatePressKainPicker() {
     menu.appendChild(item);
   });
 }
+
+function setPressSkeleton(on) { setDivSkeleton('press', on); }
 
 function populatePressKainFromOrder(orderObj) {
   setPressSkeleton(false);
