@@ -2763,6 +2763,31 @@
   text-transform: none !important;
 }
 
+    /* =========================================================
+   SERAGAMKAN PANAH DROPDOWN MENGIKUTI STYLE CUSTOMER SERVICE
+   ========================================================= */
+
+/* 1. Semua <select> di tab Accountant, Print, dan QC */
+#div-panel-accountant select,
+#div-panel-print select,
+#div-panel-qc select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2322d3ee' d='M5 6L0 0h10z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 8px 5px !important;
+  padding-right: 34px !important;
+}
+
+/* 2. Dropdown Heat Press (.g-select) agar warna & ukuran panahnya ikut cyan */
+#gs-press-kain .g-select-trigger::after {
+  color: #22d3ee !important;
+  opacity: 1 !important;
+  font-size: 9px !important;
+}
+
 </style>
 </head>
 <body>
@@ -3261,7 +3286,7 @@
 
   <div class="grid-2">
     <div>
-      <label for="hs-po">NOMOR ORDER / PO <span class="req-star">*</span></label>
+      <label for="hs-po">NOMOR ORDER / PO <span style="color:#f87171;">*</span></label>
       <div style="display:flex; gap:6px;">
         <input type="text" id="hs-po" placeholder="Ketik / Scan QR" oninput="onPoTyping('press', this.value)" onblur="lookupOrderForDiv('press', this.value, true)" onkeydown="if(event.key==='Enter'){this.blur();}" />
         <button type="button" class="mp-refresh-btn" onclick="openDivScanner('hs-po', 'press')">📷 Scan</button>
@@ -3276,7 +3301,7 @@
   <!-- JENIS KAIN / BERAT (KG) / FOTO TIMBANGAN * -->
   <div style="margin-top:12px;">
     <label>
-      JENIS KAIN / BERAT / FOTO TIMBANGAN <span class="req-star">*</span>
+      JENIS KAIN / BERAT / FOTO TIMBANGAN <span style="color:#f87171;">*</span>
     </label>
 
     <div class="g-select" id="gs-press-kain" style="margin-top:6px;">
@@ -3306,7 +3331,7 @@
   <!-- OPERATOR MULTI-SELECT (MAKS 4 ORANG, ROLE PRODUKSI) -->
   <div style="margin-top:12px;">
     <label>
-      OPERATOR <span class="req-star">*</span>
+      OPERATOR <span style="color:#f87171;">*</span>
     </label>
     <div class="press-op-box is-locked" id="press-op-box">
       <div class="press-op-trigger" onclick="togglePressOpMenu(event)">
