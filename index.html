@@ -3437,87 +3437,17 @@
     </div>
 
     <div id="tab-gudang" class="tab-content hidden">
-      <div class="glass">
-        <h3 style="font-size:0.95rem;">📦 Catat Mutasi Gudang (LOG STOK)</h3>
-        <label for="stok-jenis">Jenis Mutasi</label>
-        <select id="stok-jenis" onchange="updateStokBadge()">
-          <option value="KELUAR">KELUAR - Ambil Barang (WAJIB Foto)</option>
-          <option value="MASUK">MASUK - Barang Supplier</option>
-          <option value="OPNAME">OPNAME - Penyesuaian Fisik</option>
-          <option value="CACAT">CACAT - Barang Cacat Bawaan</option>
-        </select>
-        <div class="grid-2">
-          <div><label for="stok-kode">Kode Item</label><input type="text" id="stok-kode" placeholder="PRTX-xxxx" /></div>
-          <div><label for="stok-nama">Nama Item</label><input type="text" id="stok-nama" placeholder="Jenis Bahan Kain" /></div>
-        </div>
-        <div class="grid-2">
-          <div><label for="stok-roll">Jumlah Roll / Pcs</label><input type="number" id="stok-roll" step="1" placeholder="0" /></div>
-          <div><label for="stok-berat">Berat / Panjang (KG/M)</label><input type="number" id="stok-berat" step="0.01" placeholder="00.00" /></div>
-        </div>
-        <label for="stok-ket">Keterangan / No. Order</label>
-        <input type="text" id="stok-ket" placeholder="Nama supplier atau nomor PO" />
-        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.82rem; color:var(--text-muted);">Bukti Foto Gudang (Maks <span class="max-foto-lbl">3</span>)</span>
-          <span id="stok-badge" class="badge badge-req">WAJIB</span>
-        </div>
-        <input type="file" id="stok-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'stok')" style="margin-top:8px;" />
-        <div id="stok-preview" class="preview-grid"></div>
-        <button class="btn" id="btn-save-stok" onclick="submitStok()">💾 Simpan Mutasi Stok</button>
-        <div id="stok-alert" class="alert"></div>
-      </div>
-    </div>
-
-    <div id="tab-gudang" class="tab-content hidden">
-      <div class="glass">
-        <h3 style="font-size:0.95rem;">📦 Catat Mutasi Gudang (LOG STOK)</h3>
-        <label for="stok-jenis">Jenis Mutasi</label>
-        <select id="stok-jenis" onchange="updateStokBadge()">
-          <option value="KELUAR">KELUAR - Ambil Barang (WAJIB Foto)</option>
-          <option value="MASUK">MASUK - Barang Supplier</option>
-          <option value="OPNAME">OPNAME - Penyesuaian Fisik</option>
-          <option value="CACAT">CACAT - Barang Cacat Bawaan</option>
-        </select>
-        <div class="grid-2">
-          <div><label for="stok-kode">Kode Item</label><input type="text" id="stok-kode" placeholder="PRTX-xxxx" /></div>
-          <div><label for="stok-nama">Nama Item</label><input type="text" id="stok-nama" placeholder="Jenis Bahan Kain" /></div>
-        </div>
-        <div class="grid-2">
-          <div><label for="stok-roll">Jumlah Roll / Pcs</label><input type="number" id="stok-roll" step="1" placeholder="0" /></div>
-          <div><label for="stok-berat">Berat / Panjang (KG/M)</label><input type="number" id="stok-berat" step="0.01" placeholder="00.00" /></div>
-        </div>
-        <label for="stok-ket">Keterangan / No. Order</label>
-        <input type="text" id="stok-ket" placeholder="Nama supplier atau nomor PO" />
-        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.82rem; color:var(--text-muted);">Bukti Foto Gudang (Maks <span class="max-foto-lbl">3</span>)</span>
-          <span id="stok-badge" class="badge badge-req">WAJIB</span>
-        </div>
-        <input type="file" id="stok-files" accept="image/*" capture="environment" multiple onchange="handleFileSelect(event, 'stok')" style="margin-top:8px;" />
-        <div id="stok-preview" class="preview-grid"></div>
-        <button class="btn" id="btn-save-stok" onclick="submitStok()">💾 Simpan Mutasi Stok</button>
-        <div id="stok-alert" class="alert"></div>
-      </div>
+      <div class="glass"><h3>📦 Inventory</h3></div>
     </div>
 
     <div id="tab-payment" class="tab-content hidden">
-      <div class="glass">
-        <div class="mp-header">
-          <h3>💰 Payment Bill</h3>
-          <button type="button" class="mp-refresh-btn" onclick="loadTagihanList()">↻ REFRESH</button>
-        </div>
-        <div id="tagihan-list-container" class="order-list">
-          <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.84rem;">Klik REFRESH untuk memuat daftar tagihan.</div>
-        </div>
-      </div>
+      <div class="glass"><h3>💰 Payment Bill</h3></div>
     </div>
 
     <div id="tab-report" class="tab-content hidden">
-      <div class="glass">
-        <div class="mp-header"><h3>📊 Report Summary</h3></div>
-        <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:0.86rem;">
-          Dashboard pendapatan harian/bulanan/tahunan, grafik pembanding, bahan terlaris, dan customer loyal akan kita bangun setelah <strong>Payment Bill</strong> selesai.
-        </div>
-      </div>
+      <div class="glass"><h3>📊 Report Summary</h3></div>
     </div>
+
 
         <!-- ============================================================
          TAB SETTINGS (MANAJEMEN KARYAWAN)
