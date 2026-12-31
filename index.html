@@ -1559,7 +1559,7 @@
       border-radius: 6px;
       background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.26) 50%, rgba(148,163,184,0.12) 75%);
       background-size: 200% 100%;
-      animation: kdShimmer 1.3s infinite linear;
+      animation: skShimmer 1.3s ease-in-out infinite;
     }
     .kd-skel-label {
       width: 45%;
@@ -1570,10 +1570,7 @@
       height: 36px;
       border-radius: 8px;
     }
-    @keyframes kdShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    
 
     /* Animasi Stagger Cascade saat data masuk */
     .kd-cascade-in {
@@ -2731,7 +2728,7 @@
     rgba(255, 255, 255, 0.05) 75%
   ) !important;
   background-size: 200% 100% !important;
-  animation: divSkShimmer 1.3s ease-in-out infinite !important;
+  animation: skShimmer 1.3s ease-in-out infinite !important;
 }
 
 /* Sembunyikan isi & teks placeholder saat loading */
@@ -2753,14 +2750,11 @@
     rgba(255, 255, 255, 0.05) 75%
   ) !important;
   background-size: 200% 100% !important;
-  animation: divSkShimmer 1.3s ease-in-out infinite !important;
+  animation: skShimmer 1.3s ease-in-out infinite !important;
   z-index: 10 !important;
 }
 
-@keyframes divSkShimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+
 
     /* Khusus placeholder dropdown Pilih Mesin di tab Print */
 #pr-mesin,
@@ -2795,6 +2789,20 @@
   font-size: 9px !important;
 }
 
+
+/* ===== STANDAR UMUM (patokan: Customer Service) ===== */
+:root{--f-radius:12px;--f-bg:#0f1430;--f-line:rgba(148,163,184,.25);--f-focus:#22d3ee;--f-size:.9rem}
+.tab-content h3{font-size:.95rem!important;letter-spacing:.3px}
+.tab-content label{font-size:.82rem;color:var(--text-muted)}
+.tab-content input:not([type=checkbox]):not([type=radio]):not([type=file]),.tab-content select,.tab-content textarea,.cs-dd-trigger,.g-select-trigger{border-radius:var(--f-radius)!important;border:1px solid var(--f-line);background-color:var(--f-bg);font-size:var(--f-size)!important}
+.tab-content input:focus,.tab-content textarea:focus,.cs-dd-trigger.open{border-color:var(--f-focus)!important;box-shadow:0 0 0 3px rgba(34,211,238,.16)}
+.tab-content .btn{border-radius:var(--f-radius);font-size:var(--f-size);padding:12px}
+.cs-dd-menu,.g-select-menu{background:#0b1028!important;border:1px solid rgba(34,211,238,.35)!important;border-radius:14px!important;box-shadow:0 14px 32px rgba(0,0,0,.85)!important}
+.cs-dd-menu.open,.g-select-menu.open{animation:csStaggerCascade .18s ease-out}
+.cs-dd-opt,.g-option,.g-select-option{font-size:var(--f-size)!important;padding:10px 14px!important}
+.cs-dd-opt:hover,.g-option:hover,.g-select-option:hover{background:rgba(34,211,238,.14)!important;color:#22d3ee!important}
+input.sk-now{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.05) 75%) 0 0/200% 100%!important;animation:skShimmer 1.3s ease-in-out infinite!important;transition:none!important;color:transparent!important}
+input.sk-now::placeholder{color:transparent!important}
 </style>
 </head>
 <body>
@@ -4700,7 +4708,9 @@ async function loadCsFormInit() {
   const adminInput = document.getElementById('cs-admin');
   if (adminInput && currentUser) adminInput.value = getCurrentUserName() || currentUser.username;
   try {
-    const res = await callApi({ action: 'getCsFormInit' });
+    const skFields = ['cs-no','cs-nomor-order'].map(id => document.getElementById(id)).filter(Boolean);
+    skFields.forEach(el => el.classList.add('sk-now'));
+    const res = await callApi({ action: 'getCsFormInit' }).finally(() => skFields.forEach(el => el.classList.remove('sk-now')));
     if (!res.ok) return showWarnModal('Gagal Memuat Data', res.message || 'Gagal memuat data MASTER dari Spreadsheet. Silakan coba refresh halaman.');
     document.getElementById('cs-no').value = res.nextNo || 1;
     document.getElementById('cs-nomor-order').value = res.nextPo || '';
