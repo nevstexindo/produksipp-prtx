@@ -2803,6 +2803,13 @@
 .cs-dd-opt:hover,.g-option:hover,.g-select-option:hover{background:rgba(34,211,238,.14)!important;color:#22d3ee!important}
 input.sk-now{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.05) 75%) 0 0/200% 100%!important;animation:skShimmer 1.3s ease-in-out infinite!important;transition:none!important;color:transparent!important}
 input.sk-now::placeholder{color:transparent!important}
+.sk-panel :is(input:not([type=radio]):not([type=checkbox]):not([id$="po"]):not(#cs-nomor-order),textarea,.cs-dd-trigger,.g-select-trigger,.custom-file-name,.preview-grid){background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.05) 75%) 0 0/200% 100%!important;animation:skShimmer 1.3s ease-in-out infinite!important;color:transparent!important;transition:none!important}
+.sk-panel :is(input:not([type=radio]):not([type=checkbox]):not([id$="po"]):not(#cs-nomor-order),textarea,.cs-dd-trigger,.g-select-trigger,.custom-file-name,.preview-grid)::placeholder{color:transparent!important}
+.cs-dd-arrow{color:#67e8f9!important;font-size:.9rem!important}
+.g-select.open .g-select-menu,.cs-dd-menu.open{animation:csStaggerCascade .18s ease-out!important}
+.cs-dd-menu{background:#0b1224!important;border-color:#1e3a5f!important;border-radius:12px!important;padding:6px!important}
+.cs-dd-opt,.cs-dd-opt:hover{border-radius:9px}
+.cs-dd-opt:hover,.g-option:hover{background:linear-gradient(90deg,rgba(124,58,237,.42),rgba(6,182,212,.28))!important;color:#f8fafc!important}
 </style>
 </head>
 <body>
@@ -3393,6 +3400,9 @@ input.sk-now::placeholder{color:transparent!important}
   </div>
   <label for="ct-note">Catatan Cutting / Status</label>
   <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
+  <label for="ct-file">Foto Produksi Cutting</label><input type="file" id="ct-file" accept="image/*" onchange="handleDivPhoto(event, 'cutting', 1)"><div id="ct-preview" class="preview-grid"></div>
+  <div style="display:flex;gap:20px;margin-top:14px"><label style="margin:0;display:flex;gap:6px;color:#6ee7b7"><input type="radio" name="ct-hasil" value="LOLOS" checked onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> LOLOS</label><label style="margin:0;display:flex;gap:6px;color:#fca5a5"><input type="radio" name="ct-hasil" value="RIJEK"  onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> RIJEK</label></div>
+  <div id="ct-rijek-box" class="hidden"><label for="ct-alasan">Alasan Rijek</label><input type="text" id="ct-alasan" placeholder="Jelaskan kendala / cacat"></div>
   <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
   <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
   <div id="ct-alert" class="alert"></div>
@@ -5146,6 +5156,21 @@ function resetDivAccountant() {
   if (typeof initAllCustomDropdowns === 'function') initAllCustomDropdowns();
 }
 
+const skTimer = {};
+const skPo = { cs:'cs-nomor-order', accountant:'acc-po', print:'pr-po', press:'hs-po', cutting:'ct-po', qc:'qc-po' };
+function setDivSkeleton(div, on) {
+  const panel = document.getElementById('div-panel-' + div);
+  if (!panel) return;
+  clearTimeout(skTimer[div]);
+  panel.classList.toggle('sk-panel', on);
+  if (!on) return;
+  skTimer[div] = setTimeout(() => {
+    panel.classList.remove('sk-panel');
+    const po = (document.getElementById(skPo[div])?.value || '').trim().toUpperCase();
+    if (div !== 'cs' && allOrders.some(o => String(o.noOrder || '').trim().toUpperCase() === po)) lookupOrderForDiv(div, po);
+  }, 600);
+}
+
 function onPoTyping(div, rawPo) {
   const po = String(rawPo || '').trim().toUpperCase();
 
@@ -5368,7 +5393,7 @@ function toggleNextKainPress() {
 function toggleQcRijek() { document.getElementById('qc-rijek-box')?.classList.toggle('hidden', document.querySelector('input[name="qc-hasil"]:checked')?.value !== 'RIJEK'); }
 
 async function handleDivPhoto(event, div, maxCount) {
-  const files = Array.from(event.target.files || []), arr = divPhotos[div];
+  const files = Array.from(event.target.files || []), arr = (divPhotos[div] ||= []);
   for (const f of files) { if (arr.length >= maxCount) break; arr.push(await compressImage(f)); }
   event.target.value = '';
   if (div === 'print') {
@@ -5378,9 +5403,9 @@ async function handleDivPhoto(event, div, maxCount) {
       fnEl.classList.toggle('has-file', arr.length > 0);
     }
   }
-  const box = document.getElementById(div === 'print' ? 'pr-preview' : div === 'press' ? 'hs-preview' : 'qc-preview');
+  const box = document.getElementById(div === 'print' ? 'pr-preview' : div === 'press' ? 'hs-preview' : div === 'cutting' ? 'ct-preview' : 'qc-preview');
   if (box) box.innerHTML = arr.map((p, i) => `<div class="preview-item"><img src="${p.base64Data}" /><button type="button" onclick="divPhotos['${div}'].splice(${i},1); this.parentElement.remove(); ${div === 'print' ? "document.getElementById('pr-file-name').textContent='-- Tidak ada file yang dipilih.. --'; document.getElementById('pr-file-name').classList.remove('has-file');" : ''}">×</button></div>`).join('');
-  const meta = document.getElementById(div === 'print' ? 'pr-meta' : div === 'press' ? 'hs-meta' : 'qc-meta');
+  const meta = document.getElementById(div === 'print' ? 'pr-meta' : div === 'press' ? 'hs-meta' : div === 'cutting' ? 'ct-meta' : 'qc-meta');
   if (meta) meta.textContent = `⏱️ ${new Date().toLocaleString('id-ID')} • Oleh: ${currentUser ? (getCurrentUserName() || currentUser.username) : '-'}`;
 }
 
@@ -5579,6 +5604,7 @@ function loadOrderIntoCsForm(rawPo) {
       `NOMOR ORDER / PO "${po}" sudah berstatus CANCEL (dibatalkan) dan tidak dapat diakses atau diedit.`
     );
   }
+  setDivSkeleton('cs', true);
 
   const csPoEl = document.getElementById('cs-nomor-order');
   if (csPoEl) csPoEl.value = o.noOrder || po;
@@ -7560,6 +7586,9 @@ async function submitDivCutting() {
   const po = document.getElementById('ct-po').value.trim();
   if (!po) return showAlert('ct-alert', 'Nomor PO wajib diisi.', false);
 
+  const hasil = document.querySelector('input[name="ct-hasil"]:checked')?.value || 'LOLOS';
+  const alasan = document.getElementById('ct-alasan').value.trim();
+  if (hasil === 'RIJEK' && !alasan) return showAlert('ct-alert', 'Alasan rijek wajib diisi.', false);
   const btn = document.getElementById('btn-save-cutting') || document.querySelector('#div-panel-cutting button.btn');
   setGlobalSaveLoading(btn, true);
   try {
@@ -7567,8 +7596,9 @@ async function submitDivCutting() {
       action: 'uploadLogProduksi',
       nomorOrder: po,
       stage: 'CUTTING',
-      catatan: document.getElementById('ct-note').value.trim(),
-      photos: [],
+      hasilCutting: hasil,
+      catatan: [hasil === 'RIJEK' ? 'RIJEK: ' + alasan : '', document.getElementById('ct-note').value.trim()].filter(Boolean).join(' | '),
+      photos: divPhotos.cutting || [],
       operatorName: currentUser ? getCurrentUserName() : '',
       allowOverwrite: !!divOverrideAllowed.cutting
     });
@@ -7763,7 +7793,7 @@ function initAllCustomDropdowns(root = document) {
     sel.dataset.csddInit = '1'; sel.classList.add('cs-native-hidden');
     const wrap = document.createElement('div'); wrap.className = 'cs-dd-wrap';
     const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'cs-dd-trigger'; trigger.innerHTML = '<span class="cs-dd-label">-</span>';
-    const arrow = document.createElement('span'); arrow.className = 'cs-dd-arrow'; arrow.textContent = '▼';
+    const arrow = document.createElement('span'); arrow.className = 'cs-dd-arrow'; arrow.textContent = '▾';
     const menu = document.createElement('div'); menu.className = 'cs-dd-menu';
     trigger.onclick = e => {
       e.stopPropagation(); if (sel.disabled) return;
