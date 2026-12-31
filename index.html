@@ -2755,6 +2755,14 @@
   100% { background-position: -200% 0; }
 }
 
+    /* Khusus placeholder dropdown Pilih Mesin di tab Print */
+#pr-mesin,
+#pr-mesin option[value=""],
+.g-select-wrap:has(#pr-mesin) .g-select-trigger,
+.g-select-wrap:has(#pr-mesin) .g-select-trigger .placeholder {
+  text-transform: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -3040,7 +3048,7 @@
             <div>
               <label>Jenis Mesin <span style="color:#f87171;">*</span></label>
               <div class="g-select" id="gs-mesin">
-                <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-mesin', event)">Pilih Jenis Mesin</button>
+                <button type="button" class="g-select-trigger is-placeholder" onclick="toggleGSelect('gs-mesin', event)">Pilih Mesin Print</button>
                 <div class="g-select-menu">
                   <div class="g-option" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 1', 'MESIN 1')">MESIN 1</div>
                   <div class="g-option" onclick="pickGSelect('gs-mesin', 'cs-mesin', 'MESIN 2', 'MESIN 2')">MESIN 2</div>
@@ -3184,7 +3192,11 @@
     <div>
       <label for="pr-mesin">Jenis Mesin <span style="color:#f87171;">*</span></label>
       <div class="pr-sk-wrap" id="sk-pr-mesin">
-        <select id="pr-mesin" onchange="validatePrintForm()"><option value="">-- Pilih Mesin --</option><option value="MESIN 1">MESIN 1</option><option value="MESIN 2">MESIN 2</option></select>
+        <select id="pr-mesin" onchange="validatePrintForm()" style="text-transform: none;">
+  <option value="">-- Pilih Mesin Print --</option>
+  <option value="MESIN 1">MESIN 1</option>
+  <option value="MESIN 2">MESIN 2</option>
+</select>
         <div class="pr-sk-overlay"></div>
       </div>
     </div>
@@ -5186,8 +5198,6 @@ function onPoTyping(div, rawPo) {
     return;
   }
 
-  // Untuk tab press, jangan panggil clearDivData('press') sebelum skeleton
-  // agar resetPressFormData() tidak langsung menghapus skeleton yang dirender
   if (div === 'press') {
     const dlBadge = document.getElementById('dl-badge-press');
     if (dlBadge) {
