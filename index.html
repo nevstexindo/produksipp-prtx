@@ -2814,6 +2814,9 @@ input.sk-now::placeholder{color:transparent!important}
 .sk-panel #press-op-box{background-image:linear-gradient(90deg,rgba(148,163,184,.12) 25%,rgba(148,163,184,.26) 50%,rgba(148,163,184,.12) 75%)!important;background-size:200% 100%!important;animation:skShimmer 1.3s linear infinite!important}
 .sk-panel #press-op-box *{visibility:hidden!important}
 .press-op-item.selected{display:none!important}
+.g-select-trigger::after,.cs-dd-arrow,#gs-press-kain .g-select-trigger::after{right:12px!important;font-size:.9rem!important;color:#67e8f9!important}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M0 0h9L4.500 5.500z' fill='%2367e8f9'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;padding-right:32px!important}
+#div-panel-print .cs-dd-trigger,#div-panel-print .cs-dd-trigger *,#div-panel-print .cs-dd-opt{text-transform:none!important}
 </style>
 </head>
 <body>
@@ -3293,6 +3296,7 @@ input.sk-now::placeholder{color:transparent!important}
   <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
   <div id="pr-preview" class="preview-grid"></div>
   <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
+  <label for="pr-note">CATATAN</label><textarea id="pr-note" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
   <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
   <div id="pr-alert" class="alert"></div>
 </div>
@@ -3372,7 +3376,7 @@ input.sk-now::placeholder{color:transparent!important}
   <!-- CATATAN SEBELUM TOMBOL SIMPAN -->
   <div style="margin-top:12px;">
     <label for="hs-catatan">CATATAN</label>
-    <textarea id="hs-catatan" rows="2" placeholder="Catatan tambahan..."></textarea>
+    <textarea id="hs-catatan" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
   </div>
 
   <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
@@ -3402,11 +3406,11 @@ input.sk-now::placeholder{color:transparent!important}
     </div>
     <div><label for="ct-info">Info Order / Jenis Produksi</label><input type="text" id="ct-info" readonly placeholder="Otomatis Terisi.." /></div>
   </div>
-  <label for="ct-note">Catatan Cutting / Status</label>
-  <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
-  <label for="ct-file">Foto Produksi Cutting</label><input type="file" id="ct-file" accept="image/*" onchange="handleDivPhoto(event, 'cutting', 1)"><div id="ct-preview" class="preview-grid"></div>
+  <label for="ct-file">FOTO PROSES CUTTING / LKP</label><div class="custom-file-box" onclick="document.getElementById('ct-file').click()"><span class="custom-file-btn">Pilih File</span><span class="custom-file-name" data-for="ct-file" style="font-style:italic">-- Tidak ada file yang dipilih.. --</span></div><input type="file" id="ct-file" accept="image/*" onchange="handleDivPhoto(event, 'cutting', 1)" style="display:none"><div id="ct-preview" class="preview-grid"></div>
   <div style="display:flex;gap:20px;margin-top:14px"><label style="margin:0;display:flex;gap:6px;color:#6ee7b7"><input type="radio" name="ct-hasil" value="LOLOS" checked onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> LOLOS</label><label style="margin:0;display:flex;gap:6px;color:#fca5a5"><input type="radio" name="ct-hasil" value="RIJEK"  onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> RIJEK</label></div>
   <div id="ct-rijek-box" class="hidden"><label for="ct-alasan">Alasan Rijek</label><input type="text" id="ct-alasan" placeholder="Jelaskan kendala / cacat"></div>
+  <label for="ct-note">Catatan Cutting / Status</label>
+  <input type="text" id="ct-note" placeholder="Tambahkan catatan khusus (jika ada)..." />
   <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
   <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
   <div id="ct-alert" class="alert"></div>
@@ -3435,7 +3439,7 @@ input.sk-now::placeholder{color:transparent!important}
     <div><label for="qc-info">CUSTOMER / ORDER</label><input type="text" id="qc-info" readonly placeholder="Otomatis Terisi.." /></div>
   </div>
   <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
-    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos QC</label>
+    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos</label>
     <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fca5a5; cursor:pointer;"><input type="radio" name="qc-hasil" value="RIJEK" onchange="toggleQcRijek()" style="width:auto;" /> Rijek</label>
   </div>
   <div id="qc-rijek-box" class="hidden">
@@ -3448,8 +3452,8 @@ input.sk-now::placeholder{color:transparent!important}
     <label for="qc-ganti-berat">Berat Kain Pengganti (KG)</label>
     <input type="text" id="qc-ganti-berat" inputmode="decimal" placeholder="0" oninput="filterAngkaKoma(this)" />
   </div>
-  <label>Foto Barang Selesai / Rijek (Maks 3 Foto)</label>
-  <input type="file" id="qc-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'qc', 3)" />
+  <label>FOTO BARANG ORDERAN / LKP</label>
+  <div class="custom-file-box" onclick="document.getElementById('qc-file').click()"><span class="custom-file-btn">Pilih File</span><span class="custom-file-name" data-for="qc-file" style="font-style:italic">-- Tidak ada file yang dipilih.. --</span></div><input type="file" id="qc-file" accept="image/*" capture="environment" multiple onchange="handleDivPhoto(event, 'qc', 3)" style="display:none">
   <div id="qc-preview" class="preview-grid"></div>
   <div id="qc-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
   <button class="btn" id="btn-save-qc" onclick="submitDivQc()">💾 Simpan Hasil QC</button>
@@ -4482,8 +4486,8 @@ body.is-exporting-pdf .lkp-toolbar{display:none!important}
 <div class="lkp-cancel-wrap">
 ${lkpCancelStampHtml}
 <div class="lkp-cancel-table-wrap"><table class="spec-table"><thead><tr><th>SPESIFIKASI ITEM</th><th style="width:85px;">QTY</th><th style="width:130px;">HARGA</th></tr></thead><tbody>${itemsHtml}</tbody></table></div>
-<div class="lkp-footer"><div class="sign-boxes">${signCards.join('')}</div><div class="total-box" style="position:relative;overflow:hidden"><span style="position:absolute;top:9px;right:-30px;width:110px;transform:rotate(35deg);text-align:center;font:800 8px/14px Arial;color:#fff;background:${String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('LUNAS') ? '#16a34a' : String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('DP') ? '#f59e0b' : '#dc2626'};-webkit-print-color-adjust:exact;print-color-adjust:exact">${String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('LUNAS') ? 'LUNAS' : String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('DP') ? 'DP' : 'BELUM LUNAS'}</span><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan || 0)}</div></div></div>
-<div class="lkp-catatan-wrap"><div class="lkp-catatan-box" style="position:relative;overflow:hidden;padding-right:60px"><span style="position:absolute;top:9px;right:-30px;width:110px;transform:rotate(35deg);text-align:center;font:800 8px/14px Arial;color:#fff;background:${String(o.statusAmbil || '').toUpperCase().startsWith('SUDAH') ? '#16a34a' : '#dc2626'};-webkit-print-color-adjust:exact;print-color-adjust:exact">${String(o.statusAmbil || '').toUpperCase().startsWith('SUDAH') ? 'DIAMBIL' : 'BLM DIAMBIL'}</span><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan || '').toUpperCase()}</div></div>${qcCheckBoxHtml}<div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
+<div class="lkp-footer"><div class="sign-boxes">${signCards.join('')}</div><div class="total-box" style="position:relative;overflow:hidden"><span style="position:absolute;top:14px;right:-26px;width:100px;transform:rotate(45deg);text-align:center;white-space:nowrap;font:700 6px/11px Arial;color:#fff;background:${String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('LUNAS') ? '#16a34a' : String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('DP') ? '#f59e0b' : '#dc2626'};-webkit-print-color-adjust:exact;print-color-adjust:exact">${String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('LUNAS') ? 'LUNAS' : String(o.statusBayar || 'BELUM LUNAS').toUpperCase().startsWith('DP') ? 'DP' : 'BELUM LUNAS'}</span><div class="t-lbl">ESTIMASI TOTAL BIAYA</div><div class="t-val">${fmtRp(o.totalTagihan || 0)}</div></div></div>
+<div class="lkp-catatan-wrap"><div class="lkp-catatan-box" style="position:relative;overflow:hidden;padding-right:60px"><span style="position:absolute;top:14px;right:-26px;width:100px;transform:rotate(45deg);text-align:center;white-space:nowrap;font:700 6px/11px Arial;color:#fff;background:${String(o.statusAmbil || '').toUpperCase().startsWith('SUDAH') ? '#16a34a' : '#dc2626'};-webkit-print-color-adjust:exact;print-color-adjust:exact">${String(o.statusAmbil || '').toUpperCase().startsWith('SUDAH') ? 'DIAMBIL' : 'BLM DIAMBIL'}</span><div class="lkp-catatan-lbl">CATATAN :</div><div class="lkp-catatan-val">${String(o.catatan || '').toUpperCase()}</div></div>${qcCheckBoxHtml}<div class="lkp-kertas-box"><span class="lkp-kertas-lbl">PANJANG KERTAS</span>${panjangDotsHtml}<span class="lkp-fill-unit">M</span></div></div>
 </div>
 </div>
 <script>function saveLkpAsPdf(){const el=document.getElementById('lkp-page-content');if(!el||typeof html2pdf==='undefined')return alert('Library PDF belum siap. Pastikan koneksi internet aktif.');const btn=document.querySelector('.btn-pdf');if(btn){btn.disabled=true;btn.textContent='MENYIMPAN PDF...';}const logoImg=el.querySelector('.lkp-logo'),orig=logoImg?logoImg.src:'';const turnBlack=()=>new Promise(r=>{if(!logoImg||!logoImg.complete||!logoImg.naturalWidth)return r();try{const c=document.createElement('canvas');c.width=logoImg.naturalWidth;c.height=logoImg.naturalHeight;const x=c.getContext('2d');x.drawImage(logoImg,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);logoImg.src=c.toDataURL('image/png');}catch(e){}r();});document.documentElement.classList.add('is-exporting-pdf');document.body.classList.add('is-exporting-pdf');el.classList.add('pdf-mode');window.scrollTo(0,0);turnBlack().then(()=>html2pdf().set({margin:0,filename:'LKP_${String(o.noOrder || 'PRONTEX').toUpperCase()}.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3,useCORS:true,allowTaint:false,imageTimeout:15000,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:false},pagebreak:{mode:'avoid-all'}}).from(el).save()).catch(()=>alert('Gagal membuat PDF. Pastikan gambar layout sudah termuat.')).finally(()=>{if(logoImg&&orig)logoImg.src=orig;el.classList.remove('pdf-mode');document.body.classList.remove('is-exporting-pdf');document.documentElement.classList.remove('is-exporting-pdf');if(btn){btn.disabled=false;btn.textContent='SAVE TO PDF';}});}<\/script></body></html>`;
@@ -5215,6 +5219,14 @@ function lookupOrderForDiv(div, rawPo, showNotFound = false) {
 
   const o = allOrders.find(x => String(x.noOrder || '').trim().toUpperCase() === po);
   const jenis = String(o?.produksi || '').toUpperCase();
+  const belum = o && ((div === 'press' && jenis.includes('PRESS') && !o.panjangPrint) ? 'PRINT' : (div === 'cutting' && jenis.includes('CUT') && !o.berat1Press) ? 'HEAT PRESS' : '');
+  if (belum && !divOverrideAllowed[div]) {
+    const inp = document.getElementById(div === 'press' ? 'hs-po' : 'ct-po');
+    if (inp) inp.value = '';
+    onPoTyping(div, '');
+    return showWarnModal('PROSES TERLANGKAHI', `NOMOR ORDER ${po}: ${belum} BELUM SELESAI`);
+  }
+
   if (jenis && ((div === 'press' && !jenis.includes('PRESS')) || (div === 'cutting' && !jenis.includes('CUT')))) {
     const inp = document.getElementById(div === 'press' ? 'hs-po' : 'ct-po');
     if (inp) inp.value = '';
@@ -7025,6 +7037,7 @@ async function submitDivPrint() {
       action: 'uploadLogProduksi',
       nomorOrder: po,
       stage: 'PRINT',
+      catatan: document.getElementById('pr-note').value.trim(),
       panjangAktual: panjang,
       mesin: mesin,
       kertas: document.getElementById('pr-kertas').value,
@@ -7283,6 +7296,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function addPressKainByName(nama) {
+  if (pressKainItems.some(k => tanpaKode(k.nama).toUpperCase() === tanpaKode(nama).toUpperCase())) return;
   const clean = formatPressKainLabel(nama);
   if (!clean) return;
   if (pressKainItems.length >= 3) {
@@ -7306,6 +7320,7 @@ function openPressPhotoPreview(idx) {
 
 /* 4. RENDER BARIS KAIN + BERAT AKTUAL + PREVIEW FOTO 1 PER 1 DI BAWAHNYA */
 function renderPressKainRows() {
+  setTimeout(hideTakenPressKain);
   const box = document.getElementById('hs-kain-list');
   if (!box) return;
   if (pressKainItems.length === 0) {
@@ -8140,6 +8155,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Muat ulang data order saat kembali ke aplikasi (mis. setelah mengedit spreadsheet)
 window.addEventListener('focus', () => { if (currentUser) loadMonitoringOrders(); });
+function namaFileDivisi() {
+  document.querySelectorAll('.custom-file-name[data-for]').forEach(el => {
+    const files = document.getElementById(el.dataset.for)?.files;
+    el.textContent = files?.length ? [...files].map(f => f.name).join(', ') : '-- Tidak ada file yang dipilih.. --';
+  });
+}
+document.addEventListener('change', namaFileDivisi, true);
+document.addEventListener('click', () => setTimeout(namaFileDivisi, 300));
 </script>
 </body>
 </html>
