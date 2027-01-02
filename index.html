@@ -3296,7 +3296,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
   <div id="pr-preview" class="preview-grid"></div>
   <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
-  <label for="pr-note">CATATAN</label><textarea id="pr-note" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
+  <label for="pr-note">CATATAN</label><textarea id="pr-note" rows="2" placeholder="Tambahkan catatan khusus (bila ada)"></textarea>
   <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
   <div id="pr-alert" class="alert"></div>
 </div>
@@ -3376,7 +3376,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <!-- CATATAN SEBELUM TOMBOL SIMPAN -->
   <div style="margin-top:12px;">
     <label for="hs-catatan">CATATAN</label>
-    <textarea id="hs-catatan" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
+    <textarea id="hs-catatan" rows="2" placeholder="Catatan tambahan..."></textarea>
   </div>
 
   <div id="hs-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
@@ -3410,7 +3410,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <div style="display:flex;gap:20px;margin-top:14px"><label style="margin:0;display:flex;gap:6px;color:#6ee7b7"><input type="radio" name="ct-hasil" value="LOLOS" checked onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> LOLOS</label><label style="margin:0;display:flex;gap:6px;color:#fca5a5"><input type="radio" name="ct-hasil" value="RIJEK"  onchange="document.getElementById('ct-rijek-box').classList.toggle('hidden', this.value!=='RIJEK')"> RIJEK</label></div>
   <div id="ct-rijek-box" class="hidden"><label for="ct-alasan">Alasan Rijek</label><input type="text" id="ct-alasan" placeholder="Jelaskan kendala / cacat"></div>
   <label for="ct-note">Catatan Cutting / Status</label>
-  <input type="text" id="ct-note" placeholder="Tambahkan catatan khusus (jika ada)..." />
+  <input type="text" id="ct-note" placeholder="Contoh: Cutting laser selesai" />
   <div id="ct-meta" style="font-size:0.74rem; color:#67e8f9; margin-top:6px;"></div>
   <button class="btn" id="btn-save-cutting" onclick="submitDivCutting()">💾 Selesai Cutting</button>
   <div id="ct-alert" class="alert"></div>
@@ -3439,7 +3439,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
     <div><label for="qc-info">CUSTOMER / ORDER</label><input type="text" id="qc-info" readonly placeholder="Otomatis Terisi.." /></div>
   </div>
   <div style="display:flex; gap:18px; margin-top:12px; align-items:center;">
-    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos</label>
+    <label style="margin:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; cursor:pointer;"><input type="radio" name="qc-hasil" value="LOLOS" checked onchange="toggleQcRijek()" style="width:auto;" /> Lolos QC</label>
     <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fca5a5; cursor:pointer;"><input type="radio" name="qc-hasil" value="RIJEK" onchange="toggleQcRijek()" style="width:auto;" /> Rijek</label>
   </div>
   <div id="qc-rijek-box" class="hidden">
@@ -8163,6 +8163,76 @@ function namaFileDivisi() {
 }
 document.addEventListener('change', namaFileDivisi, true);
 document.addEventListener('click', () => setTimeout(namaFileDivisi, 300));
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ambil = async po => (await fetch(API_URL + '?action=getRijek&po=' + encodeURIComponent(po))).json();
+  const pre = { cutting: 'ct', qc: 'qc' };
+
+  function formRijek(div, data) {
+    const p = pre[div], box = $(p + '-rijek-box');
+    box.innerHTML = `<label>Status Biaya</label><select id="${p}-bayar"><option>BERBAYAR</option><option>TIDAK BERBAYAR</option></select>
+      <label>Alasan Rijek</label><input type="text" id="${p}-alasan" placeholder="Jelaskan kendala / cacat">
+      <label>Panjang Kertas (M) — ${esc(data?.kertas || 'isi nomor order dulu')}</label><input type="number" min="0" step="0.01" id="${p}-panjang">`
+      + (data?.kain || []).map(n => `<label>Berat Kain (KG) — ${esc(n)}</label><input type="number" min="0" step="0.01" class="${p}-berat" data-nama="${esc(n)}">`).join('');
+  }
+
+  async function biayaRijek(po) {
+    let box = $('acc-rijek-box');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'acc-rijek-box'; box.className = 'glass';
+      $('acc-total-card').before(box);
+    }
+    box.style.display = 'none'; box.dataset.po = po;
+    const d = await ambil(po);
+    if (box.dataset.po !== po || !d.ok || !d.rows.length) return;
+    const baris = (row, field, label, nilai) => `<label>${esc(label)}</label><input type="number" min="0" class="rj-harga" data-row="${row}" data-field="${field}" value="${esc(nilai)}" placeholder="Harga (Rp)">`;
+    box.innerHTML = '<h3>BIAYA RIJEK</h3>' + d.rows.map(r => `<p style="margin-top:12px"><b>${esc(r.divisi)}</b> ${esc(r.alasan)}</p>`
+      + (r.panjang ? baris(r.row, 'harga', `${r.kertas} — ${r.panjang} M`, r.harga) : '')
+      + r.kain.map(k => baris(r.row, 'harga' + k.n, `${k.nama} — ${k.berat} KG`, k.harga)).join('')
+      + (r.divisi === 'CUTTING' ? baris(r.row, 'cut', 'Biaya Cutting', r.cut) : '')).join('')
+      + '<h3 style="margin:14px 0">TOTAL TAMBAHAN BIAYA: <span id="rj-total"></span></h3><button class="btn" id="rj-simpan">💾 Simpan Biaya Rijek</button>';
+    const hitung = () => $('rj-total').textContent = 'Rp ' + [...box.querySelectorAll('.rj-harga')].reduce((t, i) => t + (Number(i.value) || 0), 0).toLocaleString('id-ID');
+    box.oninput = hitung; hitung();
+    $('rj-simpan').onclick = async e => {
+      const btn = e.target; btn.disabled = true; btn.textContent = 'Menyimpan...';
+      const items = [...box.querySelectorAll('.rj-harga')].map(i => ({ row: Number(i.dataset.row), field: i.dataset.field, nilai: i.value }));
+      try {
+        const r = await window.callApi({ action: 'saveBiayaRijek', nomorOrder: po, items });
+        btn.textContent = r.ok ? 'Tersimpan ✓' : 'Gagal, coba lagi';
+      } catch { btn.textContent = 'Gagal, coba lagi'; }
+      btn.disabled = false;
+    };
+    box.style.display = '';
+  }
+
+  const cari = window.lookupOrderForDiv;
+  window.lookupOrderForDiv = function (div, po, ...x) {
+    const hasil = cari.call(this, div, po, ...x);
+    const key = String(po || '').trim().toUpperCase();
+    if (key && div === 'accountant') biayaRijek(key);
+    if (key && pre[div]) ambil(key).then(d => formRijek(div, d));
+    return hasil;
+  };
+
+  const kirim = window.callApi;
+  window.callApi = function (payload) {
+    const div = { CUTTING: 'cutting', QC: 'qc' }[payload.stage];
+    const p = pre[div];
+    if (payload.action === 'uploadLogProduksi' && div && document.querySelector(`input[name="${p}-hasil"][value="RIJEK"]`)?.checked) {
+      const alasan = $(p + '-alasan')?.value.trim();
+      if (!alasan) return Promise.resolve({ ok: false, message: 'Alasan rijek wajib diisi.' });
+      payload.alasanRijek = alasan;
+      payload.rijek = { bayar: $(p + '-bayar').value, alasan, panjang: $(p + '-panjang').value,
+        kain: [...document.querySelectorAll('.' + p + '-berat')].filter(i => Number(i.value) > 0).map(i => ({ nama: i.dataset.nama, berat: i.value })) };
+    }
+    return kirim.call(this, payload);
+  };
+
+  formRijek('cutting'); formRijek('qc');
+})();
 </script>
 </body>
 </html>
