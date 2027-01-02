@@ -3296,7 +3296,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <input type="file" id="pr-file" accept="image/*" capture="environment" style="display:none;" onchange="handleDivPhoto(event, 'print', 1)" />
   <div id="pr-preview" class="preview-grid"></div>
   <div id="pr-meta" style="font-size:0.74rem; margin-top:6px;"></div>
-  <label for="pr-note">CATATAN</label><textarea id="pr-note" rows="2" placeholder="Tambahkan catatan khusus (jika ada)..."></textarea>
+  <label for="pr-note">CATATAN</label><textarea id="pr-note" rows="2" placeholder="Tambahkan catatan khusus (bila ada)"></textarea>
   <button class="btn" id="btn-save-print" onclick="submitDivPrint()">💾 Simpan Hasil Print</button>
   <div id="pr-alert" class="alert"></div>
 </div>
@@ -5967,7 +5967,7 @@ function parseUserAccess(user) {
 function applyUserAccessUI() {
   if (!currentUser) return;
   const allowed = parseUserAccess(currentUser);
-  const hasAnyProd = ['PROD_CS', 'PROD_ACC', 'PROD_PRINT', 'PROD_PRESS', 'PROD_CUT', 'PROD_QC', 'PROD_DTF'].some(k => allowed.has(k));
+  const hasAnyProd = ['PROD_CS', 'PROD_ACC', 'PROD_PRINT', 'PROD_PRESS', 'PROD_CUT', 'PROD_QC', 'PROD_DTF', 'PROD_REJECT'].some(k => allowed.has(k));
 
   // Menu utama sidebar (#tab-bar menggunakan class .tab-btn dan data-tab sesuai nama tab Anda)
   const mainMap = {
@@ -5992,7 +5992,8 @@ function applyUserAccessUI() {
     press: 'PROD_PRESS',
     cutting: 'PROD_CUT',
     qc: 'PROD_QC',
-    dtf: 'PROD_DTF'
+    dtf: 'PROD_DTF',
+    reject: 'PROD_REJECT'
   };
   let firstAllowedBtn = null;
   Object.entries(prodMap).forEach(([divKey, key]) => {
@@ -8175,9 +8176,7 @@ document.addEventListener('click', () => setTimeout(namaFileDivisi, 300));
   function formRijek(div, data) {
     const p = pre[div], box = $(p + '-rijek-box');
     box.innerHTML = `<label>Status Biaya</label><select id="${p}-bayar"><option>BERBAYAR</option><option>TIDAK BERBAYAR</option></select>
-      <label>Alasan Rijek</label><input type="text" id="${p}-alasan" placeholder="Jelaskan kendala / cacat">
-      <label>Panjang Kertas (M) — ${esc(data?.kertas || 'isi nomor order dulu')}</label><input type="number" min="0" step="0.01" id="${p}-panjang">`
-      + (data?.kain || []).map(n => `<label>Berat Kain (KG) — ${esc(n)}</label><input type="number" min="0" step="0.01" class="${p}-berat" data-nama="${esc(n)}">`).join('');
+      <label>Alasan Rijek</label><input type="text" id="${p}-alasan" placeholder="Jelaskan kendala / cacat">`;
   }
 
   async function biayaRijek(po) {
@@ -8226,7 +8225,7 @@ document.addEventListener('click', () => setTimeout(namaFileDivisi, 300));
       const alasan = $(p + '-alasan')?.value.trim();
       if (!alasan) return Promise.resolve({ ok: false, message: 'Alasan rijek wajib diisi.' });
       payload.alasanRijek = alasan;
-      payload.rijek = { bayar: $(p + '-bayar').value, alasan, panjang: $(p + '-panjang').value,
+      payload.rijek = { bayar: $(p + '-bayar').value, alasan, panjang: '',
         kain: [...document.querySelectorAll('.' + p + '-berat')].filter(i => Number(i.value) > 0).map(i => ({ nama: i.dataset.nama, berat: i.value })) };
     }
     return kirim.call(this, payload);
@@ -8269,6 +8268,110 @@ document.addEventListener('click', () => setTimeout(namaFileDivisi, 300));
   window.callApi = async payload => {
     if (payload.stage === 'QC') payload.catatan = document.getElementById('qc-note')?.value.trim() || '';
     return kirim(await ringankan(payload));
+  };
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const tombolDtf = document.querySelector('.div-tab-btn[data-div="dtf"]');
+  tombolDtf.insertAdjacentHTML('afterend', '<button type="button" class="div-tab-btn" data-div="reject" style="flex:1;text-align:center;white-space:nowrap" onclick="switchProdDiv(\'reject\', this)">Reject</button>');
+  const dot = document.querySelector('.set-acc-cb[value="PROD_DTF"]').closest('label');
+  const pil = dot.cloneNode(true);
+  pil.querySelector('input').value = 'PROD_REJECT';
+  [...pil.childNodes].filter(n => n.textContent.trim() === 'DTF').forEach(n => n.textContent = 'REJECT');
+  pil.querySelectorAll('span').forEach(n => { if (n.textContent.trim() === 'DTF') n.textContent = 'REJECT'; });
+  dot.after(pil);
+  ALL_ACCESS_KEYS.push('PROD_REJECT');
+
+  const panel = document.createElement('div');
+  panel.id = 'div-panel-reject';
+  panel.className = $('div-panel-qc').className;
+  panel.classList.add('hidden');
+  panel.innerHTML = `<h3>♻️ REJECT</h3>
+    <div class="grid-2"><div><label>NOMOR ORDER / PO</label><div style="display:flex;gap:8px"><input id="rx-po" placeholder="Ketik / Scan QR"><button type="button" class="btn" style="width:auto" onclick="openDivScanner('rx-po','reject')">📷 SCAN</button></div></div>
+    <div><label>CUSTOMER / ORDER</label><input id="rx-info" readonly placeholder="Otomatis terisi.."></div>
+    <div><label>STATUS RIJEK</label><select id="rx-status"></select></div>
+    <div><label>OPERATOR</label><input id="rx-op" readonly></div></div><div id="rx-isi"></div><div id="rx-pesan"></div>`;
+  $('div-panel-qc').after(panel);
+
+  let po = '', data = null;
+  const peran = () => String(currentUser?.role || '').toUpperCase();
+  const pilihan = (list, nilai) => '<option value="">-- Pilih --</option>' + list.map(x => {
+    const nama = x.split(' / ').slice(1).join(' / ');
+    return `<option value="${esc(nama)}" ${nama === nilai ? 'selected' : ''}>${esc(x)}</option>`;
+  }).join('');
+
+  async function muat(kode) {
+    const m = String(kode || '').trim().toUpperCase().match(/^(.*?)(?:-R(\d+))?$/);
+    po = m[1]; $('rx-isi').innerHTML = ''; $('rx-info').value = ''; $('rx-status').innerHTML = ''; $('rx-pesan').textContent = '';
+    $('rx-op').value = getCurrentUserName();
+    if (!po) return;
+    data = await (await fetch(API_URL + '?action=getRijek&po=' + encodeURIComponent(po))).json();
+    if (!data.ok) { $('rx-pesan').textContent = 'Nomor order tidak ditemukan.'; return; }
+    $('rx-info').value = data.info;
+    const print = peran().includes('PRINT'), press = peran().includes('PRESS');
+    $('rx-status').innerHTML = data.rows.map((r, i) => `<option value="${i}">R${i + 1} — RIJEK ${r.divisi === 'CUTTING' ? 'CUT' : 'QC'}</option>`).join('')
+      + (print || press ? '' : '<option value="baruCUTTING">BARU — RIJEK CUT</option><option value="baruQUALITY CONTROL">BARU — RIJEK QC</option>');
+    if (m[2] && data.rows[m[2] - 1]) $('rx-status').value = String(m[2] - 1);
+    gambar();
+  }
+
+  function gambar() {
+    const v = $('rx-status').value;
+    if (!v) { $('rx-isi').innerHTML = ''; $('rx-pesan').textContent = 'Belum ada LKP Rijek untuk order ini.'; return; }
+    const r = data.rows[v] || { kain: [] };
+    const print = peran().includes('PRINT'), press = peran().includes('PRESS'), cs = !print && !press;
+    const kain = n => r.kain.find(k => k.n === n) || {};
+    $('rx-isi').innerHTML = (cs ? `<label>RINCIAN (size, jumlah, keterangan)</label><textarea id="rx-alasan" rows="3">${esc(r.alasan)}</textarea>` : `<p style="margin:12px 0;white-space:pre-line">${esc(r.alasan)}</p>`)
+      + (press ? '' : `<div class="grid-2"><div><label>JENIS KERTAS</label><select id="rx-kertas">${pilihan(data.masterKertas, r.kertas || data.kertas)}</select></div><div><label>PANJANG (M)</label><input type="number" min="0" step="0.01" id="rx-panjang" value="${esc(r.panjang)}"></div></div>`)
+      + (print ? '' : [1, 2, 3].map(n => `<div class="grid-2"><div><label>JENIS KAIN ${n}</label><select class="rx-kain">${pilihan(data.masterKain, kain(n).nama)}</select></div><div><label>BERAT (KG)</label><input type="number" min="0" step="0.01" class="rx-berat" value="${esc(kain(n).berat)}"></div></div>`).join(''))
+      + '<button type="button" class="btn" id="rx-simpan">💾 SIMPAN REJECT</button>'
+      + (data.rows[v] ? '<button type="button" class="btn" id="rx-lkp" style="margin-top:8px">🖨️ LKP REJECT (PDF)</button>' : '');
+    $('rx-simpan').onclick = simpan;
+    if ($('rx-lkp')) $('rx-lkp').onclick = () => lkp(Number(v));
+  }
+
+  async function simpan(e) {
+    const v = $('rx-status').value, body = { action: 'saveReject', nomorOrder: po, row: data.rows[v]?.row || 0, divisi: v.replace('baru', ''), operator: getCurrentUserName() };
+    if ($('rx-alasan')) { body.alasan = $('rx-alasan').value.trim(); if (!body.alasan) return $('rx-pesan').textContent = 'Rincian wajib diisi.'; }
+    if ($('rx-panjang')) { body.panjang = $('rx-panjang').value; body.kertas = $('rx-kertas').value; }
+    if (document.querySelector('.rx-kain')) {
+      const berat = document.querySelectorAll('.rx-berat');
+      body.kain = [...document.querySelectorAll('.rx-kain')].map((k, i) => ({ nama: k.value, berat: berat[i].value }));
+      const ada = body.kain.map(k => k.nama).filter(Boolean);
+      if (new Set(ada).size !== ada.length) return $('rx-pesan').textContent = 'Jenis kain tidak boleh dobel.';
+    }
+    e.target.disabled = true; $('rx-pesan').textContent = 'Menyimpan...';
+    try {
+      const res = await callApi(body);
+      if (!res.ok) throw Error(res.message);
+      const nomor = data.rows[v] ? Number(v) + 1 : data.rows.length + 1;
+      await muat(po + '-R' + nomor);
+      $('rx-pesan').textContent = 'Tersimpan ✓';
+    } catch (err) { $('rx-pesan').textContent = 'Gagal: ' + err.message; e.target.disabled = false; }
+  }
+
+  function lkp(i) {
+    const r = data.rows[i], kode = po + '-R' + (i + 1), w = window.open('', '_blank');
+    if (!w) return $('rx-pesan').textContent = 'Izinkan pop-up untuk membuka LKP.';
+    const baris = (a, b) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`;
+    w.document.write(`<title>LKP REJECT ${esc(kode)}</title><style>body{font:13px Arial;padding:24px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #333;padding:8px;text-align:left;white-space:pre-line}th{width:170px}img{float:right;width:110px}@media print{button{display:none}}</style>
+      <button onclick="print()">SAVE TO PDF</button><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(kode)}"><h2>LEMBAR KERJA REJECT</h2><p>${esc(kode)}</p><table>`
+      + baris('NO. ORDER', po) + baris('CUSTOMER / ORDER', data.info) + baris('DIVISI', r.divisi) + baris('DEADLINE', r.deadline) + baris('MESIN', data.mesin)
+      + baris('RINCIAN', r.alasan) + baris('JENIS KERTAS', r.kertas || data.kertas) + baris('PANJANG KERTAS (M)', r.panjang || '')
+      + [0, 1, 2].map(n => baris('KAIN / BERAT (KG)', r.kain[n] ? r.kain[n].nama + ' — ' + r.kain[n].berat : '')).join('')
+      + baris('NAMA OPERATOR', '') + baris('TGL SELESAI', '') + '</table>');
+    w.document.close();
+  }
+
+  $('rx-status').onchange = gambar;
+  $('rx-po').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  $('rx-po').addEventListener('change', e => muat(e.target.value));
+  const cari = window.lookupOrderForDiv;
+  window.lookupOrderForDiv = function (div, kode, ...x) {
+    return div === 'reject' ? muat(kode) : cari.call(this, div, kode, ...x);
   };
 })();
 </script>
